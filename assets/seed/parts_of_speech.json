@@ -1,0 +1,98 @@
+[
+  {
+    "code": "noun",
+    "name_en": "Noun (n.)",
+    "name_cn": "名词",
+    "summary": "表示人、事物、地点、抽象概念的名称，是句子中作主语和宾语的核心词类。",
+    "rules_md": "### 核心分类\n1. **可数名词（Countable）**：有单复数之分，单数前常加冠词 `a / an / the`。\n2. **不可数名词（Uncountable）**：通常没有复数形式，如 `water, information, advice`。\n\n### 常见复数规则\n- 一般加 `-s`：book → books\n- 以 `s, x, ch, sh` 结尾加 `-es`：box → boxes\n- 辅音 + `y` 结尾改 `y` 为 `i` 加 `-es`：city → cities",
+    "examples": [
+      {"en": "A good book can open a new world.", "cn": "一本好书可以打开一个新世界。", "note": "book / world 为可数名词"},
+      {"en": "She gave me some useful advice.", "cn": "她给了我一些有用的建议。", "note": "advice 为不可数名词，不能加 s"}
+    ],
+    "sort_order": 1
+  },
+  {
+    "code": "be_verb",
+    "name_en": "Be Verb (am / is / are)",
+    "name_cn": "be 动词",
+    "summary": "英语中最核心的系动词，连接主语与身份、状态、地点或进行时/被动语态。",
+    "rules_md": "### 口诀速记\n- **I 用 am，you 用 are，is 连着 he / she / it**\n- **单数名词用 is，复数名词全用 are**\n- 过去式：`am / is → was`，`are → were`\n\n### 三大高频用法\n1. 表示“是 / 处于某种状态”：`She is a doctor.` / `I am happy.`\n2. 构成进行时（`be + doing`）：`They are studying English.`\n3. 构成被动语态（`be + done`）：`The window was broken.`",
+    "examples": [
+      {"en": "I am ready to learn English every day.", "cn": "我准备好每天学英语了。", "note": "I 搭配 am"},
+      {"en": "They are listening to a famous speech.", "cn": "他们正在听一篇著名演讲。", "note": "be + doing 构成现在进行时"}
+    ],
+    "sort_order": 2
+  },
+  {
+    "code": "verb",
+    "name_en": "Verb (v.)",
+    "name_cn": "实义动词",
+    "summary": "表示具体动作或状态的词，是英语句子的“心脏”，每个完整句子都离不开动词。",
+    "rules_md": "### 分类与要点\n1. **及物动词（vt.）**：后面必须直接跟宾语，如 `read a book`, `love music`。\n2. **不及物动词（vi.）**：可独立完整表达意思，如 `sleep`, `arrive`，若接宾语需加介词（`listen to music`）。\n3. **第三人称单数**：一般现在时中，主语为 `he/she/it` 时动词加 `-s/-es`。",
+    "examples": [
+      {"en": "She reads for thirty minutes before bed.", "cn": "她睡前阅读三十分钟。", "note": "主语 She 为三单，read → reads"},
+      {"en": "We listen to slow English every morning.", "cn": "我们每天早上听慢速英语。", "note": "listen 为不及物动词，搭配介词 to"}
+    ],
+    "sort_order": 3
+  },
+  {
+    "code": "adjective",
+    "name_en": "Adjective (adj.)",
+    "name_cn": "形容词",
+    "summary": "用来修饰名词或代词，描绘人或事物的性质、特征、外观与感受。",
+    "rules_md": "### 两大常见位置\n1. **名词前作定语**：`a bright idea`, `a slow pace`\n2. **系动词（be / look / feel）后作表语**：`This song sounds peaceful.`\n\n### 比较级与最高级\n- 短词加 `-er / -est`：fast → faster → fastest\n- 多音节词前加 `more / most`：useful → more useful → most useful",
+    "examples": [
+      {"en": "Slow listening makes English much clearer.", "cn": "缓慢听力让英语听起来清晰得多。", "note": "clearer 为比较级"},
+      {"en": "It is a practical and fun method.", "cn": "这是一个实用又有趣的方法。", "note": "修饰名词 method"}
+    ],
+    "sort_order": 4
+  },
+  {
+    "code": "adverb",
+    "name_en": "Adverb (adv.)",
+    "name_cn": "副词",
+    "summary": "修饰动词、形容词、其他副词或整个句子，说明时间、地点、方式或程度。",
+    "rules_md": "### 构成与用法\n- 许多方式副词由“形容词 + `-ly`”构成：`slow → slowly`, `clear → clearly`\n- 频率副词（`always, usually, often, never`）常位于实义动词前、be 动词后。",
+    "examples": [
+      {"en": "Please speak more slowly so I can follow.", "cn": "请说慢一点，这样我能跟上。", "note": "slowly 修饰动词 speak"},
+      {"en": "He always reviews new words at night.", "cn": "他总是在晚上复习生词。", "note": "always 为频率副词"}
+    ],
+    "sort_order": 5
+  },
+  {
+    "code": "pronoun",
+    "name_en": "Pronoun (pron.)",
+    "name_cn": "代词",
+    "summary": "用来代替名词，避免重复，包括人称代词、物主代词、指示代词和反身代词。",
+    "rules_md": "### 人称代词核心区分\n- **主格**（作主语）：`I, you, he, she, it, we, they`\n- **宾格**（作动词或介词宾语）：`me, you, him, her, it, us, them`\n- **形容词性物主代词**：`my, your, his, her, its, our, their`",
+    "examples": [
+      {"en": "She told me about her study plan.", "cn": "她把她的学习计划告诉了我。", "note": "She(主格) / me(宾格) / her(物主代词)"},
+      {"en": "This is my favorite English speech.", "cn": "这是我最喜欢的英语演讲。", "note": "This 为指示代词"}
+    ],
+    "sort_order": 6
+  },
+  {
+    "code": "preposition",
+    "name_en": "Preposition (prep.)",
+    "name_cn": "介词",
+    "summary": "放在名词或代词前，表示时间、空间、方向、方式或逻辑关系。",
+    "rules_md": "### 时间介词黄金法则\n- **`at`** + 精确时刻：`at 7:00`, `at noon`\n- **`on`** + 具体某一天：`on Monday`, `on May 1st`\n- **`in`** + 年/月/季节/时间段：`in 2026`, `in the morning`",
+    "examples": [
+      {"en": "I practice listening in the morning at 8 o'clock.", "cn": "我每天早上八点练习听力。", "note": "in + 上午 / at + 时刻"},
+      {"en": "The notebook is on the desk beside the lamp.", "cn": "笔记本在台灯旁边的桌子上。", "note": "on / beside 表空间位置"}
+    ],
+    "sort_order": 7
+  },
+  {
+    "code": "conjunction",
+    "name_en": "Conjunction (conj.)",
+    "name_cn": "连词",
+    "summary": "连接单词、短语或句子，表达并列、转折、因果、条件等逻辑关系。",
+    "rules_md": "### 常用分类\n- **并列连词（FANBOYS）**：`for, and, nor, but, or, yet, so`\n- **从属连词**：`because, although, if, when, while, unless`\n- 注意：英语中 **`although` 与 `but` 不能连用**，**`because` 与 `so` 不能连用**。",
+    "examples": [
+      {"en": "Although it was hard at first, I never gave up.", "cn": "虽然一开始很难，但我从未放弃。", "note": "although 后不加 but"},
+      {"en": "Listen carefully, and you will catch the rhythm.", "cn": "仔细听，你就会抓住语调和节奏。", "note": "and 连接并列句"}
+    ],
+    "sort_order": 8
+  }
+]

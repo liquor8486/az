@@ -1,0 +1,185 @@
+<div align="center">
+
+<!-- TODO: 放入你的项目图标后取消下方注释，并将图片保存到 docs/screenshots/logo.png -->
+<!-- <img src="docs/screenshots/logo.png" alt="AZ Logo" width="110" /> -->
+
+<h1>AZ English Learning</h1>
+
+<p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows、Android 与 iOS 的跨平台开源英语学习软件</strong></p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20%7C%20iOS-success" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Status-Phase%200%20Ready-orange" alt="Status" />
+</p>
+
+<p>
+  <a href="#-功能特性">功能特性</a> •
+  <a href="#-界面预览">界面预览</a> •
+  <a href="#-下载与安装">下载与安装</a> •
+  <a href="#-从源码构建">从源码构建</a> •
+  <a href="#-技术栈">技术栈</a> •
+  <a href="#-开发路线图">开发路线图</a>
+</p>
+
+</div>
+
+---
+
+## ✨ 项目简介
+
+**AZ** 是一款面向英语学习者的**跨平台开源英语学习工具**，基于 Flutter 单一代码库同时覆盖 **Windows PC、Android 与 iOS**。  
+内置离线优先的双数据库架构与精选学习内容，结合免配置的 **Edge Neural TTS 真人感读音**、**0.5x–2.0x 变速不变调缓慢听力引擎**，以及由用户本地 `.env` 驱动的 **DeepSeek 智能翻译与 AI 英语对话**，帮你打通「音标 → 词性 → 语法 → 词汇 → 翻译 → 阅读 → 精听」完整学习闭环。
+
+---
+
+## 🚀 功能特性
+
+| 模块 | 核心亮点 |
+| :--- | :--- |
+| **字母与音标** | 完整覆盖 26 个英文字母 + 48 个国际音标（IPA），配发音口型要领、真人感读音与高频例词跟读 |
+| **词性详解** | 涵盖名词、be 动词、实义动词、形容词、副词、代词、介词、连词等专题规则与双语例句点读 |
+| **系统语法** | 按主题分章节结构化讲解，支持 Markdown 清晰排版、例句朗读与章节学习完成打卡 |
+| **趣味单词** | 英文释义 + 中文释义 + **趣味记忆法** + **记忆技巧（词根词缀/联想）** + 双语例句 + 美/英真人感 TTS |
+| **句子翻译与 AI 对话** | 接入用户自备 DeepSeek API（仅存本地 `.env`），支持中英互译、句型拆解、核心词汇提取与 AI 英语对话陪练 |
+| **英语学习博客** | 精选英语学习方法与文化文章阅读，支持阅读进度保存、字号排版调节与文章内查词联动 |
+| **著名英语演讲** | 经典英语演讲原文 + 音频 + 中文翻译对照，支持逐句时间轴同步高亮、点击跳转与单句循环 |
+| **缓慢听力 & 倍速播放** | **全应用统一音频引擎**：支持一键开启**「缓慢听力模式」**（默认 `0.70x`，可调 `0.50x–0.85x`），所有音频均支持 **`0.5x–2.0x` 变速不变调** |
+| **本地缓存与双库隔离** | Edge Neural TTS 合成音频自动本地缓存复用（零流量离线秒播）；学习内容库与用户记录库完全分离，升级词库绝不丢失进度 |
+
+---
+
+## 📸 界面预览
+
+> 🚧 截图占位区：将你的应用截图放入 `docs/screenshots/` 目录后，取消下方图片注释即可展示。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Windows 桌面端 · 首页与缓慢听力试听台</strong><br />
+      <!-- <img src="docs/screenshots/desktop-home.png" alt="Desktop Home" width="100%" /> -->
+      <sub>待补充截图：<code>docs/screenshots/desktop-home.png</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>Windows 桌面端 · 0.5x–2.0x 倍速与深色主题</strong><br />
+      <!-- <img src="docs/screenshots/desktop-player.png" alt="Desktop Player" width="100%" /> -->
+      <sub>待补充截图：<code>docs/screenshots/desktop-player.png</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>移动端（Android / iOS）· 自适应底部导航</strong><br />
+      <!-- <img src="docs/screenshots/mobile-home.png" alt="Mobile Home" width="55%" /> -->
+      <sub>待补充截图：<code>docs/screenshots/mobile-home.png</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>著名演讲精听 / 单词趣味记忆卡片</strong><br />
+      <!-- <img src="docs/screenshots/module-preview.png" alt="Module Preview" width="55%" /> -->
+      <sub>待补充截图：<code>docs/screenshots/module-preview.png</code></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 📦 下载与安装
+
+前往本仓库的 [**GitHub Releases**](../../releases) 页面下载最新预编译安装包：
+
+- **Windows（64 位）**：下载 `AZ-windows-x64-vX.Y.Z.zip` → 解压到任意纯英文目录 → 双击运行 `az.exe`。
+- **Android**：下载 `AZ-android-vX.Y.Z.apk` → 在手机上允许安装未知来源应用后直接安装。
+- **iOS**：目前可通过源码在 macOS + Xcode 环境下自行签名安装（或后续通过 GitHub Actions macOS 工作流构建）。
+
+### 🔑 可选配置：启用 DeepSeek 翻译与 AI 对话
+
+Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。  
+如需使用「句子翻译」与「AI 对话」功能：
+- **Windows 桌面端**：在 `az.exe` 同级目录（或源码根目录）新建 `.env` 文件，参考 [`.env.example`](.env.example) 填入你自己的 `DEEPSEEK_API_KEY`。
+- **Android / iOS 移动端**：打开 App → 进入 **设置** → 在「DeepSeek API 本地配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不上传）。
+
+---
+
+## 🛠️ 从源码构建
+
+### 1. 环境要求
+- **Flutter SDK** `>= 3.24`（推荐最新 Stable，附带 Dart SDK）
+- **Windows 编译**：Visual Studio 2022（勾选「使用 C++ 的桌面开发」）+ 开启 Windows「开发人员模式」+ `nuget.exe`（位于 `PATH`）
+- **Android 编译**：Android Studio + Android SDK + JDK 17
+- **iOS 编译**：macOS + Xcode + CocoaPods
+
+### 2. 克隆仓库并准备本地配置
+```bash
+git clone https://github.com/liquor8486/az.git
+cd az
+
+# 复制环境变量模板，并填入你自己的 DeepSeek Key（.env 已被 .gitignore 忽略）
+cp .env.example .env
+```
+
+### 3. 安装依赖并生成 Drift 数据库代码
+```bash
+flutter pub get
+dart run build_runner build
+```
+
+### 4. 运行与打包命令
+```bash
+# 运行调试
+flutter run -d windows        # Windows 桌面端
+flutter run -d android        # Android 设备/模拟器
+flutter run -d ios            # iOS 设备/模拟器（需 macOS）
+
+# 静态检查与单元测试
+flutter analyze
+flutter test
+
+# 构建发布包
+flutter build windows --release   # 产物路径: build/windows/x64/runner/Release/
+flutter build apk --release       # 产物路径: build/app/outputs/flutter-apk/app-release.apk
+flutter build ipa --release       # 需 macOS + Xcode
+```
+
+---
+
+## 🧱 技术栈
+
+| 领域 | 选型 | 说明 |
+| :--- | :--- | :--- |
+| **跨平台 UI 框架** | **Flutter (Dart)** | 单一代码库原生渲染 Windows / Android / iOS，自适应桌面侧边栏与移动底部栏 |
+| **状态管理与路由** | **Riverpod 3** + **GoRouter** | 强类型响应式状态管理与声明式嵌套 Shell 路由 |
+| **本地数据库** | **Drift (SQLite3)** | 双库分离设计（`az_content.db` 预置内容库 + `az_user.db` 用户记录库），支持 JSON 内容包热扩展 |
+| **音频播放引擎** | **media_kit (libmpv)** | 三端统一支持 `0.5x–2.0x` 变速不变调、毫秒级 Seek 与缓慢听力模式 |
+| **真人感读音 (TTS)** | **Edge Neural TTS** + 本地缓存 + `flutter_tts` | 免配置微软神经语音（美/英多音色），首次合成自动落盘缓存，离线自动兜底系统语音 |
+| **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 通过本地 `.env` 或设备本地配置接入，支持中英互译、句型解析与英语对话 |
+
+---
+
+## 🗺️ 开发路线图
+
+- [x] **Phase 0：工程底座与公共设施（已完成）**
+  - Flutter 三端工程骨架、`.env` 安全隔离与 `.gitignore`
+  - Drift 双数据库架构与精选预置种子数据（26 字母 + 48 音标、8 词性、5 语法章、10 单词、3 演讲、3 博客）
+  - `media_kit` 全局 `0.5x–2.0x` 变速引擎、缓慢听力模式与全局迷你播控条
+  - 免配置 Edge Neural TTS 本地缓存服务 + DeepSeek API 客户端
+  - PC / 移动端自适应主框架、主题切换与基础设置页
+- [ ] **Phase 1：基础入门模块**
+  - 字母与 48 国际音标互动卡片、口型要领、例词跟读
+  - 词性详解与双语例句点读
+  - 语法章节阅读、Markdown 排版与学习完成打卡
+- [ ] **Phase 2：核心高频模块**
+  - 单词卡片与全文检索（英文释义、趣味记忆法、记忆技巧、例句、美/英音切换、收藏与掌握状态）
+  - DeepSeek 句子中英互译、句型解析、AI 英语对话、翻译历史与收藏夹
+- [ ] **Phase 3：阅读与精听进阶**
+  - 著名英语演讲原文/中文对照、逐句高亮跟随、点击跳转与单句循环
+  - 听力中心（缓慢听力专场、AB 复读、播放清单与断点续听）
+  - 英语学习博客阅读（字号调节、阅读进度与点击查词联动）
+- [ ] **Phase 4：学习闭环与三端发版**
+  - 学习看板（每日打卡、复习提醒、听力时长统计）
+  - Windows 快捷键适配与 GitHub Actions 自动化三端构建发版
+
+---
+
+## 📄 开源协议
+
+本项目基于 [**MIT License**](LICENSE) 开源，欢迎自由使用、修改与二次开发。

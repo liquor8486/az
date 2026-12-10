@@ -1,0 +1,162 @@
+[
+  {
+    "word": "resilient",
+    "phonetic_us": "/rɪˈzɪl.jənt/",
+    "phonetic_uk": "/rɪˈzɪl.jənt/",
+    "pos": ["adj."],
+    "en_definition": "Able to recover quickly from difficulties, setbacks, or changes; strong and flexible.",
+    "cn_definition": "有韧性的；能迅速恢复的；有弹性的",
+    "fun_mnemonic": "想象一根弹簧被压扁后“re（再次）+ sil（跳起来）”——越压越弹得高，这就是打不倒的“有韧性”！",
+    "memory_tips": "词根拆解：re-（回、再）+ sil（源自 salire 跳跃）+ -ent（形容词后缀）= 能够反弹回来的。",
+    "level": "B2",
+    "frequency_rank": 1,
+    "examples": [
+      {"en": "Resilient learners treat every mistake as useful feedback.", "cn": "有韧性的学习者会把每一次错误都当作有用的反馈。"},
+      {"en": "Small daily habits build a resilient mind.", "cn": "微小的日常习惯能锻造出坚韧的心智。"}
+    ]
+  },
+  {
+    "word": "articulate",
+    "phonetic_us": "/ɑːrˈtɪk.jə.lət/",
+    "phonetic_uk": "/ɑːˈtɪk.jʊ.lət/",
+    "pos": ["v.", "adj."],
+    "en_definition": "To express an idea or feeling fluently and clearly; (adj.) able to speak clearly and effectively.",
+    "cn_definition": "v. 清晰地表达、发音清晰；adj. 善于表达的",
+    "fun_mnemonic": "把说话当成一门“art（艺术）”，把想法像拼积木一样一节一节（artic- 关节）接清楚，自然出口成章！",
+    "memory_tips": "词根 artic- 表示“关节/清晰划分”（同 article 文章），把每个音节和观点像关节一样分明地连接出来。",
+    "level": "B2",
+    "frequency_rank": 2,
+    "examples": [
+      {"en": "Slow listening helps you hear how native speakers articulate consonants.", "cn": "缓慢听力能帮你听清母语者是如何清晰发出辅音的。"},
+      {"en": "She is an articulate speaker who explains complex ideas simply.", "cn": "她是一位善于表达的演讲者，能把复杂想法讲得很简单。"}
+    ]
+  },
+  {
+    "word": "curiosity",
+    "phonetic_us": "/ˌkjʊr.iˈɑː.sə.t̬i/",
+    "phonetic_uk": "/ˌkjʊə.riˈɒs.ə.ti/",
+    "pos": ["n."],
+    "en_definition": "A strong desire to know, learn, or explore something new.",
+    "cn_definition": "好奇心；求知欲",
+    "fun_mnemonic": "谐音画面：“救（cure）我啊，我太想知道答案了！”——对世界充满关切（cur-）就是好奇心。",
+    "memory_tips": "同族词记忆：curious（adj. 好奇的）→ curiosity（n. 好奇心）→ curiously（adv. 好奇地）。",
+    "level": "B1",
+    "frequency_rank": 3,
+    "examples": [
+      {"en": "Curiosity is the best engine for lifelong language learning.", "cn": "好奇心是终身语言学习最好的引擎。"},
+      {"en": "Out of curiosity, I slowed the speech down to 0.7x.", "cn": "出于好奇，我把这段演讲放慢到了 0.7 倍速。"}
+    ]
+  },
+  {
+    "word": "immerse",
+    "phonetic_us": "/ɪˈmɜːrs/",
+    "phonetic_uk": "/ɪˈmɜːs/",
+    "pos": ["v."],
+    "en_definition": "To involve oneself deeply in a particular activity, environment, or language.",
+    "cn_definition": "沉浸于；使浸没",
+    "fun_mnemonic": "谐音“一没（mò）入水”——整个人一头扎进英语环境里，像潜水一样彻底沉浸！",
+    "memory_tips": "词根拆解：im-（向内）+ mers（沉没，同 emerge 浮现、submerge 潜入）。常用搭配：immerse oneself in...",
+    "level": "B2",
+    "frequency_rank": 4,
+    "examples": [
+      {"en": "Immerse yourself in authentic speeches for fifteen minutes a day.", "cn": "每天让自己沉浸在地道演讲中十五分钟。"},
+      {"en": "He was completely immersed in reading an English blog.", "cn": "他完全沉浸在阅读一篇英语博客之中。"}
+    ]
+  },
+  {
+    "word": "consistent",
+    "phonetic_us": "/kənˈsɪs.tənt/",
+    "phonetic_uk": "/kənˈsɪs.tənt/",
+    "pos": ["adj."],
+    "en_definition": "Acting or done in the same reliable way over time, especially to achieve steady accuracy or progress.",
+    "cn_definition": "持续的；一贯的；始终如一的",
+    "fun_mnemonic": "con（共同）+ sist（站立）——每天都稳稳地“站在一起”不缺席，就是坚持一贯！",
+    "memory_tips": "高频词根 -sist（站立）：insist（坚持）、persist（毅力坚持）、assist（站在旁边帮助）。",
+    "level": "B1",
+    "frequency_rank": 5,
+    "examples": [
+      {"en": "Consistent ten-minute sessions beat occasional cramming.", "cn": "每天坚持十分钟胜过偶尔突击恶补。"},
+      {"en": "Her pronunciation has shown consistent improvement.", "cn": "她的发音展现出了持续的进步。"}
+    ]
+  },
+  {
+    "word": "comprehend",
+    "phonetic_us": "/ˌkɑːm.prɪˈhend/",
+    "phonetic_uk": "/ˌkɒm.prɪˈhend/",
+    "pos": ["v."],
+    "en_definition": "To grasp mentally; to understand the full meaning or nature of something.",
+    "cn_definition": "理解；领会；彻底弄懂",
+    "fun_mnemonic": "com（全部）+ prehend（用手抓住）——把一句话的含义“一把全抓住”，就是彻底领会！",
+    "memory_tips": "名词形式 comprehension（如 listening comprehension 听力理解）是英语考试超高频词。",
+    "level": "B2",
+    "frequency_rank": 6,
+    "examples": [
+      {"en": "Slowing the playback speed makes fast dialogues easier to comprehend.", "cn": "放慢播放速度会让快语速对话更容易理解。"},
+      {"en": "Do not worry if you cannot comprehend every single word on the first listen.", "cn": "如果第一遍没能听懂每一个词，不必担心。"}
+    ]
+  },
+  {
+    "word": "eloquent",
+    "phonetic_us": "/ˈel.ə.kwənt/",
+    "phonetic_uk": "/ˈel.ə.kwənt/",
+    "pos": ["adj."],
+    "en_definition": "Fluent, persuasive, and moving in speaking or writing.",
+    "cn_definition": "雄辩的；口才流利的；富有表现力的",
+    "fun_mnemonic": "e（向外）+ loqu（说话）——话语像泉水一样流利地“往外说”出来，极具感染力！",
+    "memory_tips": "词根 loqu-/locut- 表示“说话”：eloquent（雄辩的）、colloquial（口语的）、soliloquy（独白）。",
+    "level": "C1",
+    "frequency_rank": 7,
+    "examples": [
+      {"en": "Martin Luther King Jr. was one of the most eloquent speakers in history.", "cn": "马丁·路德·金是历史上最具感染力的演讲家之一。"},
+      {"en": "Her silence was more eloquent than any apology.", "cn": "她的沉默比任何道歉都更有表现力。"}
+    ]
+  },
+  {
+    "word": "perspective",
+    "phonetic_us": "/pərˈspek.tɪv/",
+    "phonetic_uk": "/pəˈspek.tɪv/",
+    "pos": ["n."],
+    "en_definition": "A particular attitude toward or way of regarding something; a point of view.",
+    "cn_definition": "视角；观点；透视法",
+    "fun_mnemonic": "per（穿透）+ spect（看）——换个角度把事物“看透”，就获得了全新的视角！",
+    "memory_tips": "超级词根 spect（看）：respect（回头看→尊重）、inspect（往里看→检查）、prospect（往前看→前景）。",
+    "level": "B1",
+    "frequency_rank": 8,
+    "examples": [
+      {"en": "Learning a new language gives you a fresh perspective on the world.", "cn": "学习一门新语言会给你看待世界的全新视角。"},
+      {"en": "Reading blogs from different countries broadens my perspective.", "cn": "阅读来自不同国家的博客拓宽了我的视野。"}
+    ]
+  },
+  {
+    "word": "nuance",
+    "phonetic_us": "/ˈnuː.ɑːns/",
+    "phonetic_uk": "/ˈnjuː.ɑːns/",
+    "pos": ["n."],
+    "en_definition": "A subtle difference in or shade of meaning, expression, or sound.",
+    "cn_definition": "细微差别；微妙的含义或语气",
+    "fun_mnemonic": "源自法语“云彩（nuer）”的明暗层次——就像云层光影的微妙过渡，英语词义里也有细微差别！",
+    "memory_tips": "在学习近义词（如 say / speak / talk / tell）或品味演讲语气时最常用的高级词。",
+    "level": "C1",
+    "frequency_rank": 9,
+    "examples": [
+      {"en": "English definitions help you catch the nuance between similar words.", "cn": "英文释义能帮你捕捉近义词之间的细微差别。"},
+      {"en": "Listen closely to the nuance in the speaker's tone.", "cn": "仔细聆听演讲者语气中的微妙变化。"}
+    ]
+  },
+  {
+    "word": "momentum",
+    "phonetic_us": "/moʊˈmen.təm/",
+    "phonetic_uk": "/məʊˈmen.təm/",
+    "pos": ["n."],
+    "en_definition": "The driving force or speed gained by a moving object or a developing process.",
+    "cn_definition": "动力；势头；动量",
+    "fun_mnemonic": "和 move（移动）同源——雪球一旦滚起来，就会自带势头越滚越轻松！",
+    "memory_tips": "常用地道搭配：build momentum（积蓄势头）、keep the momentum going（保持势头）。",
+    "level": "B2",
+    "frequency_rank": 10,
+    "examples": [
+      {"en": "Once you finish your first week, your study momentum will carry you forward.", "cn": "一旦你坚持完第一周，学习势头就会推着你向前走。"},
+      {"en": "We are gaining momentum on our English listening goal.", "cn": "我们在英语听力目标上正越练越顺手。"}
+    ]
+  }
+]

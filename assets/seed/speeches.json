@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "jobs-stanford-2005",
+    "title_en": "Stay Hungry, Stay Foolish (Selected Excerpt)",
+    "title_cn": "求知若饥，虚心若愚（斯坦福毕业演讲精选）",
+    "speaker": "Steve Jobs",
+    "speech_year": 2005,
+    "difficulty": "B1",
+    "summary_cn": "史蒂夫·乔布斯在斯坦福大学毕业典礼上的经典演讲节选，用词简洁有力、节奏清晰，极适合用于精听与缓慢跟读训练。",
+    "audio_url": null,
+    "duration_ms": 48000,
+    "sort_order": 1,
+    "segments": [
+      {"start_ms": 0, "end_ms": 7000, "en": "You can't connect the dots looking forward; you can only connect them looking backwards.", "cn": "你在向前看时无法把生命中的点点滴滴串联起来；只有在回头看时，你才能将它们连成线。"},
+      {"start_ms": 7000, "end_ms": 14000, "en": "So you have to trust that the dots will somehow connect in your future.", "cn": "所以你必须相信，这些点滴在未来的某一天终会以某种方式连接在一起。"},
+      {"start_ms": 14000, "end_ms": 22000, "en": "Your time is limited, so don't waste it living someone else's life.", "cn": "你的时间有限，所以不要把它浪费在重复别人的生活上。"},
+      {"start_ms": 22000, "end_ms": 31000, "en": "Have the courage to follow your heart and intuition. They somehow already know what you truly want to become.", "cn": "要有勇气追随你的内心与直觉，它们冥冥之中早已知道你真正想成为什么样的人。"},
+      {"start_ms": 31000, "end_ms": 40000, "en": "And as you graduate to begin anew, I wish that for you: Stay Hungry. Stay Foolish.", "cn": "在你们毕业开启新篇章之际，我把这句话送给你们：求知若饥，虚心若愚。"}
+    ]
+  },
+  {
+    "slug": "mlk-i-have-a-dream-1963",
+    "title_en": "I Have a Dream (Selected Excerpt)",
+    "title_cn": "我有一个梦想（林肯纪念堂演讲精选）",
+    "speaker": "Martin Luther King Jr.",
+    "speech_year": 1963,
+    "difficulty": "B2",
+    "summary_cn": "马丁·路德·金 1963 年在华盛顿发表的不朽演说节选，排比句式与重音停顿堪称英语演讲韵律典范。",
+    "audio_url": null,
+    "duration_ms": 42000,
+    "sort_order": 2,
+    "segments": [
+      {"start_ms": 0, "end_ms": 8000, "en": "I say to you today, my friends, so even though we face the difficulties of today and tomorrow, I still have a dream.", "cn": "朋友们，今天我要对你们说，尽管我们面临着今天和明天的重重困难，我依然有一个梦想。"},
+      {"start_ms": 8000, "end_ms": 17000, "en": "I have a dream that my four little children will one day live in a nation where they will not be judged by the color of their skin, but by the content of their character.", "cn": "我梦想有一天，我的四个年幼的孩子将生活在一个不以肤色、而以品格优劣来评判他们的国度。"},
+      {"start_ms": 17000, "end_ms": 26000, "en": "With this faith, we will be able to hew out of the mountain of despair a stone of hope.", "cn": "怀着这份信念，我们将能从绝望之山中劈出一块希望之石。"},
+      {"start_ms": 26000, "end_ms": 35000, "en": "With this faith, we will be able to transform the jangling discords of our nation into a beautiful symphony of brotherhood.", "cn": "怀着这份信念，我们将能把国家刺耳的不和谐之音，化作一曲美妙的兄弟情谊交响乐。"}
+    ]
+  },
+  {
+    "slug": "lincoln-gettysburg-1863",
+    "title_en": "The Gettysburg Address (Opening & Closing)",
+    "title_cn": "葛底斯堡演说（开篇与结语精选）",
+    "speaker": "Abraham Lincoln",
+    "speech_year": 1863,
+    "difficulty": "C1",
+    "summary_cn": "亚伯拉罕·林肯仅用两百余词写就的传世名篇，句法凝练庄重，适合品味英语长句节奏与经典词汇。",
+    "audio_url": null,
+    "duration_ms": 36000,
+    "sort_order": 3,
+    "segments": [
+      {"start_ms": 0, "end_ms": 11000, "en": "Four score and seven years ago our fathers brought forth on this continent a new nation, conceived in liberty, and dedicated to the proposition that all men are created equal.", "cn": "八十七年前，我们的先辈在这片大陆上创立了一个新的国家，它孕育于自由之中，并致力于实现人人生而平等的理念。"},
+      {"start_ms": 11000, "end_ms": 22000, "en": "The world will little note, nor long remember what we say here, but it can never forget what they did here.", "cn": "世界很少会注意、也不会长久铭记我们今天在这里所说的话，但它永远不会忘记他们在这里所做的事。"},
+      {"start_ms": 22000, "end_ms": 34000, "en": "That government of the people, by the people, for the people, shall not perish from the earth.", "cn": "让这个民有、民治、民享的政府，永不从地球上消逝。"}
+    ]
+  }
+]

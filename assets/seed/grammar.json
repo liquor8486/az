@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "sentence-basics",
+    "parent_slug": null,
+    "title": "第 1 章：英语句子基本结构",
+    "level": "A1",
+    "summary": "掌握英语五大基本句型，理解主语、谓语、宾语、表语的核心骨架。",
+    "content_md": "## 为什么先学句型骨架？\n英语是**结构严谨**的语言，再长的复杂句也是在五大基本句型上加修饰语扩展而来：\n\n1. **主 + 谓（S + V）**：`Birds fly.`\n2. **主 + 谓 + 宾（S + V + O）**：`I love coffee.`\n3. **主 + 系 + 表（S + Link-V + P）**：`English is interesting.`\n4. **主 + 谓 + 间宾 + 直宾（S + V + IO + DO）**：`She gave me a book.`\n5. **主 + 谓 + 宾 + 宾补（S + V + O + C）**：`Music makes me calm.`",
+    "examples": [
+      {"en": "Consistent practice makes progress visible.", "cn": "持续的练习让进步清晰可见。", "highlight": "S + V + O + C"},
+      {"en": "My teacher gave us clear feedback.", "cn": "老师给了我们清晰的反馈。", "highlight": "S + V + IO + DO"}
+    ],
+    "sort_order": 1
+  },
+  {
+    "slug": "tenses-overview",
+    "parent_slug": null,
+    "title": "第 2 章：核心时态全景图",
+    "level": "A2",
+    "summary": "用“时间轴 × 状态”彻底理清一般、进行、完成三大核心时态。",
+    "content_md": "## 时态 = 时间（过去/现在/将来）× 状态（一般/进行/完成）\n不必死记 16 种时态名称，日常交流 90% 的场景集中在以下 6 种：\n\n- **一般现在时**：习惯、事实、规律（`I study every day.`）\n- **一般过去时**：过去已结束的动作（`I watched a speech yesterday.`）\n- **一般将来时**：计划或预测（`I will master 1,000 words.`）\n- **现在进行时**：此刻正在发生（`I am listening at 0.75x speed.`）\n- **现在完成时**：过去发生且对现在有影响（`I have learned 50 words this week.`）",
+    "examples": [
+      {"en": "I have read three English articles this week.", "cn": "我这周已经读了三篇英文文章。", "highlight": "have + done"},
+      {"en": "She is practicing pronunciation right now.", "cn": "她此刻正在练习发音。", "highlight": "is + doing"}
+    ],
+    "sort_order": 2
+  },
+  {
+    "slug": "present-simple-vs-continuous",
+    "parent_slug": "tenses-overview",
+    "title": "2.1 一般现在时 vs 现在进行时",
+    "level": "A1",
+    "summary": "区分“长期习惯/事实”与“此刻正在进行的动作”。",
+    "content_md": "### 对比速查\n| 维度 | 一般现在时 | 现在进行时 |\n| :--- | :--- | :--- |\n| 核心含义 | 习惯、常态、客观事实 | 此刻正在发生、近期临时状态 |\n| 常见信号词 | `always, every day, usually` | `now, right now, at the moment` |\n| 动词形式 | 原形 / 三单 `-s` | `am / is / are + V-ing` |",
+    "examples": [
+      {"en": "I drink tea every morning, but today I am drinking coffee.", "cn": "我每天早上喝茶，但今天我正在喝咖啡。", "highlight": "drink vs am drinking"}
+    ],
+    "sort_order": 3
+  },
+  {
+    "slug": "modal-verbs",
+    "parent_slug": null,
+    "title": "第 3 章：情态动词（can / should / must / might）",
+    "level": "A2",
+    "summary": "表达能力、建议、义务、推测与礼貌请求，后接动词原形。",
+    "content_md": "## 黄金规则\n所有情态动词后面**一律直接跟动词原形**，不随主语人称变化：\n- **`can / could`**：能力或礼貌请求（`Could you speak more slowly?`）\n- **`should`**：温和建议（`You should review words before sleep.`）\n- **`must / have to`**：强烈义务或肯定推测\n- **`may / might`**：可能性推测（`It might rain later.`）",
+    "examples": [
+      {"en": "Could you repeat that sentence slowly?", "cn": "你能把那句话慢点重复一遍吗？", "highlight": "Could + 动词原形"},
+      {"en": "You should listen to the same clip three times.", "cn": "你应该把同一段音频听三遍。", "highlight": "should + 动词原形"}
+    ],
+    "sort_order": 4
+  },
+  {
+    "slug": "clauses-and-connectors",
+    "parent_slug": null,
+    "title": "第 4 章：定语从句与状语从句入门",
+    "level": "B1",
+    "summary": "看懂长难句的关键：用关系词与连词把短句优雅地组合起来。",
+    "content_md": "## 一招拆解英语长难句\n1. **定语从句**（相当于一个“超长形容词”放在名词后面）：\n   - 修饰人用 `who / that`：`The speaker who inspired millions...`\n   - 修饰物用 `which / that`：`The method that works best for you...`\n2. **状语从句**（补充时间、原因、条件、让步）：\n   - 常用引导词：`when, while, because, if, although, so that`",
+    "examples": [
+      {"en": "This is the speech that changed my perspective.", "cn": "这就是改变我视角的那篇演讲。", "highlight": "that 引导定语从句"},
+      {"en": "If you slow down the audio, every syllable becomes clear.", "cn": "如果你放慢音频速度，每个音节都会变清晰。", "highlight": "If 条件状语从句"}
+    ],
+    "sort_order": 5
+  }
+]
