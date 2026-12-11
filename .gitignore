@@ -47,6 +47,9 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
+# iOS platform is deferred (ignore Flutter-regenerated ios ephemeral files)
+/ios/
+
 # Local secrets & environment files (NEVER commit to Git!)
 .env
 .env.*
