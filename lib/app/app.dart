@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/audio/az_audio_controller.dart';
+import '../core/update/app_update_service.dart';
 import '../features/profile/providers/profile_providers.dart';
 import 'router.dart';
 import 'theme/az_theme.dart';
@@ -15,6 +16,17 @@ class AzApp extends ConsumerStatefulWidget {
 
 class _AzAppState extends ConsumerState<AzApp> {
   bool _appliedInitialProfile = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 启动后异步静默查询 GitHub Releases 最新版本（不阻塞界面，失败静默忽略）
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(appUpdateProvider.notifier).checkForUpdates(silent: true);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

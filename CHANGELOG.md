@@ -9,13 +9,14 @@
 ## [Unreleased]
 
 ### 仓库与发版体验优化
+- 新增应用内检查更新能力（`AppUpdateService` + 个人中心「软件版本与更新」卡片 + 导航栏新版提示角标）：启动时静默查询 GitHub Releases 最新正式版，有新版时按当前平台提供下载直链与更新摘要。
+- 实拍 Windows 桌面端首页、Edge Neural TTS 试听台、个人中心三张真实界面截图（`docs/screenshots/desktop-*.png` + 一键复现脚本 `tools/capture-screenshots.ps1`），并参考 `suira-desktop` 风格重排 README（图文交替展示，移除全部占位符）。
+- 新增 `docs/` 完整文档集（`使用说明.md`、`已知问题.md`、`开发指南.md`）与根目录架构章程 `ARCHITECTURE.md`。
+- 新增 `.github/workflows/ci.yml`（push / PR 自动执行 `flutter analyze` + `flutter test` + `.env` 防泄露检查）与 `.github/workflows/release.yml`（打 `v*` tag 自动校验版本、并行构建 Windows 安装包/便携 ZIP 与 Android APK、生成 `SHA256SUMS.txt` 并发布 Release）。
 - 新增 Windows Inno Setup 6 简体中文/英文自动适配安装向导（`windows/installer/az_setup.iss` + 官方 `ChineseSimplified.isl`），生成固定命名安装包 `AZ-Setup-x64.exe`（简体中文系统直接显示全中文安装向导、自选安装目录、可选桌面快捷方式、开始菜单入口、完整卸载程序、AZ 应用图标与版本元数据；Windows 主窗口标题升级为「AZ 英语学习」），保留 `AZ-windows-x64.zip` 作为便携备选。
-- 新增 `tools/` 自动化工程脚本套件：`build-release.ps1`（一键构建与生成校验）、`release-package-check.ps1`（产物安全与完整性门禁）、`installer-lifecycle-check.ps1`（中文与空格路径安装/启动/覆盖升级/0 残留卸载验收）、`clean-dev-artifacts.ps1`（安全清理临时构建产物）。
+- 新增 `tools/` 自动化工程脚本套件：`build-release.ps1`、`release-package-check.ps1`、`installer-lifecycle-check.ps1`、`clean-dev-artifacts.ps1`、`capture-screenshots.ps1`。
 - 适配 Windows 安装版用户可写配置路径：`.env` 与个人中心 DeepSeek Key 保存路径统一升级至 `%APPDATA%\AZ\.env`（无需向安装目录写文件，同时兼容开发目录与便携版同级 `.env`）。
-- 优化 README 首屏与下载区：新增应用图标（`assets/icon.svg`）、版本/平台/协议副标题、首选安装包 + 便携版 ZIP + Android APK 直链下载、Windows SmartScreen 提示说明及「反馈问题」Issues 链接。
-- 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告与功能建议表单模板及快捷引导配置）。
-- 规范发版四件套流程：每次 Release 同步上传 `AZ-Setup-x64.exe`、`AZ-windows-x64.zip`、`AZ-android.apk` 与 `SHA256SUMS.txt`。
-- 新增 1280×640 GitHub Social Preview 预览图（`docs/screenshots/social-preview.png`）。
+- 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告与功能建议表单模板及快捷引导配置）与 1280×640 GitHub Social Preview 预览图（`docs/screenshots/social-preview.png`）。
 
 ### 计划中
 - **Phase 1：基础入门三件套**（字母与 48 国际音标互动卡片、词性详解与例句点读、语法章节与学习打卡），完成后补充产品截图。

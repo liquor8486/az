@@ -11,13 +11,16 @@ import '../../data/db/content_db.dart';
 import '../../data/db/database_providers.dart';
 
 class HomePage extends ConsumerStatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.initialFocusTts = false});
+
+  final bool initialFocusTts;
 
   @override
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  final _scrollController = ScrollController();
   final _sampleController = TextEditingController(
     text: 'Consistent practice makes English listening clear and natural.',
   );
@@ -26,7 +29,20 @@ class _HomePageState extends ConsumerState<HomePage> {
   String? _lastTtsStatus;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.initialFocusTts) {
+      Future<void>.delayed(const Duration(milliseconds: 800), () {
+        if (mounted && _scrollController.hasClients) {
+          _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    _scrollController.dispose();
     _sampleController.dispose();
     super.dispose();
   }
@@ -75,6 +91,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       body: ListView(
+        controller: _scrollController,
         padding: const EdgeInsets.all(24),
         children: [
           // 顶部欢迎头

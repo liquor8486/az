@@ -76,14 +76,12 @@
    - 确立每次 Release 上传 **4 个固定命名附件**的发版标准：`AZ-Setup-x64.exe`（首选简体中文安装包）+ `AZ-windows-x64.zip`（便携备选）+ `AZ-android.apk` + `SHA256SUMS.txt`（全部留在本地 `releases/`，已 `.gitignore`）。
    - 更新 `README.md` 下载区为首选安装包 `AZ-Setup-x64.exe` + 便携版 `AZ-windows-x64.zip` + `AZ-android.apk`，并补充未签名安装包 SmartScreen 提示说明与 `%APPDATA%\AZ\.env` 配置指引。
    - 跑通 `release-package-check.ps1` 与 `installer-lifecycle-check.ps1` 全部门禁，并同步更新 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) Release 附件且验证全部固定直链 `302 -> 200 OK`。
-3. **仓库成熟度配件与首屏优化**
+3. **仓库成熟度配件、真实截图、文档体系与自动化 CI/CD 补齐**
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
-   - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 与 `[Unreleased]` 记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。
-   - 优化 [`README.md`](README.md) 首屏：添加应用图标（`assets/icon.svg`）、`当前版本 v0.1.0 · Windows / Android · MIT 开源` 副标题、首屏直达下载链接、`SHA256SUMS.txt` 校验入口与「反馈问题」Issues 链接。
-   - 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告、功能建议与 `config.yml`）。
-   - 确立发版校验约定：每次 Release 同步生成并上传 `SHA256SUMS.txt`（已补传至 `v0.1.0` Release 并验证直链 `200 OK`）。
-   - 生成 1280×640 Social Preview 预览图（`docs/screenshots/social-preview.png`）供仓库 Settings → Social preview 上传。
-   - 明确节奏：产品截图待 **Phase 1** 完成后补齐，GitHub Actions 自动打包排期在 **Phase 4**。
+   - 补齐应用内检查更新（`lib/core/update/app_update_service.dart` + `UpdateCheckCard` + 导航角标），`pubspec.yaml` 版本对齐 `0.1.0+1`，新增 4 项单元测试（全仓 `flutter test` **15/15 通过**，`flutter analyze` 0 issues）。
+   - 新增自动化截图脚本 `tools/capture-screenshots.ps1`，实拍 Windows 桌面端 3 张真实界面图（`desktop-home.png`、`desktop-tts-studio.png`、`desktop-profile.png`），参考 `suira-desktop` 风格重排 `README.md`（图文交替展示，彻底移除占位符）。
+   - 新增完整文档体系：[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`docs/使用说明.md`](docs/使用说明.md)、[`docs/已知问题.md`](docs/已知问题.md)、[`docs/开发指南.md`](docs/开发指南.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md) 及 `.github/ISSUE_TEMPLATE/`、Social Preview 预览图（`docs/screenshots/social-preview.png`）。
+   - 新增 GitHub Actions 流水线：`.github/workflows/ci.yml`（push/PR 自动 analyze + test + `.env` 防泄露）与 `.github/workflows/release.yml`（`v*` tag 自动构建 Windows 安装包/便携 ZIP + Android APK + `SHA256SUMS.txt` 并发布 Release）。
 
 ---
 

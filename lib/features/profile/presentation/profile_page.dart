@@ -15,6 +15,7 @@ import '../../../core/tts/edge_tts_client.dart';
 import '../../../data/db/database_providers.dart';
 import '../../../data/db/user_db.dart';
 import '../providers/profile_providers.dart';
+import 'widgets/update_check_card.dart';
 
 /// 个人中心（整合个人资料、学习统计、收藏与记录入口、偏好设置、PC/Android 跨端备份互通）
 class ProfilePage extends ConsumerStatefulWidget {
@@ -441,6 +442,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
               // 5. 数据管理与 PC/Android 跨端互通
               _buildDataManagementCard(context, syncMeta, theme),
+              const SizedBox(height: 18),
+
+              // 6. 软件版本与更新检查（GitHub Releases）
+              const UpdateCheckCard(),
             ],
           );
         },

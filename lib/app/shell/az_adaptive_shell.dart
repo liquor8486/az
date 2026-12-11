@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/update/app_update_service.dart';
 import '../../core/widgets/global_mini_player.dart';
 
 class AzNavItem {
@@ -83,7 +85,7 @@ const List<AzNavItem> azNavItems = [
 /// 自适应主壳：
 /// - Windows 桌面/宽屏 (>= 880px): 左侧 NavigationRail + 内容区 + 底部全局迷你播放器
 /// - Android / iOS 移动端 (< 880px): 底部核心 5 Tab + 抽屉全模块导航 + 底部全局迷你播放器
-class AzAdaptiveShell extends StatelessWidget {
+class AzAdaptiveShell extends ConsumerWidget {
   const AzAdaptiveShell({
     super.key,
     required this.location,
@@ -100,8 +102,17 @@ class AzAdaptiveShell extends StatelessWidget {
 
   static const _mobileTabIndices = [0, 1, 4, 7, 9];
 
+  Widget _buildNavIcon(AzNavItem item, {required bool selected, required bool hasUpdate}) {
+    final icon = Icon(selected ? item.selectedIcon : item.icon);
+    if (item.path == '/profile' && hasUpdate) {
+      return Badge(child: icon);
+    }
+    return icon;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 880;
     final isExtended = width >= 1220;
@@ -171,8 +182,16 @@ class AzAdaptiveShell extends StatelessWidget {
                     destinations: azNavItems
                         .map(
                           (item) => NavigationRailDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(item.selectedIcon),
+                            icon: _buildNavIcon(
+                              item,
+                              selected: false,
+                              hasUpdate: hasUpdate,
+                            ),
+                            selectedIcon: _buildNavIcon(
+                              item,
+                              selected: true,
+                              hasUpdate: hasUpdate,
+                            ),
                             label: Text(item.label),
                           ),
                         )
@@ -245,8 +264,12 @@ class AzAdaptiveShell extends StatelessWidget {
         destinations: _mobileTabIndices.map((idx) {
           final item = azNavItems[idx];
           return NavigationDestination(
-            icon: Icon(item.icon),
-            selectedIcon: Icon(item.selectedIcon),
+            icon: _buildNavIcon(item, selected: false, hasUpdate: hasUpdate),
+            selectedIcon: _buildNavIcon(
+              item,
+              selected: true,
+              hasUpdate: hasUpdate,
+            ),
             label: item.label,
           );
         }).toList(),

@@ -16,8 +16,8 @@
 <p>
   <a href="https://github.com/liquor8486/az/releases/latest">全部发行包</a> ·
   <a href="CHANGELOG.md">版本更新</a> ·
-  <a href="#-下载与安装">安装说明</a> ·
-  <a href="#-功能特性">功能特性</a> ·
+  <a href="docs/使用说明.md">使用说明</a> ·
+  <a href="ARCHITECTURE.md">架构设计</a> ·
   <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="https://github.com/liquor8486/az/issues">反馈问题</a>
 </p>
@@ -31,62 +31,41 @@
 
 </div>
 
----
-
-## ✨ 项目简介
-
-**AZ** 是一款面向英语学习者的**跨平台开源英语学习工具**，基于 Flutter 单一代码库同时覆盖 **Windows PC 与 Android**（iOS 暂不提供）。  
-内置离线优先的双数据库架构与精选学习内容，结合免配置的 **Edge Neural TTS 真人感读音**、**0.5x–2.0x 变速不变调缓慢听力引擎**，以及由用户本地 `.env` 驱动的 **DeepSeek 智能翻译与 AI 英语对话**，帮你打通「音标 → 词性 → 语法 → 词汇 → 翻译 → 阅读 → 精听」完整学习闭环。
+<img src="docs/screenshots/desktop-home.png" alt="AZ Windows 桌面端首页：自适应侧栏、预置双库内容概览与全局迷你播控条" width="100%" />
 
 ---
 
-## 🚀 功能特性
+## 系统打通「音标 → 词性 → 语法 → 词汇 → 精听」学习闭环
 
-| 模块 | 核心亮点 |
-| :--- | :--- |
-| **字母与音标** | 完整覆盖 26 个英文字母 + 48 个国际音标（IPA），配发音口型要领、真人感读音与高频例词跟读 |
-| **词性详解** | 涵盖名词、be 动词、实义动词、形容词、副词、代词、介词、连词等专题规则与双语例句点读 |
-| **系统语法** | 按主题分章节结构化讲解，支持 Markdown 清晰排版、例句朗读与章节学习完成打卡 |
-| **趣味单词** | 英文释义 + 中文释义 + **趣味记忆法** + **记忆技巧（词根词缀/联想）** + 双语例句 + 美/英真人感 TTS |
-| **句子翻译与 AI 对话** | 接入用户自备 DeepSeek API（仅存本地 `.env`），支持中英互译、句型拆解、核心词汇提取与 AI 英语对话陪练 |
-| **英语学习博客** | 精选英语学习方法与文化文章阅读，支持阅读进度保存、字号排版调节与文章内查词联动 |
-| **著名英语演讲** | 经典英语演讲原文 + 音频 + 中文翻译对照，支持逐句时间轴同步高亮、点击跳转与单句循环 |
-| **缓慢听力 & 倍速播放** | **全应用统一音频引擎**：支持一键开启**「缓慢听力模式」**（默认 `0.70x`，可调 `0.50x–0.85x`），所有音频均支持 **`0.5x–2.0x` 变速不变调** |
-| **个人中心与跨端互通** | 个人资料与学习统计看板（连续打卡/学习时长/已掌握词数）、收藏与学习记录入口、`.azbackup.json` 导入导出（SHA-256 校验 + LWW 冲突合并 + 软删除传播） |
-| **本地缓存与双库隔离** | Edge Neural TTS 合成音频自动本地缓存复用（零流量离线秒播）；学习内容库与用户记录库完全分离，DeepSeek API Key 仅存本机、绝不导出或同步 |
+**AZ** 基于 Flutter 单一代码库同时原生覆盖 **Windows 桌面端与 Android 移动端**。底层采用 **双 SQLite 数据库物理隔离**（`az_content.db` 教材内容库 + `az_user.db` 用户记录库），升级词库或导入扩展内容包绝不丢失你的背词与打卡进度。
+
+| 基础入门（Phase 1） | 词汇与 AI（Phase 2） | 精听与阅读（Phase 3） |
+| :--- | :--- | :--- |
+| **字母与音标**：26 字母 + 48 国际音标（IPA），配口型要领、真人感发音与例词跟读 | **趣味单词**：英文释义、中文释义、趣味记忆法、词根联想技巧与双语例句 | **著名英语演讲**：经典演讲原文 + 中文翻译对照，支持逐句时间轴高亮与单句循环 |
+| **词性详解**：名词、be 动词、实义动词、形容词、副词、代词、介词、连词规则与点读 | **句子翻译与 AI 对话**：接入本机 DeepSeek API，支持中英互译、句型拆解与对话陪练 | **英语学习博客**：学习方法与文化文章阅读，支持字号排版、阅读进度与点词联动 |
+| **系统语法**：按主题分章节结构化讲解，支持 Markdown 排版与章节打卡 | **生词进度与收藏**：确定性 `word_key` 追踪掌握度与复习队列 | **听力中心**：聚合全应用音频，专攻缓慢听力与 `0.5x–2.0x` 无级变速精听 |
 
 ---
 
-## 📸 界面预览
+## 真人感发音开箱即用，全应用支持 0.5x–2.0x 缓慢听力
 
-> 🚧 截图占位区：将你的应用截图放入 `docs/screenshots/` 目录后，取消下方图片注释即可展示。
+内置纯 Dart 实现的 **Edge Neural TTS** 客户端（美/英多款微软神经音色），无需注册、无需配置任何 API Key 即可获得自然真人感读音；首次合成自动缓存为本地 `.mp3` 文件实现零流量离线秒播，断网时自动兜底系统语音。
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Windows 桌面端 · 首页与缓慢听力试听台</strong><br />
-      <!-- <img src="docs/screenshots/desktop-home.png" alt="Desktop Home" width="100%" /> -->
-      <sub>待补充截图：<code>docs/screenshots/desktop-home.png</code></sub>
-    </td>
-    <td align="center" width="50%">
-      <strong>Windows 桌面端 · 0.5x–2.0x 倍速与深色主题</strong><br />
-      <!-- <img src="docs/screenshots/desktop-player.png" alt="Desktop Player" width="100%" /> -->
-      <sub>待补充截图：<code>docs/screenshots/desktop-player.png</code></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Android 移动端 · 自适应底部导航</strong><br />
-      <!-- <img src="docs/screenshots/mobile-home.png" alt="Mobile Home" width="55%" /> -->
-      <sub>待补充截图：<code>docs/screenshots/mobile-home.png</code></sub>
-    </td>
-    <td align="center" width="50%">
-      <strong>著名演讲精听 / 单词趣味记忆卡片</strong><br />
-      <!-- <img src="docs/screenshots/module-preview.png" alt="Module Preview" width="55%" /> -->
-      <sub>待补充截图：<code>docs/screenshots/module-preview.png</code></sub>
-    </td>
-  </tr>
-</table>
+所有音频统一由 **`media_kit (libmpv)`** 驱动，底部常驻全局迷你播控条，支持 **`0.5x–2.0x` 变速不变调**、单句循环，以及一键开启**「缓慢听力模式」**（默认 `0.70x`，可自定义 `0.50x–0.85x`）。
+
+<img src="docs/screenshots/desktop-tts-studio.png" alt="Edge Neural TTS 与缓慢听力实时试听台及底部全局播控条" width="100%" />
+
+---
+
+## 个人中心、学习看板与 PC / Android 跨端数据互通
+
+在 **个人中心** 一站式管理个人资料、连续打卡与学习时长统计、近 7 天学习趋势、收藏与记录明细、明暗主题及音频偏好：
+
+- **跨端数据互通（`.azbackup.json`）**：白名单导出 5 张同步表并附带 **SHA-256 校验和**；导入前展示 **Dry-Run 变更预览**，单事务按 **LWW（最新 UTC 时间戳胜出）** 合并并正确传播软删除墓碑。
+- **本机隐私严格隔离**：DeepSeek API Key 仅保存在本机（Windows 写入用户可写目录 `%APPDATA%\AZ\.env`，Android 存于设备私有存储），绝不进入备份文件、绝不上传或云同步。
+- **应用内检查更新**：启动时后台静默查询 GitHub Releases 最新正式版，有新版时在导航角标与个人中心提示并提供对应平台下载直链。
+
+<img src="docs/screenshots/desktop-profile.png" alt="AZ 个人中心：资料卡、学习统计看板与收藏记录" width="100%" />
 
 ---
 
@@ -96,7 +75,7 @@
 
 | 平台 | 最新版直链下载 | 安装说明 |
 | :--- | :--- | :--- |
-| **Windows 安装包（推荐，64 位）** | [**下载 AZ-Setup-x64.exe**](https://github.com/liquor8486/az/releases/latest/download/AZ-Setup-x64.exe) | 标准安装向导，支持自选安装目录、可选创建桌面快捷方式与开始菜单入口，自带完整卸载程序 |
+| **Windows 安装包（推荐，64 位）** | [**下载 AZ-Setup-x64.exe**](https://github.com/liquor8486/az/releases/latest/download/AZ-Setup-x64.exe) | 简体中文安装向导，支持自选安装目录、可选创建桌面快捷方式与开始菜单入口，自带完整卸载程序 |
 | **Windows 便携版（备选，64 位）** | [**下载 AZ-windows-x64.zip**](https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip) | 绿色免安装，解压到任意纯英文目录 → 双击运行 `az.exe` |
 | **Android** | [**下载 AZ-android.apk**](https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk) | 下载后在手机上允许安装未知来源应用，点击安装即可 |
 
@@ -111,45 +90,20 @@ Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。
 - **Windows 桌面端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中填入 Key 并点击 **保存到本机**（自动写入用户可写目录 `%APPDATA%\AZ\.env`，无需修改安装目录；也可参考 [`.env.example`](.env.example) 手动编辑该文件）。
 - **Android 移动端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不导出、绝不同步、绝不上传）。
 
+详细操作请参阅 [**使用说明**](docs/使用说明.md) 与 [**已知问题**](docs/已知问题.md)。
+
 ---
 
-## 🛠️ 从源码构建
+## 📚 文档与工程资料
 
-### 1. 环境要求
-- **Flutter SDK** `>= 3.24`（推荐最新 Stable，附带 Dart SDK）
-- **Windows 编译**：Visual Studio 2022（勾选「使用 C++ 的桌面开发」）+ 开启 Windows「开发人员模式」+ `nuget.exe`（位于 `PATH`）
-- **Android 编译**：Android Studio + Android SDK + JDK 17
-
-### 2. 克隆仓库并准备本地配置
-```bash
-git clone https://github.com/liquor8486/az.git
-cd az
-
-# 复制环境变量模板，并填入你自己的 DeepSeek Key（.env 已被 .gitignore 忽略）
-cp .env.example .env
-```
-
-### 3. 安装依赖并生成 Drift 数据库代码
-```bash
-flutter pub get
-dart run build_runner build
-```
-
-### 4. 运行与打包命令
-```bash
-# 运行调试
-flutter run -d windows        # Windows 桌面端
-flutter run -d android        # Android 设备/模拟器
-
-# 静态检查与单元测试
-flutter analyze
-flutter test
-
-# 构建发布包
-flutter build windows --release --build-name=0.1.0 --build-number=1  # 产物路径: build/windows/x64/runner/Release/
-ISCC.exe /DMyAppVersion=0.1.0 windows\installer\az_setup.iss         # 安装包路径: releases/AZ-Setup-x64.exe（需 Inno Setup 6）
-flutter build apk --release --build-name=0.1.0 --build-number=1      # 产物路径: build/app/outputs/flutter-apk/app-release.apk
-```
+| 文档 | 说明 |
+| :--- | :--- |
+| [**使用说明**](docs/使用说明.md) | Windows / Android 安装、缓慢听力试听、DeepSeek Key 本地配置、跨端备份导入导出教程 |
+| [**已知问题**](docs/已知问题.md) | Windows SmartScreen 未签名提示、Android 预览版 debug 签名说明与当前阶段限制 |
+| [**开发指南**](docs/开发指南.md) | Flutter / VS 2022 / Android SDK / Inno Setup 环境搭建、调试测试与 `tools/` 一键打包门禁 |
+| [**架构设计 (ARCHITECTURE.md)**](ARCHITECTURE.md) | 双数据库物理隔离、LWW 同步引擎、三层 TTS 缓存与 `media_kit` 统一音频引擎设计 |
+| [**更新记录 (CHANGELOG.md)**](CHANGELOG.md) | 按语义化版本记录的完整发版变更历史 |
+| [**贡献指南 (CONTRIBUTING.md)**](CONTRIBUTING.md) | 分模块开发规范、安全红线、提交约定与 PR 检查清单 |
 
 ---
 
@@ -159,21 +113,20 @@ flutter build apk --release --build-name=0.1.0 --build-number=1      # 产物路
 | :--- | :--- | :--- |
 | **跨平台 UI 框架** | **Flutter (Dart)** | 单一代码库原生渲染 Windows / Android，自适应桌面侧边栏与移动底部栏 |
 | **状态管理与路由** | **Riverpod 3** + **GoRouter** | 强类型响应式状态管理与声明式嵌套 Shell 路由 |
-| **本地数据库** | **Drift (SQLite3)** | 双库分离设计（`az_content.db` 预置内容库 + `az_user.db` 用户记录库），支持 JSON 内容包热扩展 |
+| **本地数据库** | **Drift (SQLite3)** | 双库分离设计（`az_content.db` 预置内容库 + `az_user.db` v2 可同步用户库），支持 JSON 内容包热扩展 |
 | **音频播放引擎** | **media_kit (libmpv)** | Windows / Android 双端统一支持 `0.5x–2.0x` 变速不变调、毫秒级 Seek 与缓慢听力模式 |
 | **真人感读音 (TTS)** | **Edge Neural TTS** + 本地缓存 + `flutter_tts` | 免配置微软神经语音（美/英多音色），首次合成自动落盘缓存，离线自动兜底系统语音 |
-| **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 通过本地 `.env` 或设备本地配置接入，支持中英互译、句型解析与英语对话 |
+| **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 仅存本机 `%APPDATA%\AZ\.env` 或设备私有存储，支持中英互译、句型解析与英语对话 |
 
 ---
 
 ## 🗺️ 开发路线图
 
-- [x] **Phase 0 & 0.5：工程底座 + 个人中心与跨端数据互通（已完成）**
-  - Flutter Windows / Android 双端工程骨架、`.env` 安全隔离与 `.gitignore`
-  - Drift 双数据库架构（含 schema v2 可同步用户库：`sync_id` / UTC `updated_at` / 软删除）与精选预置种子数据
-  - `media_kit` 全局 `0.5x–2.0x` 变速引擎、缓慢听力模式与全局迷你播控条
-  - 免配置 Edge Neural TTS 本地缓存服务 + DeepSeek API 客户端
-  - 个人中心（资料/学习统计/收藏记录/可同步偏好）与 `.azbackup.json` LWW 跨端备份互通
+- [x] **Phase 0 & 0.5：工程底座 + 个人中心与双端发版底座（已完成）**
+  - Flutter Windows / Android 双端工程骨架、Drift 双数据库隔离与精选种子数据
+  - `media_kit` 全局 `0.5x–2.0x` 变速引擎、缓慢听力模式与免配置 Edge Neural TTS 缓存
+  - 个人中心（资料/学习统计/收藏记录/可同步偏好）、`.azbackup.json` LWW 跨端备份互通与应用内更新检查
+  - 简体中文 Inno Setup 安装包（`AZ-Setup-x64.exe`）、`tools/` 自动化验收门禁与 GitHub Actions CI/Release 流水线
 - [ ] **Phase 1：基础入门模块**
   - 字母与 48 国际音标互动卡片、口型要领、例词跟读
   - 词性详解与双语例句点读
@@ -185,9 +138,9 @@ flutter build apk --release --build-name=0.1.0 --build-number=1      # 产物路
   - 著名英语演讲原文/中文对照、逐句高亮跟随、点击跳转与单句循环
   - 听力中心（缓慢听力专场、AB 复读、播放清单与断点续听）
   - 英语学习博客阅读（字号调节、阅读进度与点击查词联动）
-- [ ] **Phase 4：学习闭环与双端发版**
-  - 学习看板（每日打卡、复习提醒、听力时长统计）
-  - Windows 快捷键适配与 GitHub Actions 自动化 Windows + Android 构建发版
+- [ ] **Phase 4：云同步与体验打磨**
+  - 第二步云端自动同步（`CloudSyncTransport`：WebDAV 首选 / GitHub 私有仓库备选）
+  - Windows 快捷键适配与 Android 正式 Release 签名配置
 
 ---
 

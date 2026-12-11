@@ -3,9 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'app/app.dart';
+import 'app/router.dart';
 
-void main() {
+void main(List<String> args) {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  runApp(const ProviderScope(child: AzApp()));
+
+  String initialRoute = '/home';
+  for (final arg in args) {
+    if (arg.startsWith('--route=')) {
+      final candidate = arg.substring('--route='.length).trim();
+      if (candidate.startsWith('/')) {
+        initialRoute = candidate;
+      }
+    }
+  }
+
+  runApp(
+    ProviderScope(
+      overrides: [initialRouteProvider.overrideWithValue(initialRoute)],
+      child: const AzApp(),
+    ),
+  );
 }

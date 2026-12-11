@@ -1,0 +1,181 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    name: Validate Tag & Version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      build_number: ${{ steps.meta.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse tag and verify pubspec.yaml version
+        id: meta
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          PUBSPEC_LINE="$(grep -E '^version:' pubspec.yaml | head -n1 | awk '{print $2}')"
+          PUBSPEC_VER="${PUBSPEC_LINE%%+*}"
+          BUILD_NUM="${PUBSPEC_LINE#*+}"
+          if [ "$BUILD_NUM" = "$PUBSPEC_LINE" ]; then BUILD_NUM="1"; fi
+          echo "Tag: $TAG | Version: $VERSION | pubspec: $PUBSPEC_VER+$BUILD_NUM"
+          if [ "$VERSION" != "$PUBSPEC_VER" ]; then
+            echo "ERROR: Tag ($TAG) does not match pubspec.yaml version ($PUBSPEC_VER)"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    name: Build Windows (Installer + Portable ZIP)
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Ensure nuget.exe is available
+        uses: NuGet/setup-nuget@v2
+
+      - name: Install dependencies, analyze & test
+        shell: pwsh
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build Windows release, portable ZIP & Inno Setup installer
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.prepare.outputs.version }}"
+          $num = "${{ needs.prepare.outputs.build_number }}"
+          flutter build windows --release --build-name=$ver --build-number=$num
+          New-Item -ItemType Directory -Force -Path releases | Out-Null
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "releases\AZ-windows-x64.zip" -CompressionLevel Optimal
+          $iscc = @("C:\Program Files (x86)\Inno Setup 6\ISCC.exe", "C:\Program Files\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          & $iscc "/DMyAppVersion=$ver" "windows\installer\az_setup.iss"
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          if-no-files-found: error
+          path: |
+            releases/AZ-Setup-x64.exe
+            releases/AZ-windows-x64.zip
+
+  build-android:
+    name: Build Android (Release APK)
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & build Android APK
+        run: |
+          flutter pub get
+          flutter build apk --release \
+            --build-name="${{ needs.prepare.outputs.version }}" \
+            --build-number="${{ needs.prepare.outputs.build_number }}"
+          mkdir -p releases
+          cp build/app/outputs/flutter-apk/app-release.apk releases/AZ-android.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-artifacts
+          if-no-files-found: error
+          path: releases/AZ-android.apk
+
+  publish-release:
+    name: Verify & Publish GitHub Release
+    needs: [prepare, build-windows, build-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify zero .env leaks & generate SHA256SUMS.txt
+        run: |
+          cd dist
+          if unzip -l AZ-windows-x64.zip | grep -Eq '(^|/)\.env($|\.)'; then
+            echo "ERROR: .env leaked into AZ-windows-x64.zip!"
+            exit 1
+          fi
+          if unzip -l AZ-android.apk | grep -Eq '(^|/)\.env($|\.)'; then
+            echo "ERROR: .env leaked into AZ-android.apk!"
+            exit 1
+          fi
+          sha256sum AZ-Setup-x64.exe AZ-windows-x64.zip AZ-android.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ needs.prepare.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/AZ-Setup-x64.exe \
+              dist/AZ-windows-x64.zip \
+              dist/AZ-android.apk \
+              dist/SHA256SUMS.txt \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist/AZ-Setup-x64.exe \
+              dist/AZ-windows-x64.zip \
+              dist/AZ-android.apk \
+              dist/SHA256SUMS.txt \
+              --latest \
+              --title "AZ $TAG" \
+              --generate-notes
+          fi

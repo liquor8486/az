@@ -7,9 +7,12 @@ import '../features/placeholders/module_placeholder_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
+final initialRouteProvider = Provider<String>((ref) => '/home');
+
 final azRouterProvider = Provider<GoRouter>((ref) {
+  final initialLocation = ref.watch(initialRouteProvider);
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: initialLocation,
     routes: [
       ShellRoute(
         builder: (context, state, child) {
@@ -18,8 +21,11 @@ final azRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/home',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: HomePage()),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: HomePage(
+                initialFocusTts: state.uri.queryParameters['focus'] == 'tts',
+              ),
+            ),
           ),
           GoRoute(
             path: '/phonetics',
