@@ -6,7 +6,7 @@
 
 ## 1. 项目目标
 
-开发一款名为 **AZ** 的跨平台英语学习软件，**一套代码同时支持 Windows (PC)、Android、iOS 三端**，覆盖以下核心功能模块：
+开发一款名为 **AZ** 的跨平台英语学习软件，**一套代码同时支持 Windows (PC) 与 Android 双端**（iOS 暂缓/当前阶段不做），覆盖以下核心功能模块：
 
 1. **字母与音标**：26 个英文字母 + 48 个国际音标（IPA），每个带发音、口型要领与例词
 2. **词性**：名词、be 动词、实义动词、形容词、副词、代词、介词、连词的讲解与双语例句
@@ -27,7 +27,7 @@
 | **状态管理** | **flutter_riverpod 3.5.0** | 使用 Riverpod 3 现代写法（`Notifier` / `AsyncNotifier` / `Provider` / `FutureProvider`），不要使用已废弃的 `StateProvider` / `StateNotifierProvider` |
 | **路由导航** | **go_router 18.2.0** | 基于 `ShellRoute` 挂载自适应框架 [`AzAdaptiveShell`](lib/app/shell/az_adaptive_shell.dart) |
 | **本地数据库** | **Drift 2.36.0 + sqlite3 3.9.3** | **双库分离**：内容库 `az_content.db`（[`content_db.dart`](lib/data/db/content_db.dart)）与用户库 `az_user.db`（[`user_db.dart`](lib/data/db/user_db.dart)）。不要引入已 EOL 的 `sqlite3_flutter_libs` |
-| **音频播放** | **media_kit 1.2.6 + media_kit_libs_audio** | 三端统一封装在 [`AzAudioController`](lib/core/audio/az_audio_controller.dart)，严格保持 `setPitch(1.0)` + `setRate(0.5..2.0)` 变速不变调 |
+| **音频播放** | **media_kit 1.2.6 + media_kit_libs_audio** | Windows / Android 双端统一封装在 [`AzAudioController`](lib/core/audio/az_audio_controller.dart)，严格保持 `setPitch(1.0)` + `setRate(0.5..2.0)` 变速不变调 |
 | **真人感 TTS** | **Edge Neural TTS + 本地缓存 + flutter_tts** | 免配置 WebSocket 客户端 [`EdgeTtsClient`](lib/core/tts/edge_tts_client.dart)，经 [`AzTtsService`](lib/core/tts/az_tts_service.dart) 缓存为本地 `.mp3` 后交由 `AzAudioController` 播放，自动继承 0.5x–2.0x 与缓慢听力模式；离线兜底 `flutter_tts` |
 | **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 封装在 [`DeepSeekService`](lib/core/ai/deepseek_service.dart)，配置来自 [`EnvConfig`](lib/core/config/env_config.dart) |
 
@@ -146,7 +146,6 @@ flutter build windows --release
 
 # Android 打包（需安装 Android Studio + Android SDK）
 flutter build apk --release
-
-# iOS 打包（需 macOS + Xcode）
-flutter build ipa --release
 ```
+
+> 注：当前阶段**暂不做 iOS 平台**，开发与测试仅需关注 Windows (PC) 与 Android。

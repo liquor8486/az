@@ -5,12 +5,12 @@
 
 <h1>AZ English Learning</h1>
 
-<p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows、Android 与 iOS 的跨平台开源英语学习软件</strong></p>
+<p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows 与 Android 的跨平台开源英语学习软件</strong></p>
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20%7C%20iOS-success" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-success" alt="Platforms" />
   <img src="https://img.shields.io/badge/Status-Phase%200%20Ready-orange" alt="Status" />
 </p>
 
@@ -29,7 +29,7 @@
 
 ## ✨ 项目简介
 
-**AZ** 是一款面向英语学习者的**跨平台开源英语学习工具**，基于 Flutter 单一代码库同时覆盖 **Windows PC、Android 与 iOS**。  
+**AZ** 是一款面向英语学习者的**跨平台开源英语学习工具**，基于 Flutter 单一代码库同时覆盖 **Windows PC 与 Android**（iOS 暂不提供）。  
 内置离线优先的双数据库架构与精选学习内容，结合免配置的 **Edge Neural TTS 真人感读音**、**0.5x–2.0x 变速不变调缓慢听力引擎**，以及由用户本地 `.env` 驱动的 **DeepSeek 智能翻译与 AI 英语对话**，帮你打通「音标 → 词性 → 语法 → 词汇 → 翻译 → 阅读 → 精听」完整学习闭环。
 
 ---
@@ -69,7 +69,7 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <strong>移动端（Android / iOS）· 自适应底部导航</strong><br />
+      <strong>Android 移动端 · 自适应底部导航</strong><br />
       <!-- <img src="docs/screenshots/mobile-home.png" alt="Mobile Home" width="55%" /> -->
       <sub>待补充截图：<code>docs/screenshots/mobile-home.png</code></sub>
     </td>
@@ -89,14 +89,13 @@
 
 - **Windows（64 位）**：下载 `AZ-windows-x64-vX.Y.Z.zip` → 解压到任意纯英文目录 → 双击运行 `az.exe`。
 - **Android**：下载 `AZ-android-vX.Y.Z.apk` → 在手机上允许安装未知来源应用后直接安装。
-- **iOS**：目前可通过源码在 macOS + Xcode 环境下自行签名安装（或后续通过 GitHub Actions macOS 工作流构建）。
 
 ### 🔑 可选配置：启用 DeepSeek 翻译与 AI 对话
 
 Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。  
 如需使用「句子翻译」与「AI 对话」功能：
 - **Windows 桌面端**：在 `az.exe` 同级目录（或源码根目录）新建 `.env` 文件，参考 [`.env.example`](.env.example) 填入你自己的 `DEEPSEEK_API_KEY`。
-- **Android / iOS 移动端**：打开 App → 进入 **设置** → 在「DeepSeek API 本地配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不上传）。
+- **Android 移动端**：打开 App → 进入 **设置** → 在「DeepSeek API 本地配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不上传）。
 
 ---
 
@@ -106,7 +105,6 @@ Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。
 - **Flutter SDK** `>= 3.24`（推荐最新 Stable，附带 Dart SDK）
 - **Windows 编译**：Visual Studio 2022（勾选「使用 C++ 的桌面开发」）+ 开启 Windows「开发人员模式」+ `nuget.exe`（位于 `PATH`）
 - **Android 编译**：Android Studio + Android SDK + JDK 17
-- **iOS 编译**：macOS + Xcode + CocoaPods
 
 ### 2. 克隆仓库并准备本地配置
 ```bash
@@ -128,7 +126,6 @@ dart run build_runner build
 # 运行调试
 flutter run -d windows        # Windows 桌面端
 flutter run -d android        # Android 设备/模拟器
-flutter run -d ios            # iOS 设备/模拟器（需 macOS）
 
 # 静态检查与单元测试
 flutter analyze
@@ -137,7 +134,6 @@ flutter test
 # 构建发布包
 flutter build windows --release   # 产物路径: build/windows/x64/runner/Release/
 flutter build apk --release       # 产物路径: build/app/outputs/flutter-apk/app-release.apk
-flutter build ipa --release       # 需 macOS + Xcode
 ```
 
 ---
@@ -146,10 +142,10 @@ flutter build ipa --release       # 需 macOS + Xcode
 
 | 领域 | 选型 | 说明 |
 | :--- | :--- | :--- |
-| **跨平台 UI 框架** | **Flutter (Dart)** | 单一代码库原生渲染 Windows / Android / iOS，自适应桌面侧边栏与移动底部栏 |
+| **跨平台 UI 框架** | **Flutter (Dart)** | 单一代码库原生渲染 Windows / Android，自适应桌面侧边栏与移动底部栏 |
 | **状态管理与路由** | **Riverpod 3** + **GoRouter** | 强类型响应式状态管理与声明式嵌套 Shell 路由 |
 | **本地数据库** | **Drift (SQLite3)** | 双库分离设计（`az_content.db` 预置内容库 + `az_user.db` 用户记录库），支持 JSON 内容包热扩展 |
-| **音频播放引擎** | **media_kit (libmpv)** | 三端统一支持 `0.5x–2.0x` 变速不变调、毫秒级 Seek 与缓慢听力模式 |
+| **音频播放引擎** | **media_kit (libmpv)** | Windows / Android 双端统一支持 `0.5x–2.0x` 变速不变调、毫秒级 Seek 与缓慢听力模式 |
 | **真人感读音 (TTS)** | **Edge Neural TTS** + 本地缓存 + `flutter_tts` | 免配置微软神经语音（美/英多音色），首次合成自动落盘缓存，离线自动兜底系统语音 |
 | **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 通过本地 `.env` 或设备本地配置接入，支持中英互译、句型解析与英语对话 |
 
@@ -174,9 +170,9 @@ flutter build ipa --release       # 需 macOS + Xcode
   - 著名英语演讲原文/中文对照、逐句高亮跟随、点击跳转与单句循环
   - 听力中心（缓慢听力专场、AB 复读、播放清单与断点续听）
   - 英语学习博客阅读（字号调节、阅读进度与点击查词联动）
-- [ ] **Phase 4：学习闭环与三端发版**
+- [ ] **Phase 4：学习闭环与双端发版**
   - 学习看板（每日打卡、复习提醒、听力时长统计）
-  - Windows 快捷键适配与 GitHub Actions 自动化三端构建发版
+  - Windows 快捷键适配与 GitHub Actions 自动化 Windows + Android 构建发版
 
 ---
 

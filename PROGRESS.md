@@ -17,7 +17,7 @@
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节 | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
-| **Phase 4** | 首页学习看板与统计闭环、Windows 快捷键、三端打包（含 Android APK / Releases 发布）、切换仓库公开 | ⬜ 待开始 |
+| **Phase 4** | 首页学习看板与统计闭环、Windows 快捷键、Windows + Android 双端打包（Releases 发布）、切换仓库公开 | ⬜ 待开始 |
 
 ---
 
@@ -50,7 +50,8 @@
 
 | 决策项 | 最终方案 | 原因与约束 |
 | :--- | :--- | :--- |
-| **跨平台框架** | **Flutter (Dart)** | 一套代码稳定覆盖 Windows / Android / iOS，桌面端与移动端 UI 一致性及生态远优于 RN-Windows |
+| **目标平台** | **Windows (PC) + Android 双端（iOS 暂缓不做）** | 聚焦 Windows 桌面端与 Android 手机端打磨体验，降低初期多端打包与签名维护成本；Flutter 代码架构仍天然保留未来扩展 iOS 的能力 |
+| **跨平台框架** | **Flutter (Dart)** | 一套代码稳定覆盖 Windows / Android，桌面端与移动端 UI 一致性及生态远优于 RN-Windows |
 | **本地数据库** | **Drift (SQLite3) 双库分离** | `az_content.db` 与 `az_user.db` 分离，升级词库或导入内容包绝不覆盖用户学习记录；三端原生一致 |
 | **音频变速引擎** | **media_kit (libmpv)** | 原生统一支持 Windows / Android / iOS 的 `0.5x–2.0x` 变速不变调与精准进度定位 |
 | **真人感读音** | **免配置 Edge Neural TTS + 本地缓存 + 系统 TTS 兜底** | 无需额外付费 Key 即可获得真人感美/英音；缓存 `.mp3` 复用且统一走 `media_kit` 实现倍速/慢听 |
