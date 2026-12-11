@@ -57,7 +57,7 @@ class EnvConfig {
     final env = environment ?? Platform.environment;
     final appData = (env['APPDATA'] ?? '').trim();
     if (appData.isEmpty) return null;
-    return p.join(appData, 'AZ', '.env');
+    return p.windows.join(appData, 'AZ', '.env');
   }
 
   /// 解析当前平台用于写入 .env 的用户可写路径（Windows 返回 %APPDATA%\AZ\.env）
