@@ -69,12 +69,13 @@
 1. **Android 构建工具链就绪**
    - 安装轻量级 Temurin JDK 21 至 `C:\src\jdk-21`、Android Command-Line Tools 与 Android SDK 36 至 `C:\src\android-sdk` 并完成 `flutter config` 配置；`flutter doctor` 中 Flutter、Windows、Visual Studio、Android toolchain 全部 `[√]`。
    - 在用户级 `~/.gradle/gradle.properties` 配置 `kotlin.incremental=false`，规避 Windows 跨盘符（`C:` Pub 缓存与 `D:` 工程目录）Kotlin 增量编译缓存锁问题。
-2. **Windows 安装包与四件套固定直链发版**
-   - 安装 Inno Setup 6 并新增 `windows/installer/az_setup.iss`，替换默认 Flutter 图标为多分辨率 AZ 图标（`windows/runner/resources/app_icon.ico`）并完善 `Runner.rc` 版本元数据。
+2. **Windows 简体中文安装包、自动化门禁与四件套发版**
+   - 安装 Inno Setup 6，引入官方简体中文语言包（`windows/installer/languages/ChineseSimplified.isl`）并编写全中文/英文自动适配脚本 `windows/installer/az_setup.iss`；替换默认 Flutter 图标为多分辨率 AZ 图标（`windows/runner/resources/app_icon.ico`），完善 `Runner.rc` 版本元数据并将主窗口标题升级为「AZ 英语学习」。
    - 适配 Windows 用户可写配置目录：`EnvConfig` 与个人中心 DeepSeek Key 保存/清理逻辑统一指向 `%APPDATA%\AZ\.env`（不再要求写入安装目录，兼容开发/便携版 `.env`），新增对应单元测试并通过（11/11）。
-   - 确立每次 Release 上传 **4 个固定命名附件**的发版标准：`AZ-Setup-x64.exe`（首选安装包）+ `AZ-windows-x64.zip`（便携备选）+ `AZ-android.apk` + `SHA256SUMS.txt`（全部留在本地 `releases/`，已 `.gitignore`）。
+   - 参考 `suira-desktop` 沉淀 `tools/` 工程自动化套件：`build-release.ps1`（一键构建）、`release-package-check.ps1`（产物安全/哈希/依赖门禁）、`installer-lifecycle-check.ps1`（中文与空格路径安装/桌面启动/覆盖升级/0 残留卸载实测）、`clean-dev-artifacts.ps1`（安全清理），并将“开工前四问”、单文件体量上限与 UI 可访问性底线写入 `AGENTS.md`。
+   - 确立每次 Release 上传 **4 个固定命名附件**的发版标准：`AZ-Setup-x64.exe`（首选简体中文安装包）+ `AZ-windows-x64.zip`（便携备选）+ `AZ-android.apk` + `SHA256SUMS.txt`（全部留在本地 `releases/`，已 `.gitignore`）。
    - 更新 `README.md` 下载区为首选安装包 `AZ-Setup-x64.exe` + 便携版 `AZ-windows-x64.zip` + `AZ-android.apk`，并补充未签名安装包 SmartScreen 提示说明与 `%APPDATA%\AZ\.env` 配置指引。
-   - 完成本地端到端安装测试（安装 → 桌面快捷方式启动运行 → 卸载干净无残留），并同步更新 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) Release 附件且验证全部固定直链 `302 -> 200 OK`。
+   - 跑通 `release-package-check.ps1` 与 `installer-lifecycle-check.ps1` 全部门禁，并同步更新 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) Release 附件且验证全部固定直链 `302 -> 200 OK`。
 3. **仓库成熟度配件与首屏优化**
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
    - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 与 `[Unreleased]` 记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。

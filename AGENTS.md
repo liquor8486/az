@@ -91,13 +91,25 @@ az/
 
 ## 4. 模块划分与开发规范
 
-### 4.1 Feature-First 分模块目录规范
+### 4.1 开工前四问（大改动与新模块必答）
+动笔写业务模块或跨层架构改动前，必须在方案中先答清以下四问：
+1. **归属与边界**：这个功能属于哪个 Feature 模块，还是属于 `lib/core/` 公共底座？（坚持“一个功能只有一个主人”）
+2. **唯一数据源**：数据写入 `az_content.db` 还是 `az_user.db`（或本机私密 `%APPDATA%\AZ\.env` / `SharedPreferences`）？绝不在内存或本地文件维护第二份互相同步的副本真相。
+3. **公共底座复用**：朗读是否走 `AzTtsService` / `AzAudioController`？用户写入是否走同步感知方法（`syncId` / UTC `updatedAt` / 软删除 `deletedAt`）？
+4. **验证与清理**：需要补哪些单元测试与实机验证？改动完成后如何清理临时构建与测试残留？
+
+### 4.2 Feature-First 分模块与代码卫生规范
 每个业务模块落地时，在 `lib/features/<module>/` 下按需组织为：
 - `providers/`：Riverpod 状态与数据查询 Provider
-- `presentation/`（或 `ui/`）：页面与模块专属组件
+- `presentation/`（或 `ui/`）：页面与模块专属组件（`widgets/` 子目录）
 - 完成后替换 `lib/app/router.dart` 中对应的 `ModulePlaceholderPage`
+- **单文件体量约束**：新增页面按独立卡片/弹窗组件拆分，单个 UI 文件建议控制在 **450 行以内**，严禁继续堆砌上千行巨型单文件（现有 `profile_page.dart` 在后续迭代中按卡片逐步拆解）。
+- **UI 设计与可访问性底线**：
+  - 统一使用 `AzTheme` 颜色/圆角/字号层级，确保深浅双主题下正文与次级文字均满足清晰对比度（不硬编码纯黑/纯白写死文本色）。
+  - 国际音标（IPA）与中英混排必须显式使用 `AzTheme` 字体回退栈，确保 Windows 与 Android 显示不缺字、不挤行。
+  - 所有操作失败路径保留用户输入与可读中文提示；破坏性操作（如软重置、清除配置）必须二次确认。
 
-### 4.2 公共底座复用规范（严禁重复造轮子）
+### 4.3 公共底座复用规范（严禁重复造轮子）
 - **所有发音/朗读**：一律调用 `ref.read(azTtsServiceProvider).speak(...)` 或 `ref.read(azAudioProvider.notifier).playFile/playUrl(...)`，确保全应用音频**自动接入底部迷你播放器、0.5x–2.0x 变速不变调与缓慢听力模式**。
 - **双库边界与同步规范**：
   - 预置/可扩展教学内容写入 `ContentDatabase`（`az_content.db`）。
@@ -108,10 +120,15 @@ az/
 - **自适应布局**：所有页面必须同时适配 Windows 宽屏（`>= 880px`）与手机窄屏（`< 880px`），避免硬编码固定像素宽度导致移动端溢出。
 - **数据扩展性**：新增预置内容优先放入 `assets/seed/*.json` 并递增 `SeedDataLoader.currentSeedVersion`（或使用 `importContentPackJson(...)`），不要把大段教材文本硬编码进 Widget。
 
-### 4.3 提交与交接规范
+### 4.4 提交、发版门禁与交接固定流程
 1. 修改 Drift 表结构后，必须重新运行 `dart run build_runner build`。
 2. 每次提交前必须保证 `flutter analyze`（0 issues）与 `flutter test` 全部通过。
-3. **每完成一个 Phase，必须同步更新 [`PROGRESS.md`](PROGRESS.md)**（记录完成项、测试结果、新增决策与下一步计划）后再提交。
+3. **每次发版必须通过自动化门禁**（位于 `tools/`）：
+   - 一键构建：`powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -Version <x.y.z>`
+   - 产物安全与完整性门禁：`powershell -ExecutionPolicy Bypass -File tools\release-package-check.ps1 -ExpectedVersion <x.y.z>`（校验四件套、`SHA256SUMS.txt`、0 密钥/开发垃圾泄露、核心 DLL/种子齐全、PE 版本号一致）
+   - Windows 安装包全生命周期实测：`powershell -ExecutionPolicy Bypass -File tools\installer-lifecycle-check.ps1 -ExpectedVersion <x.y.z>`（覆盖**含中文与空格路径**的安装、桌面启动、覆盖升级与卸载 0 残留）
+4. **任务收尾清理**：如产生无用临时构建产物，优先运行 `tools\clean-dev-artifacts.ps1 -Preview` 预览后清理，严禁误删 `.env`、`%APPDATA%\AZ` 用户数据或正在使用的依赖。
+5. **每完成一个 Phase 或重要里程碑，必须同步更新 [`PROGRESS.md`](PROGRESS.md)（发版时同步更新 [`CHANGELOG.md`](CHANGELOG.md)）**后再提交并推送。
 
 ---
 
@@ -119,7 +136,7 @@ az/
 
 > [!CAUTION]
 > **API Key 与密钥红线（最高优先级）**
-> 1. `DEEPSEEK_API_KEY` 只允许放在本地 `.env` 文件（桌面端）或设备本地 `SharedPreferences`（移动端设置页）。
+> 1. `DEEPSEEK_API_KEY` 只允许放在用户可写本地配置（Windows：`%APPDATA%\AZ\.env` 或开发目录 `.env`；Android：本机 `SharedPreferences`），绝不要求写入安装目录。
 > 2. **绝对禁止**把任何真实 API Key 写死进代码、注释、测试用例或 `README.md`。
 > 3. **绝对禁止**把 `.env` 加入 `pubspec.yaml` 的 `flutter: assets:` 中（否则会被打包进安装包泄露）。
 > 4. 每次 `git push` 前，确认 `git ls-files .env` 输出为空，且 `.gitignore` 持续排除 `.env`、`/build/`、`tts_cache/`、`*.db`、`*.exe`、`*.apk`。
@@ -154,8 +171,11 @@ flutter run -d windows
 flutter build windows --debug
 flutter build windows --release
 
-# Android 打包（需安装 Android Studio + Android SDK）
-flutter build apk --release
+# 一键构建双端 Release 四件套与自动化验收门禁
+powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -Version 0.1.0 -BuildNumber 1
+powershell -ExecutionPolicy Bypass -File tools\release-package-check.ps1 -ExpectedVersion 0.1.0
+powershell -ExecutionPolicy Bypass -File tools\installer-lifecycle-check.ps1 -ExpectedVersion 0.1.0
+powershell -ExecutionPolicy Bypass -File tools\clean-dev-artifacts.ps1 -Preview
 ```
 
 > 注：当前阶段**暂不做 iOS 平台**，开发与测试仅需关注 Windows (PC) 与 Android。

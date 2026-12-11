@@ -9,7 +9,8 @@
 ## [Unreleased]
 
 ### 仓库与发版体验优化
-- 新增 Windows Inno Setup 6 标准安装向导（`windows/installer/az_setup.iss`），生成固定命名安装包 `AZ-Setup-x64.exe`（支持自选安装目录、可选桌面快捷方式、开始菜单入口、完整卸载程序、AZ 应用图标与版本元数据），保留 `AZ-windows-x64.zip` 作为便携备选。
+- 新增 Windows Inno Setup 6 简体中文/英文自动适配安装向导（`windows/installer/az_setup.iss` + 官方 `ChineseSimplified.isl`），生成固定命名安装包 `AZ-Setup-x64.exe`（简体中文系统直接显示全中文安装向导、自选安装目录、可选桌面快捷方式、开始菜单入口、完整卸载程序、AZ 应用图标与版本元数据；Windows 主窗口标题升级为「AZ 英语学习」），保留 `AZ-windows-x64.zip` 作为便携备选。
+- 新增 `tools/` 自动化工程脚本套件：`build-release.ps1`（一键构建与生成校验）、`release-package-check.ps1`（产物安全与完整性门禁）、`installer-lifecycle-check.ps1`（中文与空格路径安装/启动/覆盖升级/0 残留卸载验收）、`clean-dev-artifacts.ps1`（安全清理临时构建产物）。
 - 适配 Windows 安装版用户可写配置路径：`.env` 与个人中心 DeepSeek Key 保存路径统一升级至 `%APPDATA%\AZ\.env`（无需向安装目录写文件，同时兼容开发目录与便携版同级 `.env`）。
 - 优化 README 首屏与下载区：新增应用图标（`assets/icon.svg`）、版本/平台/协议副标题、首选安装包 + 便携版 ZIP + Android APK 直链下载、Windows SmartScreen 提示说明及「反馈问题」Issues 链接。
 - 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告与功能建议表单模板及快捷引导配置）。
