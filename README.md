@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-success" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Status-Phase%200%20Ready-orange" alt="Status" />
+  <img src="https://img.shields.io/badge/Status-v0.1.0%20Preview-orange" alt="Status" />
 </p>
 
 <p>
@@ -46,7 +46,8 @@
 | **英语学习博客** | 精选英语学习方法与文化文章阅读，支持阅读进度保存、字号排版调节与文章内查词联动 |
 | **著名英语演讲** | 经典英语演讲原文 + 音频 + 中文翻译对照，支持逐句时间轴同步高亮、点击跳转与单句循环 |
 | **缓慢听力 & 倍速播放** | **全应用统一音频引擎**：支持一键开启**「缓慢听力模式」**（默认 `0.70x`，可调 `0.50x–0.85x`），所有音频均支持 **`0.5x–2.0x` 变速不变调** |
-| **本地缓存与双库隔离** | Edge Neural TTS 合成音频自动本地缓存复用（零流量离线秒播）；学习内容库与用户记录库完全分离，升级词库绝不丢失进度 |
+| **个人中心与跨端互通** | 个人资料与学习统计看板（连续打卡/学习时长/已掌握词数）、收藏与学习记录入口、`.azbackup.json` 导入导出（SHA-256 校验 + LWW 冲突合并 + 软删除传播） |
+| **本地缓存与双库隔离** | Edge Neural TTS 合成音频自动本地缓存复用（零流量离线秒播）；学习内容库与用户记录库完全分离，DeepSeek API Key 仅存本机、绝不导出或同步 |
 
 ---
 
@@ -85,17 +86,19 @@
 
 ## 📦 下载与安装
 
-前往本仓库的 [**GitHub Releases**](../../releases) 页面下载最新预编译安装包：
+点击下方固定链接，**始终直达最新版本安装包**（也可前往 [**GitHub Releases**](https://github.com/liquor8486/az/releases) 查看历史版本与更新日志）：
 
-- **Windows（64 位）**：下载 `AZ-windows-x64-vX.Y.Z.zip` → 解压到任意纯英文目录 → 双击运行 `az.exe`。
-- **Android**：下载 `AZ-android-vX.Y.Z.apk` → 在手机上允许安装未知来源应用后直接安装。
+| 平台 | 最新版直链下载 | 安装说明 |
+| :--- | :--- | :--- |
+| **Windows (64 位)** | [**下载 AZ-windows-x64.zip**](https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip) | 解压到任意纯英文目录 → 双击运行 `az.exe`（绿色免安装） |
+| **Android** | [**下载 AZ-android.apk**](https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk) | 下载后在手机上允许安装未知来源应用，点击安装即可 |
 
 ### 🔑 可选配置：启用 DeepSeek 翻译与 AI 对话
 
 Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。  
 如需使用「句子翻译」与「AI 对话」功能：
 - **Windows 桌面端**：在 `az.exe` 同级目录（或源码根目录）新建 `.env` 文件，参考 [`.env.example`](.env.example) 填入你自己的 `DEEPSEEK_API_KEY`。
-- **Android 移动端**：打开 App → 进入 **设置** → 在「DeepSeek API 本地配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不上传）。
+- **Android 移动端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不导出、绝不同步、绝不上传）。
 
 ---
 
@@ -153,12 +156,12 @@ flutter build apk --release       # 产物路径: build/app/outputs/flutter-apk/
 
 ## 🗺️ 开发路线图
 
-- [x] **Phase 0：工程底座与公共设施（已完成）**
-  - Flutter 三端工程骨架、`.env` 安全隔离与 `.gitignore`
-  - Drift 双数据库架构与精选预置种子数据（26 字母 + 48 音标、8 词性、5 语法章、10 单词、3 演讲、3 博客）
+- [x] **Phase 0 & 0.5：工程底座 + 个人中心与跨端数据互通（已完成）**
+  - Flutter Windows / Android 双端工程骨架、`.env` 安全隔离与 `.gitignore`
+  - Drift 双数据库架构（含 schema v2 可同步用户库：`sync_id` / UTC `updated_at` / 软删除）与精选预置种子数据
   - `media_kit` 全局 `0.5x–2.0x` 变速引擎、缓慢听力模式与全局迷你播控条
   - 免配置 Edge Neural TTS 本地缓存服务 + DeepSeek API 客户端
-  - PC / 移动端自适应主框架、主题切换与基础设置页
+  - 个人中心（资料/学习统计/收藏记录/可同步偏好）与 `.azbackup.json` LWW 跨端备份互通
 - [ ] **Phase 1：基础入门模块**
   - 字母与 48 国际音标互动卡片、口型要领、例词跟读
   - 词性详解与双语例句点读
