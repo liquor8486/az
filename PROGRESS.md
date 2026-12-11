@@ -6,19 +6,20 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**Phase 0 + Phase 0.5（个人中心 & 可同步数据底座）均已完成并验收通过** ✅
-- **下一阶段**：**Phase 1（字母与音标 → 词性 → 语法）** ⏳
-- **仓库状态**：GitHub **私有仓库** `https://github.com/liquor8486/az`（计划核心功能制作完成后再切换为 Public 开源）
+- **当前阶段**：**Phase 0 + Phase 0.5（个人中心 & 可同步数据底座）已完成并发布 `v0.1.0` 双端预览版** ✅
+- **下一阶段**：**Phase 1（字母与音标 → 词性 → 语法）** ⏳（完成后补充应用截图至 `docs/screenshots/`）
+- **仓库状态**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；已配置 About 描述、Topics 标签、`CHANGELOG.md`、`CONTRIBUTING.md`，并发布 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) 正式 Release）
 - **本机路径**：`D:\T3code\az`
 
 | 阶段 | 模块范围 | 状态 |
 | :--- | :--- | :---: |
 | **Phase 0** | Windows 环境搭建、工程骨架、`.env` 安全隔离、Drift 双库与种子数据、音频变速/缓慢听力引擎、Edge Neural TTS 缓存、DeepSeek 客户端、自适应壳与 Windows 编译运行验证 | ✅ 已完成 |
 | **Phase 0.5** | 可同步用户数据库（`az_user.db` v2：`syncId` / UTC `updatedAt` / 软删除 `deletedAt` / `deviceId`）、`UserSyncEngine`（`.azbackup.json` 白名单导出 + SHA-256 校验 + LWW 合并）、`CloudSyncTransport` 预留接口、整合「个人中心」模块（资料/统计/收藏记录/设置/备份互通） | ✅ 已完成 |
-| **Phase 1** | 字母与国际音标、词性详解、英语语法章节 | ⏳ 下一步 |
+| **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36，双端编译并发布 `v0.1.0` Release（`AZ-windows-x64.zip` + `AZ-android.apk`），README 固定最新版直链，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md` | ✅ 已完成 |
+| **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
-| **Phase 4** | 第二步云端自动同步（WebDAV 首选 / GitHub 私有仓库备选）、首页学习看板、Windows 快捷键、Windows + Android 双端打包（Releases 发布）、切换仓库公开 | ⬜ 待开始 |
+| **Phase 4** | 第二步云端自动同步（WebDAV 首选 / GitHub 私有仓库备选）、首页学习看板、Windows 快捷键、GitHub Actions 自动化双端 CI 打包发版与正式 Android 签名 | ⬜ 待开始 |
 
 ---
 
@@ -63,6 +64,20 @@
    - `flutter test`：**10/10 全部通过**（覆盖 LWW 冲突裁决、软删除传播、SHA-256 篡改拦截、API Key 零泄露断言、学习打卡与时长统计聚合）
    - `flutter build windows --debug`：Windows 桌面版编译通过（`az.exe`）
 
+### v0.1.0 首发预览版与仓库成熟度建设（完成日期：2026-12-11）
+
+1. **Android 构建工具链就绪**
+   - 安装轻量级 Temurin JDK 21 至 `C:\src\jdk-21`、Android Command-Line Tools 与 Android SDK 36 至 `C:\src\android-sdk` 并完成 `flutter config` 配置；`flutter doctor` 中 Flutter、Windows、Visual Studio、Android toolchain 全部 `[√]`。
+   - 在用户级 `~/.gradle/gradle.properties` 配置 `kotlin.incremental=false`，规避 Windows 跨盘符（`C:` Pub 缓存与 `D:` 工程目录）Kotlin 增量编译缓存锁问题。
+2. **双端 Release 打包与固定直链发版**
+   - 分别构建 `AZ-windows-x64.zip`（20.12 MB）与 `AZ-android.apk`（78.49 MB，校验 0 `.env` 泄露），产物留在本地 `releases/`（已 `.gitignore`）。
+   - 更新 `README.md` 下载链接为不含版本号的固定地址（`releases/latest/download/AZ-windows-x64.zip` 与 `AZ-android.apk`）。
+   - 通过 `gh` 发布正式 Release [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0)（标记为 Latest）并验证两条固定直链均 `302 -> 200 OK` 正常下载。
+3. **仓库成熟度配件补齐**
+   - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
+   - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 更新记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。
+   - 明确节奏：产品截图待 **Phase 1** 完成后补齐，GitHub Actions 自动打包排期在 **Phase 4**。
+
 ---
 
 ## 3. 已做出的关键架构与产品决策
@@ -78,7 +93,7 @@
 | **真人感读音** | **免配置 Edge Neural TTS + 本地缓存 + 系统 TTS 兜底** | 无需额外付费 Key 即可获得真人感美/英音；缓存 `.mp3` 复用且统一走 `media_kit` 实现倍速/慢听 |
 | **翻译与 AI 对话** | **DeepSeek API（本地 `.env`）** | 用户已有 Key；仅存本地 `.env` 或移动端设备本地设置，绝不写死入代码、绝不提交 GitHub（注：若使用第三方 OpenAI 兼容平台如火山方舟，可在 `.env` 或设置页调整 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_MODEL`） |
 | **数据策略** | **内置精选种子 + 可扩展 JSON 导入结构** | 先用内置精选数据把全流程跑通，同时保留 `importContentPackJson` 便于后续扩充大规模词书与演讲库 |
-| **开源节奏** | **先建 Private 私有仓库开发，完成后再切换 Public（MIT）** | 提前做好开源规范（MIT、README、无密钥泄露），待核心模块完善并补齐截图和 Releases 安装包后一键公开 |
+| **发版命名与开源节奏** | **已切换 Public（MIT）并发布 `v0.1.0`；Release 附件采用无版本号固定文件名** | 固定文件名（`AZ-windows-x64.zip`、`AZ-android.apk`）让 README 直链永久指向最新版；产品截图待 Phase 1 完成后补齐，CI 自动打包放 Phase 4 |
 
 ---
 
@@ -104,5 +119,5 @@
 7. **听力中心模块**（`lib/features/listening/`）：聚合演讲/词句听力清单、强化缓慢听力模式、AB 复读、断点续听。
 8. **英语学习博客模块**（`lib/features/blog/`）：分类阅读、字号行距调节、阅读进度保存、点选单词联动查词。
 
-### Phase 4：学习闭环与发版公开
-- 首页学习统计看板、Windows 快捷键适配、补齐截图至 `docs/screenshots/`、打包 Windows ZIP 与 Android APK 发布到 GitHub Releases，并将仓库切换为 **Public**。
+### Phase 4：学习闭环与自动化发版
+- 第二步云端自动同步（`CloudSyncTransport`：WebDAV 首选 / GitHub 私有仓库备选）、首页学习统计看板、Windows 快捷键适配、配置 Android 正式 Release 签名与 GitHub Actions 自动化 Windows + Android 双端构建发版。
