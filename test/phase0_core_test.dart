@@ -50,6 +50,47 @@ DEEPSEEK_MODEL=deepseek-chat
       expect(config.maskedApiKey, 'demo****9876');
       expect(config.maskedApiKey.contains('placeholder'), isFalse);
     });
+
+    test('resolves Windows %APPDATA%\\AZ\\.env and upserts/clears keys safely', () async {
+      final resolved = EnvConfig.resolveWindowsUserEnvPath(
+        environment: const {'APPDATA': r'C:\Users\alice\AppData\Roaming'},
+      );
+      expect(resolved, endsWith(r'AZ\.env'));
+      expect(resolved, contains('AppData'));
+
+      final tempDir = await Directory.systemTemp.createTemp('az_env_test_');
+      try {
+        final envPath = '${tempDir.path}${Platform.pathSeparator}AZ${Platform.pathSeparator}.env';
+        await EnvConfig.upsertDotEnvFile(
+          filePath: envPath,
+          updates: const {
+            'EDGE_TTS_DEFAULT_VOICE_US': 'en-US-AriaNeural',
+            'DEEPSEEK_API_KEY': 'demo-test-key-1234',
+            'DEEPSEEK_MODEL': 'deepseek-chat',
+          },
+        );
+        final written = EnvConfig.parseDotEnv(await File(envPath).readAsString());
+        expect(written['DEEPSEEK_API_KEY'], 'demo-test-key-1234');
+        expect(written['EDGE_TTS_DEFAULT_VOICE_US'], 'en-US-AriaNeural');
+
+        // Clearing DeepSeek keys preserves unrelated settings
+        await EnvConfig.upsertDotEnvFile(
+          filePath: envPath,
+          updates: const {
+            'DEEPSEEK_API_KEY': null,
+            'DEEPSEEK_BASE_URL': null,
+            'DEEPSEEK_MODEL': null,
+          },
+          deleteIfEmpty: true,
+        );
+        expect(File(envPath).existsSync(), isTrue);
+        final afterClear = EnvConfig.parseDotEnv(await File(envPath).readAsString());
+        expect(afterClear.containsKey('DEEPSEEK_API_KEY'), isFalse);
+        expect(afterClear['EDGE_TTS_DEFAULT_VOICE_US'], 'en-US-AriaNeural');
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    });
   });
 
   group('EdgeTtsClient helpers', () {

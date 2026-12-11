@@ -9,9 +9,11 @@
 ## [Unreleased]
 
 ### 仓库与发版体验优化
-- 优化 README 首屏视觉与入口：新增应用图标（`assets/icon.svg`）、版本/平台/协议副标题、首屏直达 Windows / Android 最新版下载入口及「反馈问题」Issues 链接。
+- 新增 Windows Inno Setup 6 标准安装向导（`windows/installer/az_setup.iss`），生成固定命名安装包 `AZ-Setup-x64.exe`（支持自选安装目录、可选桌面快捷方式、开始菜单入口、完整卸载程序、AZ 应用图标与版本元数据），保留 `AZ-windows-x64.zip` 作为便携备选。
+- 适配 Windows 安装版用户可写配置路径：`.env` 与个人中心 DeepSeek Key 保存路径统一升级至 `%APPDATA%\AZ\.env`（无需向安装目录写文件，同时兼容开发目录与便携版同级 `.env`）。
+- 优化 README 首屏与下载区：新增应用图标（`assets/icon.svg`）、版本/平台/协议副标题、首选安装包 + 便携版 ZIP + Android APK 直链下载、Windows SmartScreen 提示说明及「反馈问题」Issues 链接。
 - 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告与功能建议表单模板及快捷引导配置）。
-- 规范发版校验流程：每次 Release 同步生成并上传 `SHA256SUMS.txt` 校验文件（已为 `v0.1.0` 补传）。
+- 规范发版四件套流程：每次 Release 同步上传 `AZ-Setup-x64.exe`、`AZ-windows-x64.zip`、`AZ-android.apk` 与 `SHA256SUMS.txt`。
 - 新增 1280×640 GitHub Social Preview 预览图（`docs/screenshots/social-preview.png`）。
 
 ### 计划中

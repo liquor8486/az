@@ -15,7 +15,7 @@
 | :--- | :--- | :---: |
 | **Phase 0** | Windows 环境搭建、工程骨架、`.env` 安全隔离、Drift 双库与种子数据、音频变速/缓慢听力引擎、Edge Neural TTS 缓存、DeepSeek 客户端、自适应壳与 Windows 编译运行验证 | ✅ 已完成 |
 | **Phase 0.5** | 可同步用户数据库（`az_user.db` v2：`syncId` / UTC `updatedAt` / 软删除 `deletedAt` / `deviceId`）、`UserSyncEngine`（`.azbackup.json` 白名单导出 + SHA-256 校验 + LWW 合并）、`CloudSyncTransport` 预留接口、整合「个人中心」模块（资料/统计/收藏记录/设置/备份互通） | ✅ 已完成 |
-| **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36，双端编译并发布 `v0.1.0` Release（`AZ-windows-x64.zip` + `AZ-android.apk`），README 固定最新版直链，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md` | ✅ 已完成 |
+| **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36 + Inno Setup 6，构建 Windows 安装包（`AZ-Setup-x64.exe`）+ 便携版（`AZ-windows-x64.zip`）+ Android（`AZ-android.apk`）+ `SHA256SUMS.txt` 四件套并发布 `v0.1.0` Release，适配 `%APPDATA%\AZ\.env` 用户可写配置，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md`、Issue 模板与 Social Preview | ✅ 已完成 |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
@@ -69,10 +69,12 @@
 1. **Android 构建工具链就绪**
    - 安装轻量级 Temurin JDK 21 至 `C:\src\jdk-21`、Android Command-Line Tools 与 Android SDK 36 至 `C:\src\android-sdk` 并完成 `flutter config` 配置；`flutter doctor` 中 Flutter、Windows、Visual Studio、Android toolchain 全部 `[√]`。
    - 在用户级 `~/.gradle/gradle.properties` 配置 `kotlin.incremental=false`，规避 Windows 跨盘符（`C:` Pub 缓存与 `D:` 工程目录）Kotlin 增量编译缓存锁问题。
-2. **双端 Release 打包与固定直链发版**
-   - 分别构建 `AZ-windows-x64.zip`（20.12 MB）与 `AZ-android.apk`（78.49 MB，校验 0 `.env` 泄露），产物留在本地 `releases/`（已 `.gitignore`）。
-   - 更新 `README.md` 下载链接为不含版本号的固定地址（`releases/latest/download/AZ-windows-x64.zip` 与 `AZ-android.apk`）。
-   - 通过 `gh` 发布正式 Release [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0)（标记为 Latest）并验证两条固定直链均 `302 -> 200 OK` 正常下载。
+2. **Windows 安装包与四件套固定直链发版**
+   - 安装 Inno Setup 6 并新增 `windows/installer/az_setup.iss`，替换默认 Flutter 图标为多分辨率 AZ 图标（`windows/runner/resources/app_icon.ico`）并完善 `Runner.rc` 版本元数据。
+   - 适配 Windows 用户可写配置目录：`EnvConfig` 与个人中心 DeepSeek Key 保存/清理逻辑统一指向 `%APPDATA%\AZ\.env`（不再要求写入安装目录，兼容开发/便携版 `.env`），新增对应单元测试并通过（11/11）。
+   - 确立每次 Release 上传 **4 个固定命名附件**的发版标准：`AZ-Setup-x64.exe`（首选安装包）+ `AZ-windows-x64.zip`（便携备选）+ `AZ-android.apk` + `SHA256SUMS.txt`（全部留在本地 `releases/`，已 `.gitignore`）。
+   - 更新 `README.md` 下载区为首选安装包 `AZ-Setup-x64.exe` + 便携版 `AZ-windows-x64.zip` + `AZ-android.apk`，并补充未签名安装包 SmartScreen 提示说明与 `%APPDATA%\AZ\.env` 配置指引。
+   - 完成本地端到端安装测试（安装 → 桌面快捷方式启动运行 → 卸载干净无残留），并同步更新 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) Release 附件且验证全部固定直链 `302 -> 200 OK`。
 3. **仓库成熟度配件与首屏优化**
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
    - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 与 `[Unreleased]` 记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。
@@ -97,7 +99,7 @@
 | **真人感读音** | **免配置 Edge Neural TTS + 本地缓存 + 系统 TTS 兜底** | 无需额外付费 Key 即可获得真人感美/英音；缓存 `.mp3` 复用且统一走 `media_kit` 实现倍速/慢听 |
 | **翻译与 AI 对话** | **DeepSeek API（本地 `.env`）** | 用户已有 Key；仅存本地 `.env` 或移动端设备本地设置，绝不写死入代码、绝不提交 GitHub（注：若使用第三方 OpenAI 兼容平台如火山方舟，可在 `.env` 或设置页调整 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_MODEL`） |
 | **数据策略** | **内置精选种子 + 可扩展 JSON 导入结构** | 先用内置精选数据把全流程跑通，同时保留 `importContentPackJson` 便于后续扩充大规模词书与演讲库 |
-| **发版命名与开源节奏** | **已切换 Public（MIT）并发布 `v0.1.0`；Release 附件采用无版本号固定文件名** | 固定文件名（`AZ-windows-x64.zip`、`AZ-android.apk`）让 README 直链永久指向最新版；产品截图待 Phase 1 完成后补齐，CI 自动打包放 Phase 4 |
+| **发版命名与开源节奏** | **已切换 Public（MIT）并发布 `v0.1.0`；Release 四件套采用无版本号固定文件名** | 固定文件名（`AZ-Setup-x64.exe`、`AZ-windows-x64.zip`、`AZ-android.apk`、`SHA256SUMS.txt`）让 README 直链永久指向最新版；Windows 配置落盘至 `%APPDATA%\AZ\.env`；产品截图待 Phase 1 完成后补齐，CI 自动打包放 Phase 4 |
 
 ---
 

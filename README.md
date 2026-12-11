@@ -9,7 +9,7 @@
 <p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows 与 Android 的跨平台开源英语学习软件</strong></p>
 
 <p>
-  <a href="https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip"><strong>⬇ 下载 Windows 版 (x64)</strong></a> •
+  <a href="https://github.com/liquor8486/az/releases/latest/download/AZ-Setup-x64.exe"><strong>⬇ 下载 Windows 安装包 (x64)</strong></a>（<a href="https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip">便携版 ZIP</a>） •
   <a href="https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk"><strong>⬇ 下载 Android 版 (APK)</strong></a>
 </p>
 
@@ -96,16 +96,19 @@
 
 | 平台 | 最新版直链下载 | 安装说明 |
 | :--- | :--- | :--- |
-| **Windows (64 位)** | [**下载 AZ-windows-x64.zip**](https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip) | 解压到任意纯英文目录 → 双击运行 `az.exe`（绿色免安装） |
+| **Windows 安装包（推荐，64 位）** | [**下载 AZ-Setup-x64.exe**](https://github.com/liquor8486/az/releases/latest/download/AZ-Setup-x64.exe) | 标准安装向导，支持自选安装目录、可选创建桌面快捷方式与开始菜单入口，自带完整卸载程序 |
+| **Windows 便携版（备选，64 位）** | [**下载 AZ-windows-x64.zip**](https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip) | 绿色免安装，解压到任意纯英文目录 → 双击运行 `az.exe` |
 | **Android** | [**下载 AZ-android.apk**](https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk) | 下载后在手机上允许安装未知来源应用，点击安装即可 |
 
-> 🔒 完整性校验：可同时下载 [**SHA256SUMS.txt**](https://github.com/liquor8486/az/releases/latest/download/SHA256SUMS.txt) 核对安装包 SHA-256 哈希值。
+> ⚠️ **Windows SmartScreen 提示说明**：本软件为个人开源项目，暂未购买商业代码签名证书。首次运行 `AZ-Setup-x64.exe` 若弹出「Windows 已保护你的电脑」提示，点击 **「更多信息」→「仍要运行」** 即可继续安装。
+>
+> 🔒 **完整性校验**：可同时下载 [**SHA256SUMS.txt**](https://github.com/liquor8486/az/releases/latest/download/SHA256SUMS.txt) 核对安装包 SHA-256 哈希值。
 
 ### 🔑 可选配置：启用 DeepSeek 翻译与 AI 对话
 
 Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。  
 如需使用「句子翻译」与「AI 对话」功能：
-- **Windows 桌面端**：在 `az.exe` 同级目录（或源码根目录）新建 `.env` 文件，参考 [`.env.example`](.env.example) 填入你自己的 `DEEPSEEK_API_KEY`。
+- **Windows 桌面端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中填入 Key 并点击 **保存到本机**（自动写入用户可写目录 `%APPDATA%\AZ\.env`，无需修改安装目录；也可参考 [`.env.example`](.env.example) 手动编辑该文件）。
 - **Android 移动端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不导出、绝不同步、绝不上传）。
 
 ---
@@ -143,8 +146,9 @@ flutter analyze
 flutter test
 
 # 构建发布包
-flutter build windows --release   # 产物路径: build/windows/x64/runner/Release/
-flutter build apk --release       # 产物路径: build/app/outputs/flutter-apk/app-release.apk
+flutter build windows --release --build-name=0.1.0 --build-number=1  # 产物路径: build/windows/x64/runner/Release/
+ISCC.exe /DMyAppVersion=0.1.0 windows\installer\az_setup.iss         # 安装包路径: releases/AZ-Setup-x64.exe（需 Inno Setup 6）
+flutter build apk --release --build-name=0.1.0 --build-number=1      # 产物路径: build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ---

@@ -1045,7 +1045,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               Text(
                 '当前状态：${env.hasDeepSeekApiKey ? '已配置 (${env.maskedApiKey})' : '未配置'}'
                 ' · 模型：${env.deepSeekModel}\n'
-                'Windows 端推荐直接编辑项目目录 .env；Android 端可在此处保存在设备本地。无论导出备份还是未来云同步，均绝对不包含此 Key。',
+                '${Platform.isWindows ? '保存路径：${env.userEnvPath ?? r'%APPDATA%\AZ\.env'}（用户可写目录，无需修改安装目录）' : '保存方式：本机应用私有存储'}\n'
+                '${env.loadedEnvPath != null ? '当前已加载：${env.loadedEnvPath}\n' : ''}'
+                '无论导出 .azbackup.json 备份还是未来云同步，均绝对不包含此 Key。',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1054,8 +1056,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               TextField(
                 controller: _apiKeyController,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: '本机覆盖 DEEPSEEK_API_KEY（仅存本机）',
+                decoration: InputDecoration(
+                  labelText: Platform.isWindows
+                      ? 'DEEPSEEK_API_KEY（写入 %APPDATA%\\AZ\\.env）'
+                      : '本机 DEEPSEEK_API_KEY（仅存本机）',
                   hintText: 'sk-... 或平台接入 Key',
                 ),
               ),
@@ -1100,8 +1104,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       _apiKeyController.clear();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('已保存到本机配置（绝不会进入备份文件或代码仓库）'),
+                          SnackBar(
+                            content: Text(
+                              Platform.isWindows
+                                  ? '已保存到 ${env.userEnvPath ?? r'%APPDATA%\AZ\.env'}（绝不会进入备份文件或代码仓库）'
+                                  : '已保存到本机配置（绝不会进入备份文件或代码仓库）',
+                            ),
                           ),
                         );
                       }
@@ -1118,7 +1126,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     TextButton(
                       onPressed: () =>
                           ref.read(envConfigProvider.notifier).clearOverride(),
-                      child: const Text('清除本机覆盖'),
+                      child: Text(Platform.isWindows ? '清除本机 Key' : '清除本机覆盖'),
                     ),
                 ],
               ),

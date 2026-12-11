@@ -102,7 +102,11 @@ git status
 
 - **文档与发版同步**：
   - 每完成一个 Phase 或重要功能里程碑，同步更新 [`PROGRESS.md`](PROGRESS.md)。
-  - 每次准备发版时，同步将变更记录补充至 [`CHANGELOG.md`](CHANGELOG.md)，并为所有 Release 产物生成 `SHA256SUMS.txt` 一并上传至 GitHub Releases。
+  - 每次准备发版时，同步将变更记录补充至 [`CHANGELOG.md`](CHANGELOG.md)，并统一构建与上传 **4 个固定命名的 Release 附件**（不含版本号，保证 README `latest` 直链长期稳定）：
+    1. `AZ-Setup-x64.exe`（Windows 安装包，通过 Inno Setup 6 执行 `ISCC.exe /DMyAppVersion=<x.y.z> windows\installer\az_setup.iss` 生成）
+    2. `AZ-windows-x64.zip`（Windows 便携版压缩包）
+    3. `AZ-android.apk`（Android 发布版 APK）
+    4. `SHA256SUMS.txt`（上述 3 个产物的 SHA-256 校验文件）
 - **PR 描述建议**：简要说明变更动机、涉及的平台（Windows / Android）、测试结果，以及（如有 UI 变动）附上双端效果截图。
 
 ---
