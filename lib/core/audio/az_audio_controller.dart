@@ -320,6 +320,29 @@ class AzAudioController extends Notifier<AzAudioState> {
     );
   }
 
+  /// 从同步后的个人资料应用默认倍速与缓慢听力倍速
+  Future<void> applyProfileRates({
+    required double defaultRate,
+    required double slowRate,
+  }) async {
+    final safeNormal = double.parse(
+      defaultRate
+          .clamp(AzAudioState.minRate, AzAudioState.maxRate)
+          .toStringAsFixed(2),
+    );
+    final safeSlow = double.parse(slowRate.clamp(0.50, 0.85).toStringAsFixed(2));
+    final effective = state.isSlowMode ? safeSlow : safeNormal;
+    state = state.copyWith(
+      normalRate: safeNormal,
+      slowModeRate: safeSlow,
+      playbackRate: effective,
+    );
+    if (_player != null) {
+      await _player!.setPitch(1.0);
+      await _player!.setRate(effective);
+    }
+  }
+
   /// 供外部服务读取当前生效的播放倍速
   double get currentPlaybackRate => state.playbackRate;
 

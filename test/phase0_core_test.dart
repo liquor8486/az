@@ -130,14 +130,13 @@ DEEPSEEK_MODEL=deepseek-chat
 
     test('user database persists sentences, progress and audio cache cleanly', () async {
       final sentenceId = await userDb.saveSentence(
-        SentencesCompanion.insert(
-          sourceText: '保持热爱，奔赴山海。',
-          targetText: 'Stay passionate and embrace the vast world ahead.',
-          sourceLang: const Value('zh'),
-          targetLang: const Value('en'),
-        ),
+        sourceText: '保持热爱，奔赴山海。',
+        targetText: 'Stay passionate and embrace the vast world ahead.',
+        sourceLang: 'zh',
+        targetLang: 'en',
+        isFavorite: true,
       );
-      expect(sentenceId, greaterThan(0));
+      expect(sentenceId, isNotEmpty);
 
       await userDb.saveProgressState(
         moduleType: 'speech',

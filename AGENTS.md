@@ -26,7 +26,8 @@
 | **框架与语言** | **Flutter 3.50.2 / Dart 3.14.2** | **重要**：Flutter 3.50 中 `package:flutter/material.dart` 已标记弃用，所有 UI 文件请统一 `import 'package:material_ui/material_ui.dart';` |
 | **状态管理** | **flutter_riverpod 3.5.0** | 使用 Riverpod 3 现代写法（`Notifier` / `AsyncNotifier` / `Provider` / `FutureProvider`），不要使用已废弃的 `StateProvider` / `StateNotifierProvider` |
 | **路由导航** | **go_router 18.2.0** | 基于 `ShellRoute` 挂载自适应框架 [`AzAdaptiveShell`](lib/app/shell/az_adaptive_shell.dart) |
-| **本地数据库** | **Drift 2.36.0 + sqlite3 3.9.3** | **双库分离**：内容库 `az_content.db`（[`content_db.dart`](lib/data/db/content_db.dart)）与用户库 `az_user.db`（[`user_db.dart`](lib/data/db/user_db.dart)）。不要引入已 EOL 的 `sqlite3_flutter_libs` |
+| **本地数据库** | **Drift 2.36.0 + sqlite3 3.9.3** | **双库分离**：内容库 `az_content.db`（[`content_db.dart`](lib/data/db/content_db.dart)）与可同步用户库 `az_user.db` v2（[`user_db.dart`](lib/data/db/user_db.dart)）。所有可同步用户表均含 `syncId` + UTC `updatedAt` + 软删除 `deletedAt` + `deviceId`，冲突遵循 LWW（新者胜出） |
+| **跨端互通** | **UserSyncEngine + file_picker 13** | [`UserSyncEngine`](lib/core/sync/user_sync_engine.dart) 负责 `.azbackup.json` 白名单导出、SHA-256 校验与事务级 LWW 合并；第二步云同步统一实现 [`CloudSyncTransport`](lib/core/sync/cloud_sync_transport.dart)（WebDAV 首选 / GitHub 私有仓库备选） |
 | **音频播放** | **media_kit 1.2.6 + media_kit_libs_audio** | Windows / Android 双端统一封装在 [`AzAudioController`](lib/core/audio/az_audio_controller.dart)，严格保持 `setPitch(1.0)` + `setRate(0.5..2.0)` 变速不变调 |
 | **真人感 TTS** | **Edge Neural TTS + 本地缓存 + flutter_tts** | 免配置 WebSocket 客户端 [`EdgeTtsClient`](lib/core/tts/edge_tts_client.dart)，经 [`AzTtsService`](lib/core/tts/az_tts_service.dart) 缓存为本地 `.mp3` 后交由 `AzAudioController` 播放，自动继承 0.5x–2.0x 与缓慢听力模式；离线兜底 `flutter_tts` |
 | **AI 与翻译** | **DeepSeek API（OpenAI 兼容）** | 封装在 [`DeepSeekService`](lib/core/ai/deepseek_service.dart)，配置来自 [`EnvConfig`](lib/core/config/env_config.dart) |
@@ -60,6 +61,9 @@ az/
 │   │   ├── ai/deepseek_service.dart      # DeepSeek 翻译与对话客户端
 │   │   ├── audio/az_audio_controller.dart # 全局 0.5x-2.0x 变速与缓慢听力控制器
 │   │   ├── config/env_config.dart        # 本地 .env 与移动端配置读取（脱敏）
+│   │   ├── sync/
+│   │   │   ├── user_sync_engine.dart     # .azbackup.json 白名单导出、SHA-256 校验与 LWW 合并引擎
+│   │   │   └── cloud_sync_transport.dart # 第二步云端自动同步传输层抽象接口
 │   │   ├── tts/edge_tts_client.dart      # Edge Neural TTS 纯 Dart 协议客户端
 │   │   ├── tts/az_tts_service.dart       # 三层 TTS 缓存与离线兜底调度器
 │   │   └── widgets/
@@ -68,16 +72,19 @@ az/
 │   ├── data/
 │   │   ├── db/
 │   │   │   ├── content_db.dart (+ .g.dart)
-│   │   │   ├── user_db.dart (+ .g.dart)
+│   │   │   ├── user_db.dart (+ .g.dart)  # schema v2 可同步用户库 + 统计聚合
 │   │   │   ├── database_providers.dart
 │   │   │   └── tables/{content_tables.dart, user_tables.dart}
 │   │   └── seed/seed_data_loader.dart    # 幂等种子初始化 + JSON 内容包扩展导入
 │   └── features/
 │       ├── home/home_page.dart           # 首页看板 + TTS/慢听测试台
-│       ├── settings/settings_page.dart   # 主题、慢速默认倍速、缓存清理、本地 Key 配置
+│       ├── profile/                      # 个人中心（资料/统计/收藏记录/设置/备份互通）
+│       │   ├── providers/profile_providers.dart
+│       │   └── presentation/profile_page.dart
 │       └── placeholders/module_placeholder_page.dart  # 待实现模块占位页（逐 Phase 替换）
 └── test/
-    └── phase0_core_test.dart             # Phase 0 单元测试
+    ├── phase0_core_test.dart             # Phase 0 核心单元测试
+    └── user_sync_engine_test.dart        # 跨端 LWW 合并、软删除、校验和与防泄露测试
 ```
 
 ---
@@ -92,9 +99,12 @@ az/
 
 ### 4.2 公共底座复用规范（严禁重复造轮子）
 - **所有发音/朗读**：一律调用 `ref.read(azTtsServiceProvider).speak(...)` 或 `ref.read(azAudioProvider.notifier).playFile/playUrl(...)`，确保全应用音频**自动接入底部迷你播放器、0.5x–2.0x 变速不变调与缓慢听力模式**。
-- **双库边界**：
+- **双库边界与同步规范**：
   - 预置/可扩展教学内容写入 `ContentDatabase`（`az_content.db`）。
-  - 所有用户产生的数据（学习记录、单词熟悉度、翻译历史、断点续听、收藏、TTS 缓存索引）一律写入 `UserDatabase`（`az_user.db`）。
+  - 所有用户产生的数据（个人资料、单词进度、翻译句子、学习流水、断点续听与收藏）一律通过 `UserDatabase`（`az_user.db` v2）的同步感知方法写入，自动维护 `syncId`、`updatedAt`（UTC 毫秒）、`deletedAt`（软删除）与 `deviceId`。
+  - 单词进度使用确定性自然键 `wordKey`（小写单词拼写），不要绑定内容库自增 `wordId`。
+  - 删除用户数据时必须使用软删除（写入 `deletedAt` 并刷新 `updatedAt`），避免跨端合并时旧数据复活。
+  - **绝对禁止**将 `DEEPSEEK_API_KEY` 或 `audio_cache_entries` 写入任何导出或同步载荷。
 - **自适应布局**：所有页面必须同时适配 Windows 宽屏（`>= 880px`）与手机窄屏（`< 880px`），避免硬编码固定像素宽度导致移动端溢出。
 - **数据扩展性**：新增预置内容优先放入 `assets/seed/*.json` 并递增 `SeedDataLoader.currentSeedVersion`（或使用 `importContentPackJson(...)`），不要把大段教材文本硬编码进 Widget。
 

@@ -3,24 +3,805 @@
 part of 'user_db.dart';
 
 // ignore_for_file: type=lint
+class $UserProfilesTable extends UserProfiles
+    with TableInfo<$UserProfilesTable, UserProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('AZ Learner'),
+  );
+  static const VerificationMeta _avatarTypeMeta = const VerificationMeta(
+    'avatarType',
+  );
+  @override
+  late final GeneratedColumn<String> avatarType = GeneratedColumn<String>(
+    'avatar_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('preset'),
+  );
+  static const VerificationMeta _avatarValueMeta = const VerificationMeta(
+    'avatarValue',
+  );
+  @override
+  late final GeneratedColumn<String> avatarValue = GeneratedColumn<String>(
+    'avatar_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('owl'),
+  );
+  static const VerificationMeta _bioMeta = const VerificationMeta('bio');
+  @override
+  late final GeneratedColumn<String> bio = GeneratedColumn<String>(
+    'bio',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('从 A 到 Z，每天进步一点点。'),
+  );
+  static const VerificationMeta _dailyGoalMinutesMeta = const VerificationMeta(
+    'dailyGoalMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> dailyGoalMinutes = GeneratedColumn<int>(
+    'daily_goal_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20),
+  );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
+  static const VerificationMeta _defaultTtsVoiceMeta = const VerificationMeta(
+    'defaultTtsVoice',
+  );
+  @override
+  late final GeneratedColumn<String> defaultTtsVoice = GeneratedColumn<String>(
+    'default_tts_voice',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('en-US-JennyNeural'),
+  );
+  static const VerificationMeta _defaultPlaybackRateMeta =
+      const VerificationMeta('defaultPlaybackRate');
+  @override
+  late final GeneratedColumn<double> defaultPlaybackRate =
+      GeneratedColumn<double>(
+        'default_playback_rate',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(1.0),
+      );
+  static const VerificationMeta _slowModeRateMeta = const VerificationMeta(
+    'slowModeRate',
+  );
+  @override
+  late final GeneratedColumn<double> slowModeRate = GeneratedColumn<double>(
+    'slow_mode_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.70),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    syncId,
+    nickname,
+    avatarType,
+    avatarValue,
+    bio,
+    dailyGoalMinutes,
+    themeMode,
+    defaultTtsVoice,
+    defaultPlaybackRate,
+    slowModeRate,
+    updatedAt,
+    deletedAt,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
+    }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    }
+    if (data.containsKey('avatar_type')) {
+      context.handle(
+        _avatarTypeMeta,
+        avatarType.isAcceptableOrUnknown(data['avatar_type']!, _avatarTypeMeta),
+      );
+    }
+    if (data.containsKey('avatar_value')) {
+      context.handle(
+        _avatarValueMeta,
+        avatarValue.isAcceptableOrUnknown(
+          data['avatar_value']!,
+          _avatarValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bio')) {
+      context.handle(
+        _bioMeta,
+        bio.isAcceptableOrUnknown(data['bio']!, _bioMeta),
+      );
+    }
+    if (data.containsKey('daily_goal_minutes')) {
+      context.handle(
+        _dailyGoalMinutesMeta,
+        dailyGoalMinutes.isAcceptableOrUnknown(
+          data['daily_goal_minutes']!,
+          _dailyGoalMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
+    if (data.containsKey('default_tts_voice')) {
+      context.handle(
+        _defaultTtsVoiceMeta,
+        defaultTtsVoice.isAcceptableOrUnknown(
+          data['default_tts_voice']!,
+          _defaultTtsVoiceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_playback_rate')) {
+      context.handle(
+        _defaultPlaybackRateMeta,
+        defaultPlaybackRate.isAcceptableOrUnknown(
+          data['default_playback_rate']!,
+          _defaultPlaybackRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('slow_mode_rate')) {
+      context.handle(
+        _slowModeRateMeta,
+        slowModeRate.isAcceptableOrUnknown(
+          data['slow_mode_rate']!,
+          _slowModeRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {syncId};
+  @override
+  UserProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserProfile(
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      )!,
+      avatarType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_type'],
+      )!,
+      avatarValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_value'],
+      )!,
+      bio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio'],
+      )!,
+      dailyGoalMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_goal_minutes'],
+      )!,
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      )!,
+      defaultTtsVoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_tts_voice'],
+      )!,
+      defaultPlaybackRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}default_playback_rate'],
+      )!,
+      slowModeRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}slow_mode_rate'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  $UserProfilesTable createAlias(String alias) {
+    return $UserProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class UserProfile extends DataClass implements Insertable<UserProfile> {
+  /// 固定单用户同步键 'default'
+  final String syncId;
+  final String nickname;
+
+  /// 'preset' | 'base64'
+  final String avatarType;
+
+  /// 内置头像 ID（如 'owl', 'fox', 'rocket'）或缩略图 Base64
+  final String avatarValue;
+  final String bio;
+  final int dailyGoalMinutes;
+
+  /// 'system' | 'light' | 'dark'
+  final String themeMode;
+
+  /// 默认 Edge Neural TTS 音色
+  final String defaultTtsVoice;
+
+  /// 常规播放默认倍速（0.5 - 2.0）
+  final double defaultPlaybackRate;
+
+  /// 缓慢听力默认倍速（0.50 - 0.85）
+  final double slowModeRate;
+
+  /// UTC 毫秒时间戳（LWW 冲突裁决依据）
+  final int updatedAt;
+
+  /// 软删除时间戳（NULL 表示有效）
+  final int? deletedAt;
+
+  /// 最后修改来源设备 ID
+  final String deviceId;
+  const UserProfile({
+    required this.syncId,
+    required this.nickname,
+    required this.avatarType,
+    required this.avatarValue,
+    required this.bio,
+    required this.dailyGoalMinutes,
+    required this.themeMode,
+    required this.defaultTtsVoice,
+    required this.defaultPlaybackRate,
+    required this.slowModeRate,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sync_id'] = Variable<String>(syncId);
+    map['nickname'] = Variable<String>(nickname);
+    map['avatar_type'] = Variable<String>(avatarType);
+    map['avatar_value'] = Variable<String>(avatarValue);
+    map['bio'] = Variable<String>(bio);
+    map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes);
+    map['theme_mode'] = Variable<String>(themeMode);
+    map['default_tts_voice'] = Variable<String>(defaultTtsVoice);
+    map['default_playback_rate'] = Variable<double>(defaultPlaybackRate);
+    map['slow_mode_rate'] = Variable<double>(slowModeRate);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  UserProfilesCompanion toCompanion(bool nullToAbsent) {
+    return UserProfilesCompanion(
+      syncId: Value(syncId),
+      nickname: Value(nickname),
+      avatarType: Value(avatarType),
+      avatarValue: Value(avatarValue),
+      bio: Value(bio),
+      dailyGoalMinutes: Value(dailyGoalMinutes),
+      themeMode: Value(themeMode),
+      defaultTtsVoice: Value(defaultTtsVoice),
+      defaultPlaybackRate: Value(defaultPlaybackRate),
+      slowModeRate: Value(slowModeRate),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory UserProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserProfile(
+      syncId: serializer.fromJson<String>(json['syncId']),
+      nickname: serializer.fromJson<String>(json['nickname']),
+      avatarType: serializer.fromJson<String>(json['avatarType']),
+      avatarValue: serializer.fromJson<String>(json['avatarValue']),
+      bio: serializer.fromJson<String>(json['bio']),
+      dailyGoalMinutes: serializer.fromJson<int>(json['dailyGoalMinutes']),
+      themeMode: serializer.fromJson<String>(json['themeMode']),
+      defaultTtsVoice: serializer.fromJson<String>(json['defaultTtsVoice']),
+      defaultPlaybackRate: serializer.fromJson<double>(
+        json['defaultPlaybackRate'],
+      ),
+      slowModeRate: serializer.fromJson<double>(json['slowModeRate']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'syncId': serializer.toJson<String>(syncId),
+      'nickname': serializer.toJson<String>(nickname),
+      'avatarType': serializer.toJson<String>(avatarType),
+      'avatarValue': serializer.toJson<String>(avatarValue),
+      'bio': serializer.toJson<String>(bio),
+      'dailyGoalMinutes': serializer.toJson<int>(dailyGoalMinutes),
+      'themeMode': serializer.toJson<String>(themeMode),
+      'defaultTtsVoice': serializer.toJson<String>(defaultTtsVoice),
+      'defaultPlaybackRate': serializer.toJson<double>(defaultPlaybackRate),
+      'slowModeRate': serializer.toJson<double>(slowModeRate),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  UserProfile copyWith({
+    String? syncId,
+    String? nickname,
+    String? avatarType,
+    String? avatarValue,
+    String? bio,
+    int? dailyGoalMinutes,
+    String? themeMode,
+    String? defaultTtsVoice,
+    double? defaultPlaybackRate,
+    double? slowModeRate,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
+  }) => UserProfile(
+    syncId: syncId ?? this.syncId,
+    nickname: nickname ?? this.nickname,
+    avatarType: avatarType ?? this.avatarType,
+    avatarValue: avatarValue ?? this.avatarValue,
+    bio: bio ?? this.bio,
+    dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+    themeMode: themeMode ?? this.themeMode,
+    defaultTtsVoice: defaultTtsVoice ?? this.defaultTtsVoice,
+    defaultPlaybackRate: defaultPlaybackRate ?? this.defaultPlaybackRate,
+    slowModeRate: slowModeRate ?? this.slowModeRate,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  UserProfile copyWithCompanion(UserProfilesCompanion data) {
+    return UserProfile(
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      avatarType: data.avatarType.present
+          ? data.avatarType.value
+          : this.avatarType,
+      avatarValue: data.avatarValue.present
+          ? data.avatarValue.value
+          : this.avatarValue,
+      bio: data.bio.present ? data.bio.value : this.bio,
+      dailyGoalMinutes: data.dailyGoalMinutes.present
+          ? data.dailyGoalMinutes.value
+          : this.dailyGoalMinutes,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      defaultTtsVoice: data.defaultTtsVoice.present
+          ? data.defaultTtsVoice.value
+          : this.defaultTtsVoice,
+      defaultPlaybackRate: data.defaultPlaybackRate.present
+          ? data.defaultPlaybackRate.value
+          : this.defaultPlaybackRate,
+      slowModeRate: data.slowModeRate.present
+          ? data.slowModeRate.value
+          : this.slowModeRate,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfile(')
+          ..write('syncId: $syncId, ')
+          ..write('nickname: $nickname, ')
+          ..write('avatarType: $avatarType, ')
+          ..write('avatarValue: $avatarValue, ')
+          ..write('bio: $bio, ')
+          ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('defaultTtsVoice: $defaultTtsVoice, ')
+          ..write('defaultPlaybackRate: $defaultPlaybackRate, ')
+          ..write('slowModeRate: $slowModeRate, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    syncId,
+    nickname,
+    avatarType,
+    avatarValue,
+    bio,
+    dailyGoalMinutes,
+    themeMode,
+    defaultTtsVoice,
+    defaultPlaybackRate,
+    slowModeRate,
+    updatedAt,
+    deletedAt,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserProfile &&
+          other.syncId == this.syncId &&
+          other.nickname == this.nickname &&
+          other.avatarType == this.avatarType &&
+          other.avatarValue == this.avatarValue &&
+          other.bio == this.bio &&
+          other.dailyGoalMinutes == this.dailyGoalMinutes &&
+          other.themeMode == this.themeMode &&
+          other.defaultTtsVoice == this.defaultTtsVoice &&
+          other.defaultPlaybackRate == this.defaultPlaybackRate &&
+          other.slowModeRate == this.slowModeRate &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
+}
+
+class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
+  final Value<String> syncId;
+  final Value<String> nickname;
+  final Value<String> avatarType;
+  final Value<String> avatarValue;
+  final Value<String> bio;
+  final Value<int> dailyGoalMinutes;
+  final Value<String> themeMode;
+  final Value<String> defaultTtsVoice;
+  final Value<double> defaultPlaybackRate;
+  final Value<double> slowModeRate;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const UserProfilesCompanion({
+    this.syncId = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.avatarType = const Value.absent(),
+    this.avatarValue = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.dailyGoalMinutes = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.defaultTtsVoice = const Value.absent(),
+    this.defaultPlaybackRate = const Value.absent(),
+    this.slowModeRate = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserProfilesCompanion.insert({
+    required String syncId,
+    this.nickname = const Value.absent(),
+    this.avatarType = const Value.absent(),
+    this.avatarValue = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.dailyGoalMinutes = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.defaultTtsVoice = const Value.absent(),
+    this.defaultPlaybackRate = const Value.absent(),
+    this.slowModeRate = const Value.absent(),
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : syncId = Value(syncId),
+       updatedAt = Value(updatedAt);
+  static Insertable<UserProfile> custom({
+    Expression<String>? syncId,
+    Expression<String>? nickname,
+    Expression<String>? avatarType,
+    Expression<String>? avatarValue,
+    Expression<String>? bio,
+    Expression<int>? dailyGoalMinutes,
+    Expression<String>? themeMode,
+    Expression<String>? defaultTtsVoice,
+    Expression<double>? defaultPlaybackRate,
+    Expression<double>? slowModeRate,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (syncId != null) 'sync_id': syncId,
+      if (nickname != null) 'nickname': nickname,
+      if (avatarType != null) 'avatar_type': avatarType,
+      if (avatarValue != null) 'avatar_value': avatarValue,
+      if (bio != null) 'bio': bio,
+      if (dailyGoalMinutes != null) 'daily_goal_minutes': dailyGoalMinutes,
+      if (themeMode != null) 'theme_mode': themeMode,
+      if (defaultTtsVoice != null) 'default_tts_voice': defaultTtsVoice,
+      if (defaultPlaybackRate != null)
+        'default_playback_rate': defaultPlaybackRate,
+      if (slowModeRate != null) 'slow_mode_rate': slowModeRate,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserProfilesCompanion copyWith({
+    Value<String>? syncId,
+    Value<String>? nickname,
+    Value<String>? avatarType,
+    Value<String>? avatarValue,
+    Value<String>? bio,
+    Value<int>? dailyGoalMinutes,
+    Value<String>? themeMode,
+    Value<String>? defaultTtsVoice,
+    Value<double>? defaultPlaybackRate,
+    Value<double>? slowModeRate,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return UserProfilesCompanion(
+      syncId: syncId ?? this.syncId,
+      nickname: nickname ?? this.nickname,
+      avatarType: avatarType ?? this.avatarType,
+      avatarValue: avatarValue ?? this.avatarValue,
+      bio: bio ?? this.bio,
+      dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+      themeMode: themeMode ?? this.themeMode,
+      defaultTtsVoice: defaultTtsVoice ?? this.defaultTtsVoice,
+      defaultPlaybackRate: defaultPlaybackRate ?? this.defaultPlaybackRate,
+      slowModeRate: slowModeRate ?? this.slowModeRate,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (avatarType.present) {
+      map['avatar_type'] = Variable<String>(avatarType.value);
+    }
+    if (avatarValue.present) {
+      map['avatar_value'] = Variable<String>(avatarValue.value);
+    }
+    if (bio.present) {
+      map['bio'] = Variable<String>(bio.value);
+    }
+    if (dailyGoalMinutes.present) {
+      map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes.value);
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
+    if (defaultTtsVoice.present) {
+      map['default_tts_voice'] = Variable<String>(defaultTtsVoice.value);
+    }
+    if (defaultPlaybackRate.present) {
+      map['default_playback_rate'] = Variable<double>(
+        defaultPlaybackRate.value,
+      );
+    }
+    if (slowModeRate.present) {
+      map['slow_mode_rate'] = Variable<double>(slowModeRate.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfilesCompanion(')
+          ..write('syncId: $syncId, ')
+          ..write('nickname: $nickname, ')
+          ..write('avatarType: $avatarType, ')
+          ..write('avatarValue: $avatarValue, ')
+          ..write('bio: $bio, ')
+          ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('defaultTtsVoice: $defaultTtsVoice, ')
+          ..write('defaultPlaybackRate: $defaultPlaybackRate, ')
+          ..write('slowModeRate: $slowModeRate, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SentencesTable extends Sentences
     with TableInfo<$SentencesTable, Sentence> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $SentencesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _sourceTextMeta = const VerificationMeta(
     'sourceText',
@@ -101,17 +882,6 @@ class $SentencesTable extends Sentences
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _audioCacheKeyMeta = const VerificationMeta(
-    'audioCacheKey',
-  );
-  @override
-  late final GeneratedColumn<String> audioCacheKey = GeneratedColumn<String>(
-    'audio_cache_key',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
     'isFavorite',
   );
@@ -131,17 +901,50 @@ class $SentencesTable extends Sentences
     'createdAt',
   );
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   @override
   List<GeneratedColumn> get $columns => [
-    id,
+    syncId,
     sourceText,
     targetText,
     sourceLang,
@@ -149,9 +952,11 @@ class $SentencesTable extends Sentences
     sourceType,
     engine,
     grammarNotes,
-    audioCacheKey,
     isFavorite,
     createdAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -165,8 +970,13 @@ class $SentencesTable extends Sentences
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
     }
     if (data.containsKey('source_text')) {
       context.handle(
@@ -217,15 +1027,6 @@ class $SentencesTable extends Sentences
         ),
       );
     }
-    if (data.containsKey('audio_cache_key')) {
-      context.handle(
-        _audioCacheKeyMeta,
-        audioCacheKey.isAcceptableOrUnknown(
-          data['audio_cache_key']!,
-          _audioCacheKeyMeta,
-        ),
-      );
-    }
     if (data.containsKey('is_favorite')) {
       context.handle(
         _isFavoriteMeta,
@@ -237,19 +1038,41 @@ class $SentencesTable extends Sentences
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {syncId};
   @override
   Sentence map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Sentence(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
       )!,
       sourceText: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -279,17 +1102,25 @@ class $SentencesTable extends Sentences
         DriftSqlType.string,
         data['${effectivePrefix}grammar_notes'],
       ),
-      audioCacheKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}audio_cache_key'],
-      ),
       isFavorite: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.int,
         data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
       )!,
     );
   }
@@ -301,7 +1132,7 @@ class $SentencesTable extends Sentences
 }
 
 class Sentence extends DataClass implements Insertable<Sentence> {
-  final int id;
+  final String syncId;
   final String sourceText;
   final String targetText;
 
@@ -317,11 +1148,15 @@ class Sentence extends DataClass implements Insertable<Sentence> {
 
   /// 可选句型解析与重点词笔记
   final String? grammarNotes;
-  final String? audioCacheKey;
   final bool isFavorite;
-  final DateTime createdAt;
+
+  /// UTC 毫秒时间戳
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String deviceId;
   const Sentence({
-    required this.id,
+    required this.syncId,
     required this.sourceText,
     required this.targetText,
     required this.sourceLang,
@@ -329,14 +1164,16 @@ class Sentence extends DataClass implements Insertable<Sentence> {
     required this.sourceType,
     required this.engine,
     this.grammarNotes,
-    this.audioCacheKey,
     required this.isFavorite,
     required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    map['sync_id'] = Variable<String>(syncId);
     map['source_text'] = Variable<String>(sourceText);
     map['target_text'] = Variable<String>(targetText);
     map['source_lang'] = Variable<String>(sourceLang);
@@ -346,17 +1183,19 @@ class Sentence extends DataClass implements Insertable<Sentence> {
     if (!nullToAbsent || grammarNotes != null) {
       map['grammar_notes'] = Variable<String>(grammarNotes);
     }
-    if (!nullToAbsent || audioCacheKey != null) {
-      map['audio_cache_key'] = Variable<String>(audioCacheKey);
-    }
     map['is_favorite'] = Variable<bool>(isFavorite);
-    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
     return map;
   }
 
   SentencesCompanion toCompanion(bool nullToAbsent) {
     return SentencesCompanion(
-      id: Value(id),
+      syncId: Value(syncId),
       sourceText: Value(sourceText),
       targetText: Value(targetText),
       sourceLang: Value(sourceLang),
@@ -366,11 +1205,13 @@ class Sentence extends DataClass implements Insertable<Sentence> {
       grammarNotes: grammarNotes == null && nullToAbsent
           ? const Value.absent()
           : Value(grammarNotes),
-      audioCacheKey: audioCacheKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(audioCacheKey),
       isFavorite: Value(isFavorite),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
     );
   }
 
@@ -380,7 +1221,7 @@ class Sentence extends DataClass implements Insertable<Sentence> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Sentence(
-      id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String>(json['syncId']),
       sourceText: serializer.fromJson<String>(json['sourceText']),
       targetText: serializer.fromJson<String>(json['targetText']),
       sourceLang: serializer.fromJson<String>(json['sourceLang']),
@@ -388,16 +1229,18 @@ class Sentence extends DataClass implements Insertable<Sentence> {
       sourceType: serializer.fromJson<String>(json['sourceType']),
       engine: serializer.fromJson<String>(json['engine']),
       grammarNotes: serializer.fromJson<String?>(json['grammarNotes']),
-      audioCacheKey: serializer.fromJson<String?>(json['audioCacheKey']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String>(syncId),
       'sourceText': serializer.toJson<String>(sourceText),
       'targetText': serializer.toJson<String>(targetText),
       'sourceLang': serializer.toJson<String>(sourceLang),
@@ -405,14 +1248,16 @@ class Sentence extends DataClass implements Insertable<Sentence> {
       'sourceType': serializer.toJson<String>(sourceType),
       'engine': serializer.toJson<String>(engine),
       'grammarNotes': serializer.toJson<String?>(grammarNotes),
-      'audioCacheKey': serializer.toJson<String?>(audioCacheKey),
       'isFavorite': serializer.toJson<bool>(isFavorite),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
     };
   }
 
   Sentence copyWith({
-    int? id,
+    String? syncId,
     String? sourceText,
     String? targetText,
     String? sourceLang,
@@ -420,11 +1265,13 @@ class Sentence extends DataClass implements Insertable<Sentence> {
     String? sourceType,
     String? engine,
     Value<String?> grammarNotes = const Value.absent(),
-    Value<String?> audioCacheKey = const Value.absent(),
     bool? isFavorite,
-    DateTime? createdAt,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
   }) => Sentence(
-    id: id ?? this.id,
+    syncId: syncId ?? this.syncId,
     sourceText: sourceText ?? this.sourceText,
     targetText: targetText ?? this.targetText,
     sourceLang: sourceLang ?? this.sourceLang,
@@ -432,15 +1279,15 @@ class Sentence extends DataClass implements Insertable<Sentence> {
     sourceType: sourceType ?? this.sourceType,
     engine: engine ?? this.engine,
     grammarNotes: grammarNotes.present ? grammarNotes.value : this.grammarNotes,
-    audioCacheKey: audioCacheKey.present
-        ? audioCacheKey.value
-        : this.audioCacheKey,
     isFavorite: isFavorite ?? this.isFavorite,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
   );
   Sentence copyWithCompanion(SentencesCompanion data) {
     return Sentence(
-      id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       sourceText: data.sourceText.present
           ? data.sourceText.value
           : this.sourceText,
@@ -460,20 +1307,20 @@ class Sentence extends DataClass implements Insertable<Sentence> {
       grammarNotes: data.grammarNotes.present
           ? data.grammarNotes.value
           : this.grammarNotes,
-      audioCacheKey: data.audioCacheKey.present
-          ? data.audioCacheKey.value
-          : this.audioCacheKey,
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('Sentence(')
-          ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('sourceText: $sourceText, ')
           ..write('targetText: $targetText, ')
           ..write('sourceLang: $sourceLang, ')
@@ -481,16 +1328,18 @@ class Sentence extends DataClass implements Insertable<Sentence> {
           ..write('sourceType: $sourceType, ')
           ..write('engine: $engine, ')
           ..write('grammarNotes: $grammarNotes, ')
-          ..write('audioCacheKey: $audioCacheKey, ')
           ..write('isFavorite: $isFavorite, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-    id,
+    syncId,
     sourceText,
     targetText,
     sourceLang,
@@ -498,15 +1347,17 @@ class Sentence extends DataClass implements Insertable<Sentence> {
     sourceType,
     engine,
     grammarNotes,
-    audioCacheKey,
     isFavorite,
     createdAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Sentence &&
-          other.id == this.id &&
+          other.syncId == this.syncId &&
           other.sourceText == this.sourceText &&
           other.targetText == this.targetText &&
           other.sourceLang == this.sourceLang &&
@@ -514,13 +1365,15 @@ class Sentence extends DataClass implements Insertable<Sentence> {
           other.sourceType == this.sourceType &&
           other.engine == this.engine &&
           other.grammarNotes == this.grammarNotes &&
-          other.audioCacheKey == this.audioCacheKey &&
           other.isFavorite == this.isFavorite &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
 }
 
 class SentencesCompanion extends UpdateCompanion<Sentence> {
-  final Value<int> id;
+  final Value<String> syncId;
   final Value<String> sourceText;
   final Value<String> targetText;
   final Value<String> sourceLang;
@@ -528,11 +1381,14 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
   final Value<String> sourceType;
   final Value<String> engine;
   final Value<String?> grammarNotes;
-  final Value<String?> audioCacheKey;
   final Value<bool> isFavorite;
-  final Value<DateTime> createdAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
   const SentencesCompanion({
-    this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.sourceText = const Value.absent(),
     this.targetText = const Value.absent(),
     this.sourceLang = const Value.absent(),
@@ -540,12 +1396,15 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
     this.sourceType = const Value.absent(),
     this.engine = const Value.absent(),
     this.grammarNotes = const Value.absent(),
-    this.audioCacheKey = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   SentencesCompanion.insert({
-    this.id = const Value.absent(),
+    required String syncId,
     required String sourceText,
     required String targetText,
     this.sourceLang = const Value.absent(),
@@ -553,13 +1412,19 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
     this.sourceType = const Value.absent(),
     this.engine = const Value.absent(),
     this.grammarNotes = const Value.absent(),
-    this.audioCacheKey = const Value.absent(),
     this.isFavorite = const Value.absent(),
-    this.createdAt = const Value.absent(),
-  }) : sourceText = Value(sourceText),
-       targetText = Value(targetText);
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : syncId = Value(syncId),
+       sourceText = Value(sourceText),
+       targetText = Value(targetText),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<Sentence> custom({
-    Expression<int>? id,
+    Expression<String>? syncId,
     Expression<String>? sourceText,
     Expression<String>? targetText,
     Expression<String>? sourceLang,
@@ -567,12 +1432,15 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
     Expression<String>? sourceType,
     Expression<String>? engine,
     Expression<String>? grammarNotes,
-    Expression<String>? audioCacheKey,
     Expression<bool>? isFavorite,
-    Expression<DateTime>? createdAt,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (sourceText != null) 'source_text': sourceText,
       if (targetText != null) 'target_text': targetText,
       if (sourceLang != null) 'source_lang': sourceLang,
@@ -580,14 +1448,17 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
       if (sourceType != null) 'source_type': sourceType,
       if (engine != null) 'engine': engine,
       if (grammarNotes != null) 'grammar_notes': grammarNotes,
-      if (audioCacheKey != null) 'audio_cache_key': audioCacheKey,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   SentencesCompanion copyWith({
-    Value<int>? id,
+    Value<String>? syncId,
     Value<String>? sourceText,
     Value<String>? targetText,
     Value<String>? sourceLang,
@@ -595,12 +1466,15 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
     Value<String>? sourceType,
     Value<String>? engine,
     Value<String?>? grammarNotes,
-    Value<String?>? audioCacheKey,
     Value<bool>? isFavorite,
-    Value<DateTime>? createdAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
   }) {
     return SentencesCompanion(
-      id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       sourceText: sourceText ?? this.sourceText,
       targetText: targetText ?? this.targetText,
       sourceLang: sourceLang ?? this.sourceLang,
@@ -608,17 +1482,20 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
       sourceType: sourceType ?? this.sourceType,
       engine: engine ?? this.engine,
       grammarNotes: grammarNotes ?? this.grammarNotes,
-      audioCacheKey: audioCacheKey ?? this.audioCacheKey,
       isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (sourceText.present) {
       map['source_text'] = Variable<String>(sourceText.value);
@@ -641,14 +1518,23 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
     if (grammarNotes.present) {
       map['grammar_notes'] = Variable<String>(grammarNotes.value);
     }
-    if (audioCacheKey.present) {
-      map['audio_cache_key'] = Variable<String>(audioCacheKey.value);
-    }
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -656,7 +1542,7 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
   @override
   String toString() {
     return (StringBuffer('SentencesCompanion(')
-          ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('sourceText: $sourceText, ')
           ..write('targetText: $targetText, ')
           ..write('sourceLang: $sourceLang, ')
@@ -664,9 +1550,12 @@ class SentencesCompanion extends UpdateCompanion<Sentence> {
           ..write('sourceType: $sourceType, ')
           ..write('engine: $engine, ')
           ..write('grammarNotes: $grammarNotes, ')
-          ..write('audioCacheKey: $audioCacheKey, ')
           ..write('isFavorite: $isFavorite, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -678,14 +1567,25 @@ class $UserWordProgressTable extends UserWordProgress
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $UserWordProgressTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
   @override
-  late final GeneratedColumn<int> wordId = GeneratedColumn<int>(
-    'word_id',
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordKeyMeta = const VerificationMeta(
+    'wordKey',
+  );
+  @override
+  late final GeneratedColumn<String> wordKey = GeneratedColumn<String>(
+    'word_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
@@ -764,28 +1664,62 @@ class $UserWordProgressTable extends UserWordProgress
     'lastReviewedAt',
   );
   @override
-  late final GeneratedColumn<DateTime> lastReviewedAt =
-      GeneratedColumn<DateTime>(
-        'last_reviewed_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<int> lastReviewedAt = GeneratedColumn<int>(
+    'last_reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nextReviewAtMeta = const VerificationMeta(
     'nextReviewAt',
   );
   @override
-  late final GeneratedColumn<DateTime> nextReviewAt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> nextReviewAt = GeneratedColumn<int>(
     'next_review_at',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   @override
   List<GeneratedColumn> get $columns => [
-    wordId,
+    syncId,
+    wordKey,
     status,
     familiarity,
     reviewCount,
@@ -794,6 +1728,9 @@ class $UserWordProgressTable extends UserWordProgress
     personalNote,
     lastReviewedAt,
     nextReviewAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -807,11 +1744,21 @@ class $UserWordProgressTable extends UserWordProgress
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('word_id')) {
+    if (data.containsKey('sync_id')) {
       context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
       );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
+    }
+    if (data.containsKey('word_key')) {
+      context.handle(
+        _wordKeyMeta,
+        wordKey.isAcceptableOrUnknown(data['word_key']!, _wordKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordKeyMeta);
     }
     if (data.containsKey('status')) {
       context.handle(
@@ -876,18 +1823,42 @@ class $UserWordProgressTable extends UserWordProgress
         ),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {wordId};
+  Set<GeneratedColumn> get $primaryKey => {syncId};
   @override
   UserWordProgressData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserWordProgressData(
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
+      wordKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_key'],
       )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -914,13 +1885,25 @@ class $UserWordProgressTable extends UserWordProgress
         data['${effectivePrefix}personal_note'],
       )!,
       lastReviewedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.int,
         data['${effectivePrefix}last_reviewed_at'],
       ),
       nextReviewAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.int,
         data['${effectivePrefix}next_review_at'],
       ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
     );
   }
 
@@ -932,7 +1915,9 @@ class $UserWordProgressTable extends UserWordProgress
 
 class UserWordProgressData extends DataClass
     implements Insertable<UserWordProgressData> {
-  final int wordId;
+  /// 确定性同步主键（wordKey 小写，如 'resilient'）
+  final String syncId;
+  final String wordKey;
 
   /// 'new' | 'learning' | 'mastered'
   final String status;
@@ -943,10 +1928,16 @@ class UserWordProgressData extends DataClass
   final int wrongCount;
   final bool isFavorite;
   final String personalNote;
-  final DateTime? lastReviewedAt;
-  final DateTime? nextReviewAt;
+
+  /// UTC 毫秒时间戳
+  final int? lastReviewedAt;
+  final int? nextReviewAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String deviceId;
   const UserWordProgressData({
-    required this.wordId,
+    required this.syncId,
+    required this.wordKey,
     required this.status,
     required this.familiarity,
     required this.reviewCount,
@@ -955,11 +1946,15 @@ class UserWordProgressData extends DataClass
     required this.personalNote,
     this.lastReviewedAt,
     this.nextReviewAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['word_id'] = Variable<int>(wordId);
+    map['sync_id'] = Variable<String>(syncId);
+    map['word_key'] = Variable<String>(wordKey);
     map['status'] = Variable<String>(status);
     map['familiarity'] = Variable<int>(familiarity);
     map['review_count'] = Variable<int>(reviewCount);
@@ -967,17 +1962,23 @@ class UserWordProgressData extends DataClass
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['personal_note'] = Variable<String>(personalNote);
     if (!nullToAbsent || lastReviewedAt != null) {
-      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt);
+      map['last_reviewed_at'] = Variable<int>(lastReviewedAt);
     }
     if (!nullToAbsent || nextReviewAt != null) {
-      map['next_review_at'] = Variable<DateTime>(nextReviewAt);
+      map['next_review_at'] = Variable<int>(nextReviewAt);
     }
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
     return map;
   }
 
   UserWordProgressCompanion toCompanion(bool nullToAbsent) {
     return UserWordProgressCompanion(
-      wordId: Value(wordId),
+      syncId: Value(syncId),
+      wordKey: Value(wordKey),
       status: Value(status),
       familiarity: Value(familiarity),
       reviewCount: Value(reviewCount),
@@ -990,6 +1991,11 @@ class UserWordProgressData extends DataClass
       nextReviewAt: nextReviewAt == null && nullToAbsent
           ? const Value.absent()
           : Value(nextReviewAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
     );
   }
 
@@ -999,45 +2005,58 @@ class UserWordProgressData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserWordProgressData(
-      wordId: serializer.fromJson<int>(json['wordId']),
+      syncId: serializer.fromJson<String>(json['syncId']),
+      wordKey: serializer.fromJson<String>(json['wordKey']),
       status: serializer.fromJson<String>(json['status']),
       familiarity: serializer.fromJson<int>(json['familiarity']),
       reviewCount: serializer.fromJson<int>(json['reviewCount']),
       wrongCount: serializer.fromJson<int>(json['wrongCount']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       personalNote: serializer.fromJson<String>(json['personalNote']),
-      lastReviewedAt: serializer.fromJson<DateTime?>(json['lastReviewedAt']),
-      nextReviewAt: serializer.fromJson<DateTime?>(json['nextReviewAt']),
+      lastReviewedAt: serializer.fromJson<int?>(json['lastReviewedAt']),
+      nextReviewAt: serializer.fromJson<int?>(json['nextReviewAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'wordId': serializer.toJson<int>(wordId),
+      'syncId': serializer.toJson<String>(syncId),
+      'wordKey': serializer.toJson<String>(wordKey),
       'status': serializer.toJson<String>(status),
       'familiarity': serializer.toJson<int>(familiarity),
       'reviewCount': serializer.toJson<int>(reviewCount),
       'wrongCount': serializer.toJson<int>(wrongCount),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'personalNote': serializer.toJson<String>(personalNote),
-      'lastReviewedAt': serializer.toJson<DateTime?>(lastReviewedAt),
-      'nextReviewAt': serializer.toJson<DateTime?>(nextReviewAt),
+      'lastReviewedAt': serializer.toJson<int?>(lastReviewedAt),
+      'nextReviewAt': serializer.toJson<int?>(nextReviewAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
     };
   }
 
   UserWordProgressData copyWith({
-    int? wordId,
+    String? syncId,
+    String? wordKey,
     String? status,
     int? familiarity,
     int? reviewCount,
     int? wrongCount,
     bool? isFavorite,
     String? personalNote,
-    Value<DateTime?> lastReviewedAt = const Value.absent(),
-    Value<DateTime?> nextReviewAt = const Value.absent(),
+    Value<int?> lastReviewedAt = const Value.absent(),
+    Value<int?> nextReviewAt = const Value.absent(),
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
   }) => UserWordProgressData(
-    wordId: wordId ?? this.wordId,
+    syncId: syncId ?? this.syncId,
+    wordKey: wordKey ?? this.wordKey,
     status: status ?? this.status,
     familiarity: familiarity ?? this.familiarity,
     reviewCount: reviewCount ?? this.reviewCount,
@@ -1048,10 +2067,14 @@ class UserWordProgressData extends DataClass
         ? lastReviewedAt.value
         : this.lastReviewedAt,
     nextReviewAt: nextReviewAt.present ? nextReviewAt.value : this.nextReviewAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
   );
   UserWordProgressData copyWithCompanion(UserWordProgressCompanion data) {
     return UserWordProgressData(
-      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      wordKey: data.wordKey.present ? data.wordKey.value : this.wordKey,
       status: data.status.present ? data.status.value : this.status,
       familiarity: data.familiarity.present
           ? data.familiarity.value
@@ -1074,13 +2097,17 @@ class UserWordProgressData extends DataClass
       nextReviewAt: data.nextReviewAt.present
           ? data.nextReviewAt.value
           : this.nextReviewAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('UserWordProgressData(')
-          ..write('wordId: $wordId, ')
+          ..write('syncId: $syncId, ')
+          ..write('wordKey: $wordKey, ')
           ..write('status: $status, ')
           ..write('familiarity: $familiarity, ')
           ..write('reviewCount: $reviewCount, ')
@@ -1088,14 +2115,18 @@ class UserWordProgressData extends DataClass
           ..write('isFavorite: $isFavorite, ')
           ..write('personalNote: $personalNote, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
-          ..write('nextReviewAt: $nextReviewAt')
+          ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-    wordId,
+    syncId,
+    wordKey,
     status,
     familiarity,
     reviewCount,
@@ -1104,12 +2135,16 @@ class UserWordProgressData extends DataClass
     personalNote,
     lastReviewedAt,
     nextReviewAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is UserWordProgressData &&
-          other.wordId == this.wordId &&
+          other.syncId == this.syncId &&
+          other.wordKey == this.wordKey &&
           other.status == this.status &&
           other.familiarity == this.familiarity &&
           other.reviewCount == this.reviewCount &&
@@ -1117,21 +2152,30 @@ class UserWordProgressData extends DataClass
           other.isFavorite == this.isFavorite &&
           other.personalNote == this.personalNote &&
           other.lastReviewedAt == this.lastReviewedAt &&
-          other.nextReviewAt == this.nextReviewAt);
+          other.nextReviewAt == this.nextReviewAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
 }
 
 class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
-  final Value<int> wordId;
+  final Value<String> syncId;
+  final Value<String> wordKey;
   final Value<String> status;
   final Value<int> familiarity;
   final Value<int> reviewCount;
   final Value<int> wrongCount;
   final Value<bool> isFavorite;
   final Value<String> personalNote;
-  final Value<DateTime?> lastReviewedAt;
-  final Value<DateTime?> nextReviewAt;
+  final Value<int?> lastReviewedAt;
+  final Value<int?> nextReviewAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
   const UserWordProgressCompanion({
-    this.wordId = const Value.absent(),
+    this.syncId = const Value.absent(),
+    this.wordKey = const Value.absent(),
     this.status = const Value.absent(),
     this.familiarity = const Value.absent(),
     this.reviewCount = const Value.absent(),
@@ -1140,9 +2184,14 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     this.personalNote = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   UserWordProgressCompanion.insert({
-    this.wordId = const Value.absent(),
+    required String syncId,
+    required String wordKey,
     this.status = const Value.absent(),
     this.familiarity = const Value.absent(),
     this.reviewCount = const Value.absent(),
@@ -1151,20 +2200,32 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     this.personalNote = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
-  });
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : syncId = Value(syncId),
+       wordKey = Value(wordKey),
+       updatedAt = Value(updatedAt);
   static Insertable<UserWordProgressData> custom({
-    Expression<int>? wordId,
+    Expression<String>? syncId,
+    Expression<String>? wordKey,
     Expression<String>? status,
     Expression<int>? familiarity,
     Expression<int>? reviewCount,
     Expression<int>? wrongCount,
     Expression<bool>? isFavorite,
     Expression<String>? personalNote,
-    Expression<DateTime>? lastReviewedAt,
-    Expression<DateTime>? nextReviewAt,
+    Expression<int>? lastReviewedAt,
+    Expression<int>? nextReviewAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (wordId != null) 'word_id': wordId,
+      if (syncId != null) 'sync_id': syncId,
+      if (wordKey != null) 'word_key': wordKey,
       if (status != null) 'status': status,
       if (familiarity != null) 'familiarity': familiarity,
       if (reviewCount != null) 'review_count': reviewCount,
@@ -1173,22 +2234,32 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
       if (personalNote != null) 'personal_note': personalNote,
       if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
       if (nextReviewAt != null) 'next_review_at': nextReviewAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   UserWordProgressCompanion copyWith({
-    Value<int>? wordId,
+    Value<String>? syncId,
+    Value<String>? wordKey,
     Value<String>? status,
     Value<int>? familiarity,
     Value<int>? reviewCount,
     Value<int>? wrongCount,
     Value<bool>? isFavorite,
     Value<String>? personalNote,
-    Value<DateTime?>? lastReviewedAt,
-    Value<DateTime?>? nextReviewAt,
+    Value<int?>? lastReviewedAt,
+    Value<int?>? nextReviewAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
   }) {
     return UserWordProgressCompanion(
-      wordId: wordId ?? this.wordId,
+      syncId: syncId ?? this.syncId,
+      wordKey: wordKey ?? this.wordKey,
       status: status ?? this.status,
       familiarity: familiarity ?? this.familiarity,
       reviewCount: reviewCount ?? this.reviewCount,
@@ -1197,14 +2268,21 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
       personalNote: personalNote ?? this.personalNote,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (wordId.present) {
-      map['word_id'] = Variable<int>(wordId.value);
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (wordKey.present) {
+      map['word_key'] = Variable<String>(wordKey.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
@@ -1225,10 +2303,22 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
       map['personal_note'] = Variable<String>(personalNote.value);
     }
     if (lastReviewedAt.present) {
-      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt.value);
+      map['last_reviewed_at'] = Variable<int>(lastReviewedAt.value);
     }
     if (nextReviewAt.present) {
-      map['next_review_at'] = Variable<DateTime>(nextReviewAt.value);
+      map['next_review_at'] = Variable<int>(nextReviewAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -1236,7 +2326,8 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
   @override
   String toString() {
     return (StringBuffer('UserWordProgressCompanion(')
-          ..write('wordId: $wordId, ')
+          ..write('syncId: $syncId, ')
+          ..write('wordKey: $wordKey, ')
           ..write('status: $status, ')
           ..write('familiarity: $familiarity, ')
           ..write('reviewCount: $reviewCount, ')
@@ -1244,7 +2335,11 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
           ..write('isFavorite: $isFavorite, ')
           ..write('personalNote: $personalNote, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
-          ..write('nextReviewAt: $nextReviewAt')
+          ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1256,18 +2351,14 @@ class $UserLearningLogsTable extends UserLearningLogs
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $UserLearningLogsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _moduleTypeMeta = const VerificationMeta(
     'moduleType',
@@ -1328,23 +2419,59 @@ class $UserLearningLogsTable extends UserLearningLogs
     'createdAt',
   );
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   @override
   List<GeneratedColumn> get $columns => [
-    id,
+    syncId,
     moduleType,
     targetId,
     action,
     durationSec,
     playbackRate,
     createdAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1358,8 +2485,13 @@ class $UserLearningLogsTable extends UserLearningLogs
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
     }
     if (data.containsKey('module_type')) {
       context.handle(
@@ -1408,19 +2540,41 @@ class $UserLearningLogsTable extends UserLearningLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {syncId};
   @override
   UserLearningLog map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserLearningLog(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
       )!,
       moduleType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1443,8 +2597,20 @@ class $UserLearningLogsTable extends UserLearningLogs
         data['${effectivePrefix}playback_rate'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.int,
         data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
       )!,
     );
   }
@@ -1456,48 +2622,66 @@ class $UserLearningLogsTable extends UserLearningLogs
 }
 
 class UserLearningLog extends DataClass implements Insertable<UserLearningLog> {
-  final int id;
+  final String syncId;
 
   /// 'phonetics' | 'pos' | 'grammar' | 'word' | 'translator' | 'blog' | 'speech' | 'listening'
   final String moduleType;
   final String targetId;
 
-  /// 'view' | 'listen' | 'complete' | 'review' | 'translate'
+  /// 'view' | 'listen' | 'complete' | 'review' | 'translate' | 'checkin'
   final String action;
   final int durationSec;
   final double playbackRate;
-  final DateTime createdAt;
+
+  /// UTC 毫秒时间戳
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String deviceId;
   const UserLearningLog({
-    required this.id,
+    required this.syncId,
     required this.moduleType,
     required this.targetId,
     required this.action,
     required this.durationSec,
     required this.playbackRate,
     required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    map['sync_id'] = Variable<String>(syncId);
     map['module_type'] = Variable<String>(moduleType);
     map['target_id'] = Variable<String>(targetId);
     map['action'] = Variable<String>(action);
     map['duration_sec'] = Variable<int>(durationSec);
     map['playback_rate'] = Variable<double>(playbackRate);
-    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
     return map;
   }
 
   UserLearningLogsCompanion toCompanion(bool nullToAbsent) {
     return UserLearningLogsCompanion(
-      id: Value(id),
+      syncId: Value(syncId),
       moduleType: Value(moduleType),
       targetId: Value(targetId),
       action: Value(action),
       durationSec: Value(durationSec),
       playbackRate: Value(playbackRate),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
     );
   }
 
@@ -1507,49 +2691,61 @@ class UserLearningLog extends DataClass implements Insertable<UserLearningLog> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserLearningLog(
-      id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String>(json['syncId']),
       moduleType: serializer.fromJson<String>(json['moduleType']),
       targetId: serializer.fromJson<String>(json['targetId']),
       action: serializer.fromJson<String>(json['action']),
       durationSec: serializer.fromJson<int>(json['durationSec']),
       playbackRate: serializer.fromJson<double>(json['playbackRate']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String>(syncId),
       'moduleType': serializer.toJson<String>(moduleType),
       'targetId': serializer.toJson<String>(targetId),
       'action': serializer.toJson<String>(action),
       'durationSec': serializer.toJson<int>(durationSec),
       'playbackRate': serializer.toJson<double>(playbackRate),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
     };
   }
 
   UserLearningLog copyWith({
-    int? id,
+    String? syncId,
     String? moduleType,
     String? targetId,
     String? action,
     int? durationSec,
     double? playbackRate,
-    DateTime? createdAt,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
   }) => UserLearningLog(
-    id: id ?? this.id,
+    syncId: syncId ?? this.syncId,
     moduleType: moduleType ?? this.moduleType,
     targetId: targetId ?? this.targetId,
     action: action ?? this.action,
     durationSec: durationSec ?? this.durationSec,
     playbackRate: playbackRate ?? this.playbackRate,
     createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
   );
   UserLearningLog copyWithCompanion(UserLearningLogsCompanion data) {
     return UserLearningLog(
-      id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       moduleType: data.moduleType.present
           ? data.moduleType.value
           : this.moduleType,
@@ -1562,119 +2758,162 @@ class UserLearningLog extends DataClass implements Insertable<UserLearningLog> {
           ? data.playbackRate.value
           : this.playbackRate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('UserLearningLog(')
-          ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('moduleType: $moduleType, ')
           ..write('targetId: $targetId, ')
           ..write('action: $action, ')
           ..write('durationSec: $durationSec, ')
           ..write('playbackRate: $playbackRate, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-    id,
+    syncId,
     moduleType,
     targetId,
     action,
     durationSec,
     playbackRate,
     createdAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is UserLearningLog &&
-          other.id == this.id &&
+          other.syncId == this.syncId &&
           other.moduleType == this.moduleType &&
           other.targetId == this.targetId &&
           other.action == this.action &&
           other.durationSec == this.durationSec &&
           other.playbackRate == this.playbackRate &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
 }
 
 class UserLearningLogsCompanion extends UpdateCompanion<UserLearningLog> {
-  final Value<int> id;
+  final Value<String> syncId;
   final Value<String> moduleType;
   final Value<String> targetId;
   final Value<String> action;
   final Value<int> durationSec;
   final Value<double> playbackRate;
-  final Value<DateTime> createdAt;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
   const UserLearningLogsCompanion({
-    this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.moduleType = const Value.absent(),
     this.targetId = const Value.absent(),
     this.action = const Value.absent(),
     this.durationSec = const Value.absent(),
     this.playbackRate = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   UserLearningLogsCompanion.insert({
-    this.id = const Value.absent(),
+    required String syncId,
     required String moduleType,
     required String targetId,
     required String action,
     this.durationSec = const Value.absent(),
     this.playbackRate = const Value.absent(),
-    this.createdAt = const Value.absent(),
-  }) : moduleType = Value(moduleType),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : syncId = Value(syncId),
+       moduleType = Value(moduleType),
        targetId = Value(targetId),
-       action = Value(action);
+       action = Value(action),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<UserLearningLog> custom({
-    Expression<int>? id,
+    Expression<String>? syncId,
     Expression<String>? moduleType,
     Expression<String>? targetId,
     Expression<String>? action,
     Expression<int>? durationSec,
     Expression<double>? playbackRate,
-    Expression<DateTime>? createdAt,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (moduleType != null) 'module_type': moduleType,
       if (targetId != null) 'target_id': targetId,
       if (action != null) 'action': action,
       if (durationSec != null) 'duration_sec': durationSec,
       if (playbackRate != null) 'playback_rate': playbackRate,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   UserLearningLogsCompanion copyWith({
-    Value<int>? id,
+    Value<String>? syncId,
     Value<String>? moduleType,
     Value<String>? targetId,
     Value<String>? action,
     Value<int>? durationSec,
     Value<double>? playbackRate,
-    Value<DateTime>? createdAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
   }) {
     return UserLearningLogsCompanion(
-      id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       moduleType: moduleType ?? this.moduleType,
       targetId: targetId ?? this.targetId,
       action: action ?? this.action,
       durationSec: durationSec ?? this.durationSec,
       playbackRate: playbackRate ?? this.playbackRate,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (moduleType.present) {
       map['module_type'] = Variable<String>(moduleType.value);
@@ -1692,7 +2931,19 @@ class UserLearningLogsCompanion extends UpdateCompanion<UserLearningLog> {
       map['playback_rate'] = Variable<double>(playbackRate.value);
     }
     if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -1700,13 +2951,17 @@ class UserLearningLogsCompanion extends UpdateCompanion<UserLearningLog> {
   @override
   String toString() {
     return (StringBuffer('UserLearningLogsCompanion(')
-          ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('moduleType: $moduleType, ')
           ..write('targetId: $targetId, ')
           ..write('action: $action, ')
           ..write('durationSec: $durationSec, ')
           ..write('playbackRate: $playbackRate, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1718,6 +2973,15 @@ class $UserProgressStatesTable extends UserProgressStates
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $UserProgressStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _moduleTypeMeta = const VerificationMeta(
     'moduleType',
   );
@@ -1810,16 +3074,39 @@ class $UserProgressStatesTable extends UserProgressStates
     'updatedAt',
   );
   @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
     'updated_at',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   @override
   List<GeneratedColumn> get $columns => [
+    syncId,
     moduleType,
     targetId,
     lastPositionMs,
@@ -1828,6 +3115,8 @@ class $UserProgressStatesTable extends UserProgressStates
     isCompleted,
     isBookmarked,
     updatedAt,
+    deletedAt,
+    deviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1841,6 +3130,14 @@ class $UserProgressStatesTable extends UserProgressStates
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
+    }
     if (data.containsKey('module_type')) {
       context.handle(
         _moduleTypeMeta,
@@ -1907,16 +3204,34 @@ class $UserProgressStatesTable extends UserProgressStates
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {moduleType, targetId};
+  Set<GeneratedColumn> get $primaryKey => {syncId};
   @override
   UserProgressState map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserProgressState(
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
       moduleType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}module_type'],
@@ -1946,8 +3261,16 @@ class $UserProgressStatesTable extends UserProgressStates
         data['${effectivePrefix}is_bookmarked'],
       )!,
       updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
+        DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
       )!,
     );
   }
@@ -1960,6 +3283,7 @@ class $UserProgressStatesTable extends UserProgressStates
 
 class UserProgressState extends DataClass
     implements Insertable<UserProgressState> {
+  final String syncId;
   final String moduleType;
   final String targetId;
   final int lastPositionMs;
@@ -1967,8 +3291,13 @@ class UserProgressState extends DataClass
   final double scrollProgress;
   final bool isCompleted;
   final bool isBookmarked;
-  final DateTime updatedAt;
+
+  /// UTC 毫秒时间戳
+  final int updatedAt;
+  final int? deletedAt;
+  final String deviceId;
   const UserProgressState({
+    required this.syncId,
     required this.moduleType,
     required this.targetId,
     required this.lastPositionMs,
@@ -1977,10 +3306,13 @@ class UserProgressState extends DataClass
     required this.isCompleted,
     required this.isBookmarked,
     required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['sync_id'] = Variable<String>(syncId);
     map['module_type'] = Variable<String>(moduleType);
     map['target_id'] = Variable<String>(targetId);
     map['last_position_ms'] = Variable<int>(lastPositionMs);
@@ -1988,12 +3320,17 @@ class UserProgressState extends DataClass
     map['scroll_progress'] = Variable<double>(scrollProgress);
     map['is_completed'] = Variable<bool>(isCompleted);
     map['is_bookmarked'] = Variable<bool>(isBookmarked);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
     return map;
   }
 
   UserProgressStatesCompanion toCompanion(bool nullToAbsent) {
     return UserProgressStatesCompanion(
+      syncId: Value(syncId),
       moduleType: Value(moduleType),
       targetId: Value(targetId),
       lastPositionMs: Value(lastPositionMs),
@@ -2002,6 +3339,10 @@ class UserProgressState extends DataClass
       isCompleted: Value(isCompleted),
       isBookmarked: Value(isBookmarked),
       updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
     );
   }
 
@@ -2011,6 +3352,7 @@ class UserProgressState extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserProgressState(
+      syncId: serializer.fromJson<String>(json['syncId']),
       moduleType: serializer.fromJson<String>(json['moduleType']),
       targetId: serializer.fromJson<String>(json['targetId']),
       lastPositionMs: serializer.fromJson<int>(json['lastPositionMs']),
@@ -2018,13 +3360,16 @@ class UserProgressState extends DataClass
       scrollProgress: serializer.fromJson<double>(json['scrollProgress']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       isBookmarked: serializer.fromJson<bool>(json['isBookmarked']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'syncId': serializer.toJson<String>(syncId),
       'moduleType': serializer.toJson<String>(moduleType),
       'targetId': serializer.toJson<String>(targetId),
       'lastPositionMs': serializer.toJson<int>(lastPositionMs),
@@ -2032,11 +3377,14 @@ class UserProgressState extends DataClass
       'scrollProgress': serializer.toJson<double>(scrollProgress),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'isBookmarked': serializer.toJson<bool>(isBookmarked),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
     };
   }
 
   UserProgressState copyWith({
+    String? syncId,
     String? moduleType,
     String? targetId,
     int? lastPositionMs,
@@ -2044,8 +3392,11 @@ class UserProgressState extends DataClass
     double? scrollProgress,
     bool? isCompleted,
     bool? isBookmarked,
-    DateTime? updatedAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
   }) => UserProgressState(
+    syncId: syncId ?? this.syncId,
     moduleType: moduleType ?? this.moduleType,
     targetId: targetId ?? this.targetId,
     lastPositionMs: lastPositionMs ?? this.lastPositionMs,
@@ -2054,9 +3405,12 @@ class UserProgressState extends DataClass
     isCompleted: isCompleted ?? this.isCompleted,
     isBookmarked: isBookmarked ?? this.isBookmarked,
     updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
   );
   UserProgressState copyWithCompanion(UserProgressStatesCompanion data) {
     return UserProgressState(
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       moduleType: data.moduleType.present
           ? data.moduleType.value
           : this.moduleType,
@@ -2077,12 +3431,15 @@ class UserProgressState extends DataClass
           ? data.isBookmarked.value
           : this.isBookmarked,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('UserProgressState(')
+          ..write('syncId: $syncId, ')
           ..write('moduleType: $moduleType, ')
           ..write('targetId: $targetId, ')
           ..write('lastPositionMs: $lastPositionMs, ')
@@ -2090,13 +3447,16 @@ class UserProgressState extends DataClass
           ..write('scrollProgress: $scrollProgress, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('isBookmarked: $isBookmarked, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
+    syncId,
     moduleType,
     targetId,
     lastPositionMs,
@@ -2105,11 +3465,14 @@ class UserProgressState extends DataClass
     isCompleted,
     isBookmarked,
     updatedAt,
+    deletedAt,
+    deviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is UserProgressState &&
+          other.syncId == this.syncId &&
           other.moduleType == this.moduleType &&
           other.targetId == this.targetId &&
           other.lastPositionMs == this.lastPositionMs &&
@@ -2117,10 +3480,13 @@ class UserProgressState extends DataClass
           other.scrollProgress == this.scrollProgress &&
           other.isCompleted == this.isCompleted &&
           other.isBookmarked == this.isBookmarked &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
 }
 
 class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
+  final Value<String> syncId;
   final Value<String> moduleType;
   final Value<String> targetId;
   final Value<int> lastPositionMs;
@@ -2128,9 +3494,12 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
   final Value<double> scrollProgress;
   final Value<bool> isCompleted;
   final Value<bool> isBookmarked;
-  final Value<DateTime> updatedAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
   final Value<int> rowid;
   const UserProgressStatesCompanion({
+    this.syncId = const Value.absent(),
     this.moduleType = const Value.absent(),
     this.targetId = const Value.absent(),
     this.lastPositionMs = const Value.absent(),
@@ -2139,9 +3508,12 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
     this.isCompleted = const Value.absent(),
     this.isBookmarked = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserProgressStatesCompanion.insert({
+    required String syncId,
     required String moduleType,
     required String targetId,
     this.lastPositionMs = const Value.absent(),
@@ -2149,11 +3521,16 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
     this.scrollProgress = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.isBookmarked = const Value.absent(),
-    this.updatedAt = const Value.absent(),
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : moduleType = Value(moduleType),
-       targetId = Value(targetId);
+  }) : syncId = Value(syncId),
+       moduleType = Value(moduleType),
+       targetId = Value(targetId),
+       updatedAt = Value(updatedAt);
   static Insertable<UserProgressState> custom({
+    Expression<String>? syncId,
     Expression<String>? moduleType,
     Expression<String>? targetId,
     Expression<int>? lastPositionMs,
@@ -2161,10 +3538,13 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
     Expression<double>? scrollProgress,
     Expression<bool>? isCompleted,
     Expression<bool>? isBookmarked,
-    Expression<DateTime>? updatedAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (syncId != null) 'sync_id': syncId,
       if (moduleType != null) 'module_type': moduleType,
       if (targetId != null) 'target_id': targetId,
       if (lastPositionMs != null) 'last_position_ms': lastPositionMs,
@@ -2173,11 +3553,14 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
       if (isCompleted != null) 'is_completed': isCompleted,
       if (isBookmarked != null) 'is_bookmarked': isBookmarked,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   UserProgressStatesCompanion copyWith({
+    Value<String>? syncId,
     Value<String>? moduleType,
     Value<String>? targetId,
     Value<int>? lastPositionMs,
@@ -2185,10 +3568,13 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
     Value<double>? scrollProgress,
     Value<bool>? isCompleted,
     Value<bool>? isBookmarked,
-    Value<DateTime>? updatedAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
     Value<int>? rowid,
   }) {
     return UserProgressStatesCompanion(
+      syncId: syncId ?? this.syncId,
       moduleType: moduleType ?? this.moduleType,
       targetId: targetId ?? this.targetId,
       lastPositionMs: lastPositionMs ?? this.lastPositionMs,
@@ -2197,6 +3583,8 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
       isCompleted: isCompleted ?? this.isCompleted,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2204,6 +3592,9 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
     if (moduleType.present) {
       map['module_type'] = Variable<String>(moduleType.value);
     }
@@ -2226,7 +3617,13 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
       map['is_bookmarked'] = Variable<bool>(isBookmarked.value);
     }
     if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2237,6 +3634,7 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
   @override
   String toString() {
     return (StringBuffer('UserProgressStatesCompanion(')
+          ..write('syncId: $syncId, ')
           ..write('moduleType: $moduleType, ')
           ..write('targetId: $targetId, ')
           ..write('lastPositionMs: $lastPositionMs, ')
@@ -2245,6 +3643,227 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
           ..write('isCompleted: $isCompleted, ')
           ..write('isBookmarked: $isBookmarked, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSyncMetaTable extends LocalSyncMeta
+    with TableInfo<$LocalSyncMetaTable, LocalSyncMetaData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSyncMetaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _metaKeyMeta = const VerificationMeta(
+    'metaKey',
+  );
+  @override
+  late final GeneratedColumn<String> metaKey = GeneratedColumn<String>(
+    'meta_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metaValueMeta = const VerificationMeta(
+    'metaValue',
+  );
+  @override
+  late final GeneratedColumn<String> metaValue = GeneratedColumn<String>(
+    'meta_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [metaKey, metaValue];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_sync_meta';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSyncMetaData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('meta_key')) {
+      context.handle(
+        _metaKeyMeta,
+        metaKey.isAcceptableOrUnknown(data['meta_key']!, _metaKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metaKeyMeta);
+    }
+    if (data.containsKey('meta_value')) {
+      context.handle(
+        _metaValueMeta,
+        metaValue.isAcceptableOrUnknown(data['meta_value']!, _metaValueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metaValueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {metaKey};
+  @override
+  LocalSyncMetaData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSyncMetaData(
+      metaKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meta_key'],
+      )!,
+      metaValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meta_value'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalSyncMetaTable createAlias(String alias) {
+    return $LocalSyncMetaTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSyncMetaData extends DataClass
+    implements Insertable<LocalSyncMetaData> {
+  final String metaKey;
+  final String metaValue;
+  const LocalSyncMetaData({required this.metaKey, required this.metaValue});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['meta_key'] = Variable<String>(metaKey);
+    map['meta_value'] = Variable<String>(metaValue);
+    return map;
+  }
+
+  LocalSyncMetaCompanion toCompanion(bool nullToAbsent) {
+    return LocalSyncMetaCompanion(
+      metaKey: Value(metaKey),
+      metaValue: Value(metaValue),
+    );
+  }
+
+  factory LocalSyncMetaData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSyncMetaData(
+      metaKey: serializer.fromJson<String>(json['metaKey']),
+      metaValue: serializer.fromJson<String>(json['metaValue']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'metaKey': serializer.toJson<String>(metaKey),
+      'metaValue': serializer.toJson<String>(metaValue),
+    };
+  }
+
+  LocalSyncMetaData copyWith({String? metaKey, String? metaValue}) =>
+      LocalSyncMetaData(
+        metaKey: metaKey ?? this.metaKey,
+        metaValue: metaValue ?? this.metaValue,
+      );
+  LocalSyncMetaData copyWithCompanion(LocalSyncMetaCompanion data) {
+    return LocalSyncMetaData(
+      metaKey: data.metaKey.present ? data.metaKey.value : this.metaKey,
+      metaValue: data.metaValue.present ? data.metaValue.value : this.metaValue,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSyncMetaData(')
+          ..write('metaKey: $metaKey, ')
+          ..write('metaValue: $metaValue')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(metaKey, metaValue);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSyncMetaData &&
+          other.metaKey == this.metaKey &&
+          other.metaValue == this.metaValue);
+}
+
+class LocalSyncMetaCompanion extends UpdateCompanion<LocalSyncMetaData> {
+  final Value<String> metaKey;
+  final Value<String> metaValue;
+  final Value<int> rowid;
+  const LocalSyncMetaCompanion({
+    this.metaKey = const Value.absent(),
+    this.metaValue = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSyncMetaCompanion.insert({
+    required String metaKey,
+    required String metaValue,
+    this.rowid = const Value.absent(),
+  }) : metaKey = Value(metaKey),
+       metaValue = Value(metaValue);
+  static Insertable<LocalSyncMetaData> custom({
+    Expression<String>? metaKey,
+    Expression<String>? metaValue,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (metaKey != null) 'meta_key': metaKey,
+      if (metaValue != null) 'meta_value': metaValue,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSyncMetaCompanion copyWith({
+    Value<String>? metaKey,
+    Value<String>? metaValue,
+    Value<int>? rowid,
+  }) {
+    return LocalSyncMetaCompanion(
+      metaKey: metaKey ?? this.metaKey,
+      metaValue: metaValue ?? this.metaValue,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (metaKey.present) {
+      map['meta_key'] = Variable<String>(metaKey.value);
+    }
+    if (metaValue.present) {
+      map['meta_value'] = Variable<String>(metaValue.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSyncMetaCompanion(')
+          ..write('metaKey: $metaKey, ')
+          ..write('metaValue: $metaValue, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2687,6 +4306,7 @@ class AudioCacheEntriesCompanion extends UpdateCompanion<AudioCacheEntry> {
 abstract class _$UserDatabase extends GeneratedDatabase {
   _$UserDatabase(QueryExecutor e) : super(e);
   $UserDatabaseManager get managers => $UserDatabaseManager(this);
+  late final $UserProfilesTable userProfiles = $UserProfilesTable(this);
   late final $SentencesTable sentences = $SentencesTable(this);
   late final $UserWordProgressTable userWordProgress = $UserWordProgressTable(
     this,
@@ -2696,6 +4316,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   );
   late final $UserProgressStatesTable userProgressStates =
       $UserProgressStatesTable(this);
+  late final $LocalSyncMetaTable localSyncMeta = $LocalSyncMetaTable(this);
   late final $AudioCacheEntriesTable audioCacheEntries =
       $AudioCacheEntriesTable(this);
   @override
@@ -2703,16 +4324,391 @@ abstract class _$UserDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    userProfiles,
     sentences,
     userWordProgress,
     userLearningLogs,
     userProgressStates,
+    localSyncMeta,
     audioCacheEntries,
   ];
 }
 
+typedef $$UserProfilesTableCreateCompanionBuilder =
+    UserProfilesCompanion Function({
+      required String syncId,
+      Value<String> nickname,
+      Value<String> avatarType,
+      Value<String> avatarValue,
+      Value<String> bio,
+      Value<int> dailyGoalMinutes,
+      Value<String> themeMode,
+      Value<String> defaultTtsVoice,
+      Value<double> defaultPlaybackRate,
+      Value<double> slowModeRate,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+typedef $$UserProfilesTableUpdateCompanionBuilder =
+    UserProfilesCompanion Function({
+      Value<String> syncId,
+      Value<String> nickname,
+      Value<String> avatarType,
+      Value<String> avatarValue,
+      Value<String> bio,
+      Value<int> dailyGoalMinutes,
+      Value<String> themeMode,
+      Value<String> defaultTtsVoice,
+      Value<double> defaultPlaybackRate,
+      Value<double> slowModeRate,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+
+class $$UserProfilesTableFilterComposer
+    extends Composer<_$UserDatabase, $UserProfilesTable> {
+  $$UserProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarType => $composableBuilder(
+    column: $table.avatarType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarValue => $composableBuilder(
+    column: $table.avatarValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyGoalMinutes => $composableBuilder(
+    column: $table.dailyGoalMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultTtsVoice => $composableBuilder(
+    column: $table.defaultTtsVoice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get defaultPlaybackRate => $composableBuilder(
+    column: $table.defaultPlaybackRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get slowModeRate => $composableBuilder(
+    column: $table.slowModeRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserProfilesTableOrderingComposer
+    extends Composer<_$UserDatabase, $UserProfilesTable> {
+  $$UserProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarType => $composableBuilder(
+    column: $table.avatarType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarValue => $composableBuilder(
+    column: $table.avatarValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dailyGoalMinutes => $composableBuilder(
+    column: $table.dailyGoalMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultTtsVoice => $composableBuilder(
+    column: $table.defaultTtsVoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get defaultPlaybackRate => $composableBuilder(
+    column: $table.defaultPlaybackRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get slowModeRate => $composableBuilder(
+    column: $table.slowModeRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserProfilesTableAnnotationComposer
+    extends Composer<_$UserDatabase, $UserProfilesTable> {
+  $$UserProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarType => $composableBuilder(
+    column: $table.avatarType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarValue => $composableBuilder(
+    column: $table.avatarValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bio =>
+      $composableBuilder(column: $table.bio, builder: (column) => column);
+
+  GeneratedColumn<int> get dailyGoalMinutes => $composableBuilder(
+    column: $table.dailyGoalMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumn<String> get defaultTtsVoice => $composableBuilder(
+    column: $table.defaultTtsVoice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get defaultPlaybackRate => $composableBuilder(
+    column: $table.defaultPlaybackRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get slowModeRate => $composableBuilder(
+    column: $table.slowModeRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+}
+
+class $$UserProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $UserProfilesTable,
+          UserProfile,
+          $$UserProfilesTableFilterComposer,
+          $$UserProfilesTableOrderingComposer,
+          $$UserProfilesTableAnnotationComposer,
+          $$UserProfilesTableCreateCompanionBuilder,
+          $$UserProfilesTableUpdateCompanionBuilder,
+          (
+            UserProfile,
+            BaseReferences<_$UserDatabase, $UserProfilesTable, UserProfile>,
+          ),
+          UserProfile,
+          PrefetchHooks Function()
+        > {
+  $$UserProfilesTableTableManager(_$UserDatabase db, $UserProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> nickname = const Value.absent(),
+                Value<String> avatarType = const Value.absent(),
+                Value<String> avatarValue = const Value.absent(),
+                Value<String> bio = const Value.absent(),
+                Value<int> dailyGoalMinutes = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
+                Value<String> defaultTtsVoice = const Value.absent(),
+                Value<double> defaultPlaybackRate = const Value.absent(),
+                Value<double> slowModeRate = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserProfilesCompanion(
+                syncId: syncId,
+                nickname: nickname,
+                avatarType: avatarType,
+                avatarValue: avatarValue,
+                bio: bio,
+                dailyGoalMinutes: dailyGoalMinutes,
+                themeMode: themeMode,
+                defaultTtsVoice: defaultTtsVoice,
+                defaultPlaybackRate: defaultPlaybackRate,
+                slowModeRate: slowModeRate,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String syncId,
+                Value<String> nickname = const Value.absent(),
+                Value<String> avatarType = const Value.absent(),
+                Value<String> avatarValue = const Value.absent(),
+                Value<String> bio = const Value.absent(),
+                Value<int> dailyGoalMinutes = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
+                Value<String> defaultTtsVoice = const Value.absent(),
+                Value<double> defaultPlaybackRate = const Value.absent(),
+                Value<double> slowModeRate = const Value.absent(),
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserProfilesCompanion.insert(
+                syncId: syncId,
+                nickname: nickname,
+                avatarType: avatarType,
+                avatarValue: avatarValue,
+                bio: bio,
+                dailyGoalMinutes: dailyGoalMinutes,
+                themeMode: themeMode,
+                defaultTtsVoice: defaultTtsVoice,
+                defaultPlaybackRate: defaultPlaybackRate,
+                slowModeRate: slowModeRate,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserProfilesTable, UserProfile>(table),
+                  BaseReferences<
+                    _$UserDatabase,
+                    $UserProfilesTable,
+                    UserProfile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $UserProfilesTable,
+      UserProfile,
+      $$UserProfilesTableFilterComposer,
+      $$UserProfilesTableOrderingComposer,
+      $$UserProfilesTableAnnotationComposer,
+      $$UserProfilesTableCreateCompanionBuilder,
+      $$UserProfilesTableUpdateCompanionBuilder,
+      (
+        UserProfile,
+        BaseReferences<_$UserDatabase, $UserProfilesTable, UserProfile>,
+      ),
+      UserProfile,
+      PrefetchHooks Function()
+    >;
 typedef $$SentencesTableCreateCompanionBuilder = SentencesCompanion Function({
-  Value<int> id,
+  required String syncId,
   required String sourceText,
   required String targetText,
   Value<String> sourceLang,
@@ -2720,12 +4716,15 @@ typedef $$SentencesTableCreateCompanionBuilder = SentencesCompanion Function({
   Value<String> sourceType,
   Value<String> engine,
   Value<String?> grammarNotes,
-  Value<String?> audioCacheKey,
   Value<bool> isFavorite,
-  Value<DateTime> createdAt,
+  required int createdAt,
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<String> deviceId,
+  Value<int> rowid,
 });
 typedef $$SentencesTableUpdateCompanionBuilder = SentencesCompanion Function({
-  Value<int> id,
+  Value<String> syncId,
   Value<String> sourceText,
   Value<String> targetText,
   Value<String> sourceLang,
@@ -2733,9 +4732,12 @@ typedef $$SentencesTableUpdateCompanionBuilder = SentencesCompanion Function({
   Value<String> sourceType,
   Value<String> engine,
   Value<String?> grammarNotes,
-  Value<String?> audioCacheKey,
   Value<bool> isFavorite,
-  Value<DateTime> createdAt,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<String> deviceId,
+  Value<int> rowid,
 });
 
 class $$SentencesTableFilterComposer
@@ -2747,8 +4749,8 @@ class $$SentencesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2787,18 +4789,28 @@ class $$SentencesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get audioCacheKey => $composableBuilder(
-    column: $table.audioCacheKey,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+  ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2812,8 +4824,8 @@ class $$SentencesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2852,18 +4864,28 @@ class $$SentencesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get audioCacheKey => $composableBuilder(
-    column: $table.audioCacheKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+  ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -2877,8 +4899,8 @@ class $$SentencesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
 
   GeneratedColumn<String> get sourceText => $composableBuilder(
     column: $table.sourceText,
@@ -2913,18 +4935,22 @@ class $$SentencesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get audioCacheKey => $composableBuilder(
-    column: $table.audioCacheKey,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
 }
 
 class $$SentencesTableTableManager
@@ -2955,7 +4981,7 @@ class $$SentencesTableTableManager
               $$SentencesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> syncId = const Value.absent(),
                 Value<String> sourceText = const Value.absent(),
                 Value<String> targetText = const Value.absent(),
                 Value<String> sourceLang = const Value.absent(),
@@ -2963,11 +4989,14 @@ class $$SentencesTableTableManager
                 Value<String> sourceType = const Value.absent(),
                 Value<String> engine = const Value.absent(),
                 Value<String?> grammarNotes = const Value.absent(),
-                Value<String?> audioCacheKey = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => SentencesCompanion(
-                id: id,
+                syncId: syncId,
                 sourceText: sourceText,
                 targetText: targetText,
                 sourceLang: sourceLang,
@@ -2975,13 +5004,16 @@ class $$SentencesTableTableManager
                 sourceType: sourceType,
                 engine: engine,
                 grammarNotes: grammarNotes,
-                audioCacheKey: audioCacheKey,
                 isFavorite: isFavorite,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String syncId,
                 required String sourceText,
                 required String targetText,
                 Value<String> sourceLang = const Value.absent(),
@@ -2989,11 +5021,14 @@ class $$SentencesTableTableManager
                 Value<String> sourceType = const Value.absent(),
                 Value<String> engine = const Value.absent(),
                 Value<String?> grammarNotes = const Value.absent(),
-                Value<String?> audioCacheKey = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => SentencesCompanion.insert(
-                id: id,
+                syncId: syncId,
                 sourceText: sourceText,
                 targetText: targetText,
                 sourceLang: sourceLang,
@@ -3001,9 +5036,12 @@ class $$SentencesTableTableManager
                 sourceType: sourceType,
                 engine: engine,
                 grammarNotes: grammarNotes,
-                audioCacheKey: audioCacheKey,
                 isFavorite: isFavorite,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3038,27 +5076,37 @@ typedef $$SentencesTableProcessedTableManager =
     >;
 typedef $$UserWordProgressTableCreateCompanionBuilder =
     UserWordProgressCompanion Function({
-      Value<int> wordId,
+      required String syncId,
+      required String wordKey,
       Value<String> status,
       Value<int> familiarity,
       Value<int> reviewCount,
       Value<int> wrongCount,
       Value<bool> isFavorite,
       Value<String> personalNote,
-      Value<DateTime?> lastReviewedAt,
-      Value<DateTime?> nextReviewAt,
+      Value<int?> lastReviewedAt,
+      Value<int?> nextReviewAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
     });
 typedef $$UserWordProgressTableUpdateCompanionBuilder =
     UserWordProgressCompanion Function({
-      Value<int> wordId,
+      Value<String> syncId,
+      Value<String> wordKey,
       Value<String> status,
       Value<int> familiarity,
       Value<int> reviewCount,
       Value<int> wrongCount,
       Value<bool> isFavorite,
       Value<String> personalNote,
-      Value<DateTime?> lastReviewedAt,
-      Value<DateTime?> nextReviewAt,
+      Value<int?> lastReviewedAt,
+      Value<int?> nextReviewAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
     });
 
 class $$UserWordProgressTableFilterComposer
@@ -3070,8 +5118,13 @@ class $$UserWordProgressTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wordKey => $composableBuilder(
+    column: $table.wordKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3105,13 +5158,28 @@ class $$UserWordProgressTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get lastReviewedAt => $composableBuilder(
+  ColumnFilters<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get nextReviewAt => $composableBuilder(
+  ColumnFilters<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3125,8 +5193,13 @@ class $$UserWordProgressTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wordKey => $composableBuilder(
+    column: $table.wordKey,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3160,13 +5233,28 @@ class $$UserWordProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get lastReviewedAt => $composableBuilder(
+  ColumnOrderings<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get nextReviewAt => $composableBuilder(
+  ColumnOrderings<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -3180,8 +5268,11 @@ class $$UserWordProgressTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get wordKey =>
+      $composableBuilder(column: $table.wordKey, builder: (column) => column);
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -3211,15 +5302,24 @@ class $$UserWordProgressTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get lastReviewedAt => $composableBuilder(
+  GeneratedColumn<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get nextReviewAt => $composableBuilder(
+  GeneratedColumn<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
 }
 
 class $$UserWordProgressTableTableManager
@@ -3259,17 +5359,23 @@ class $$UserWordProgressTableTableManager
               $$UserWordProgressTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> wordId = const Value.absent(),
+                Value<String> syncId = const Value.absent(),
+                Value<String> wordKey = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> familiarity = const Value.absent(),
                 Value<int> reviewCount = const Value.absent(),
                 Value<int> wrongCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> personalNote = const Value.absent(),
-                Value<DateTime?> lastReviewedAt = const Value.absent(),
-                Value<DateTime?> nextReviewAt = const Value.absent(),
+                Value<int?> lastReviewedAt = const Value.absent(),
+                Value<int?> nextReviewAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => UserWordProgressCompanion(
-                wordId: wordId,
+                syncId: syncId,
+                wordKey: wordKey,
                 status: status,
                 familiarity: familiarity,
                 reviewCount: reviewCount,
@@ -3278,20 +5384,30 @@ class $$UserWordProgressTableTableManager
                 personalNote: personalNote,
                 lastReviewedAt: lastReviewedAt,
                 nextReviewAt: nextReviewAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> wordId = const Value.absent(),
+                required String syncId,
+                required String wordKey,
                 Value<String> status = const Value.absent(),
                 Value<int> familiarity = const Value.absent(),
                 Value<int> reviewCount = const Value.absent(),
                 Value<int> wrongCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> personalNote = const Value.absent(),
-                Value<DateTime?> lastReviewedAt = const Value.absent(),
-                Value<DateTime?> nextReviewAt = const Value.absent(),
+                Value<int?> lastReviewedAt = const Value.absent(),
+                Value<int?> nextReviewAt = const Value.absent(),
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => UserWordProgressCompanion.insert(
-                wordId: wordId,
+                syncId: syncId,
+                wordKey: wordKey,
                 status: status,
                 familiarity: familiarity,
                 reviewCount: reviewCount,
@@ -3300,6 +5416,10 @@ class $$UserWordProgressTableTableManager
                 personalNote: personalNote,
                 lastReviewedAt: lastReviewedAt,
                 nextReviewAt: nextReviewAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3343,23 +5463,31 @@ typedef $$UserWordProgressTableProcessedTableManager =
     >;
 typedef $$UserLearningLogsTableCreateCompanionBuilder =
     UserLearningLogsCompanion Function({
-      Value<int> id,
+      required String syncId,
       required String moduleType,
       required String targetId,
       required String action,
       Value<int> durationSec,
       Value<double> playbackRate,
-      Value<DateTime> createdAt,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
     });
 typedef $$UserLearningLogsTableUpdateCompanionBuilder =
     UserLearningLogsCompanion Function({
-      Value<int> id,
+      Value<String> syncId,
       Value<String> moduleType,
       Value<String> targetId,
       Value<String> action,
       Value<int> durationSec,
       Value<double> playbackRate,
-      Value<DateTime> createdAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
+      Value<int> rowid,
     });
 
 class $$UserLearningLogsTableFilterComposer
@@ -3371,8 +5499,8 @@ class $$UserLearningLogsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3401,8 +5529,23 @@ class $$UserLearningLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+  ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3416,8 +5559,8 @@ class $$UserLearningLogsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3446,8 +5589,23 @@ class $$UserLearningLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+  ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -3461,8 +5619,8 @@ class $$UserLearningLogsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
 
   GeneratedColumn<String> get moduleType => $composableBuilder(
     column: $table.moduleType,
@@ -3485,8 +5643,17 @@ class $$UserLearningLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get createdAt =>
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
 }
 
 class $$UserLearningLogsTableTableManager
@@ -3526,39 +5693,55 @@ class $$UserLearningLogsTableTableManager
               $$UserLearningLogsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> syncId = const Value.absent(),
                 Value<String> moduleType = const Value.absent(),
                 Value<String> targetId = const Value.absent(),
                 Value<String> action = const Value.absent(),
                 Value<int> durationSec = const Value.absent(),
                 Value<double> playbackRate = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => UserLearningLogsCompanion(
-                id: id,
+                syncId: syncId,
                 moduleType: moduleType,
                 targetId: targetId,
                 action: action,
                 durationSec: durationSec,
                 playbackRate: playbackRate,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String syncId,
                 required String moduleType,
                 required String targetId,
                 required String action,
                 Value<int> durationSec = const Value.absent(),
                 Value<double> playbackRate = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
               }) => UserLearningLogsCompanion.insert(
-                id: id,
+                syncId: syncId,
                 moduleType: moduleType,
                 targetId: targetId,
                 action: action,
                 durationSec: durationSec,
                 playbackRate: playbackRate,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3596,6 +5779,7 @@ typedef $$UserLearningLogsTableProcessedTableManager =
     >;
 typedef $$UserProgressStatesTableCreateCompanionBuilder =
     UserProgressStatesCompanion Function({
+      required String syncId,
       required String moduleType,
       required String targetId,
       Value<int> lastPositionMs,
@@ -3603,11 +5787,14 @@ typedef $$UserProgressStatesTableCreateCompanionBuilder =
       Value<double> scrollProgress,
       Value<bool> isCompleted,
       Value<bool> isBookmarked,
-      Value<DateTime> updatedAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
       Value<int> rowid,
     });
 typedef $$UserProgressStatesTableUpdateCompanionBuilder =
     UserProgressStatesCompanion Function({
+      Value<String> syncId,
       Value<String> moduleType,
       Value<String> targetId,
       Value<int> lastPositionMs,
@@ -3615,7 +5802,9 @@ typedef $$UserProgressStatesTableUpdateCompanionBuilder =
       Value<double> scrollProgress,
       Value<bool> isCompleted,
       Value<bool> isBookmarked,
-      Value<DateTime> updatedAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> deviceId,
       Value<int> rowid,
     });
 
@@ -3628,6 +5817,11 @@ class $$UserProgressStatesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get moduleType => $composableBuilder(
     column: $table.moduleType,
     builder: (column) => ColumnFilters(column),
@@ -3663,8 +5857,18 @@ class $$UserProgressStatesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+  ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3678,6 +5882,11 @@ class $$UserProgressStatesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get moduleType => $composableBuilder(
     column: $table.moduleType,
     builder: (column) => ColumnOrderings(column),
@@ -3713,8 +5922,18 @@ class $$UserProgressStatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -3728,6 +5947,9 @@ class $$UserProgressStatesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
   GeneratedColumn<String> get moduleType => $composableBuilder(
     column: $table.moduleType,
     builder: (column) => column,
@@ -3761,8 +5983,14 @@ class $$UserProgressStatesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get updatedAt =>
+  GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
 }
 
 class $$UserProgressStatesTableTableManager
@@ -3805,6 +6033,7 @@ class $$UserProgressStatesTableTableManager
               ),
           updateCompanionCallback:
               ({
+                Value<String> syncId = const Value.absent(),
                 Value<String> moduleType = const Value.absent(),
                 Value<String> targetId = const Value.absent(),
                 Value<int> lastPositionMs = const Value.absent(),
@@ -3812,9 +6041,12 @@ class $$UserProgressStatesTableTableManager
                 Value<double> scrollProgress = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<bool> isBookmarked = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProgressStatesCompanion(
+                syncId: syncId,
                 moduleType: moduleType,
                 targetId: targetId,
                 lastPositionMs: lastPositionMs,
@@ -3823,10 +6055,13 @@ class $$UserProgressStatesTableTableManager
                 isCompleted: isCompleted,
                 isBookmarked: isBookmarked,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                required String syncId,
                 required String moduleType,
                 required String targetId,
                 Value<int> lastPositionMs = const Value.absent(),
@@ -3834,9 +6069,12 @@ class $$UserProgressStatesTableTableManager
                 Value<double> scrollProgress = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<bool> isBookmarked = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProgressStatesCompanion.insert(
+                syncId: syncId,
                 moduleType: moduleType,
                 targetId: targetId,
                 lastPositionMs: lastPositionMs,
@@ -3845,6 +6083,8 @@ class $$UserProgressStatesTableTableManager
                 isCompleted: isCompleted,
                 isBookmarked: isBookmarked,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3885,6 +6125,162 @@ typedef $$UserProgressStatesTableProcessedTableManager =
         >,
       ),
       UserProgressState,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSyncMetaTableCreateCompanionBuilder =
+    LocalSyncMetaCompanion Function({
+      required String metaKey,
+      required String metaValue,
+      Value<int> rowid,
+    });
+typedef $$LocalSyncMetaTableUpdateCompanionBuilder =
+    LocalSyncMetaCompanion Function({
+      Value<String> metaKey,
+      Value<String> metaValue,
+      Value<int> rowid,
+    });
+
+class $$LocalSyncMetaTableFilterComposer
+    extends Composer<_$UserDatabase, $LocalSyncMetaTable> {
+  $$LocalSyncMetaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get metaKey => $composableBuilder(
+    column: $table.metaKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metaValue => $composableBuilder(
+    column: $table.metaValue,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalSyncMetaTableOrderingComposer
+    extends Composer<_$UserDatabase, $LocalSyncMetaTable> {
+  $$LocalSyncMetaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get metaKey => $composableBuilder(
+    column: $table.metaKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metaValue => $composableBuilder(
+    column: $table.metaValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalSyncMetaTableAnnotationComposer
+    extends Composer<_$UserDatabase, $LocalSyncMetaTable> {
+  $$LocalSyncMetaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get metaKey =>
+      $composableBuilder(column: $table.metaKey, builder: (column) => column);
+
+  GeneratedColumn<String> get metaValue =>
+      $composableBuilder(column: $table.metaValue, builder: (column) => column);
+}
+
+class $$LocalSyncMetaTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $LocalSyncMetaTable,
+          LocalSyncMetaData,
+          $$LocalSyncMetaTableFilterComposer,
+          $$LocalSyncMetaTableOrderingComposer,
+          $$LocalSyncMetaTableAnnotationComposer,
+          $$LocalSyncMetaTableCreateCompanionBuilder,
+          $$LocalSyncMetaTableUpdateCompanionBuilder,
+          (
+            LocalSyncMetaData,
+            BaseReferences<
+              _$UserDatabase,
+              $LocalSyncMetaTable,
+              LocalSyncMetaData
+            >,
+          ),
+          LocalSyncMetaData,
+          PrefetchHooks Function()
+        > {
+  $$LocalSyncMetaTableTableManager(_$UserDatabase db, $LocalSyncMetaTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSyncMetaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSyncMetaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSyncMetaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> metaKey = const Value.absent(),
+                Value<String> metaValue = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSyncMetaCompanion(
+                metaKey: metaKey,
+                metaValue: metaValue,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String metaKey,
+                required String metaValue,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSyncMetaCompanion.insert(
+                metaKey: metaKey,
+                metaValue: metaValue,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSyncMetaTable, LocalSyncMetaData>(table),
+                  BaseReferences<
+                    _$UserDatabase,
+                    $LocalSyncMetaTable,
+                    LocalSyncMetaData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSyncMetaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $LocalSyncMetaTable,
+      LocalSyncMetaData,
+      $$LocalSyncMetaTableFilterComposer,
+      $$LocalSyncMetaTableOrderingComposer,
+      $$LocalSyncMetaTableAnnotationComposer,
+      $$LocalSyncMetaTableCreateCompanionBuilder,
+      $$LocalSyncMetaTableUpdateCompanionBuilder,
+      (
+        LocalSyncMetaData,
+        BaseReferences<_$UserDatabase, $LocalSyncMetaTable, LocalSyncMetaData>,
+      ),
+      LocalSyncMetaData,
       PrefetchHooks Function()
     >;
 typedef $$AudioCacheEntriesTableCreateCompanionBuilder =
@@ -4138,6 +6534,8 @@ typedef $$AudioCacheEntriesTableProcessedTableManager =
 class $UserDatabaseManager {
   final _$UserDatabase _db;
   $UserDatabaseManager(this._db);
+  $$UserProfilesTableTableManager get userProfiles =>
+      $$UserProfilesTableTableManager(_db, _db.userProfiles);
   $$SentencesTableTableManager get sentences =>
       $$SentencesTableTableManager(_db, _db.sentences);
   $$UserWordProgressTableTableManager get userWordProgress =>
@@ -4146,6 +6544,8 @@ class $UserDatabaseManager {
       $$UserLearningLogsTableTableManager(_db, _db.userLearningLogs);
   $$UserProgressStatesTableTableManager get userProgressStates =>
       $$UserProgressStatesTableTableManager(_db, _db.userProgressStates);
+  $$LocalSyncMetaTableTableManager get localSyncMeta =>
+      $$LocalSyncMetaTableTableManager(_db, _db.localSyncMeta);
   $$AudioCacheEntriesTableTableManager get audioCacheEntries =>
       $$AudioCacheEntriesTableTableManager(_db, _db.audioCacheEntries);
 }

@@ -275,11 +275,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 subtitle: Text(
                   env.hasDeepSeekApiKey
                       ? '模型：${env.deepSeekModel} · 来源：${env.usingLocalOverride ? '设备本地设置' : (env.loadedEnvPath ?? '.env')}'
-                      : '请在本地 .env 文件填入 DEEPSEEK_API_KEY（已加入 .gitignore，绝不会上传 GitHub）或前往设置页配置。',
+                      : '请在本地 .env 文件填入 DEEPSEEK_API_KEY（已加入 .gitignore，绝不会上传 GitHub）或前往个人中心配置。',
                 ),
                 trailing: TextButton(
-                  onPressed: () => context.go('/settings'),
-                  child: const Text('前往设置'),
+                  onPressed: () => context.go('/profile'),
+                  child: const Text('前往个人中心'),
                 ),
               ),
             ),

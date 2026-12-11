@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/home/home_page.dart';
 import '../features/placeholders/module_placeholder_page.dart';
-import '../features/settings/settings_page.dart';
+import '../features/profile/presentation/profile_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
 final azRouterProvider = Provider<GoRouter>((ref) {
@@ -120,10 +120,11 @@ final azRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: '/settings',
+            path: '/profile',
             pageBuilder: (context, state) =>
-                const NoTransitionPage(child: SettingsPage()),
+                const NoTransitionPage(child: ProfilePage()),
           ),
+          GoRoute(path: '/settings', redirect: (_, _) => '/profile'),
         ],
       ),
     ],

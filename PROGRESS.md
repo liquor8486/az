@@ -6,7 +6,7 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**Phase 0 已完成并验收通过** ✅
+- **当前阶段**：**Phase 0 + Phase 0.5（个人中心 & 可同步数据底座）均已完成并验收通过** ✅
 - **下一阶段**：**Phase 1（字母与音标 → 词性 → 语法）** ⏳
 - **仓库状态**：GitHub **私有仓库** `https://github.com/liquor8486/az`（计划核心功能制作完成后再切换为 Public 开源）
 - **本机路径**：`D:\T3code\az`
@@ -14,10 +14,11 @@
 | 阶段 | 模块范围 | 状态 |
 | :--- | :--- | :---: |
 | **Phase 0** | Windows 环境搭建、工程骨架、`.env` 安全隔离、Drift 双库与种子数据、音频变速/缓慢听力引擎、Edge Neural TTS 缓存、DeepSeek 客户端、自适应壳与 Windows 编译运行验证 | ✅ 已完成 |
+| **Phase 0.5** | 可同步用户数据库（`az_user.db` v2：`syncId` / UTC `updatedAt` / 软删除 `deletedAt` / `deviceId`）、`UserSyncEngine`（`.azbackup.json` 白名单导出 + SHA-256 校验 + LWW 合并）、`CloudSyncTransport` 预留接口、整合「个人中心」模块（资料/统计/收藏记录/设置/备份互通） | ✅ 已完成 |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节 | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
-| **Phase 4** | 首页学习看板与统计闭环、Windows 快捷键、Windows + Android 双端打包（Releases 发布）、切换仓库公开 | ⬜ 待开始 |
+| **Phase 4** | 第二步云端自动同步（WebDAV 首选 / GitHub 私有仓库备选）、首页学习看板、Windows 快捷键、Windows + Android 双端打包（Releases 发布）、切换仓库公开 | ⬜ 待开始 |
 
 ---
 
@@ -44,13 +45,33 @@
    - 首页内置种子数据概览与 Edge Neural TTS + 缓慢听力实时试听台；设置页支持明暗主题、默认慢听倍速、TTS 缓存清理与本地 Key 配置。
    - **验证通过**：`flutter analyze` 0 issues；`flutter test` 5/5 全部通过；`flutter build windows --debug` 编译出 `az.exe` 并已启动桌面窗口验收。
 
+### Phase 0.5：个人中心与 PC / Android 可同步数据底座（完成日期：2026-12-11）
+
+1. **彻底移除 `ios/` 目录**：清理全部 40 个 iOS 模板文件，仓库聚焦 Windows + Android 双端。
+2. **`az_user.db` 升级至 Schema v2（面向同步的永久表结构）**
+   - 新增 `user_profiles`（个人资料 + 可同步偏好设置）与 `local_sync_meta`（本机设备 ID 与导出/导入时间，绝不同步）。
+   - 5 张可同步用户表（`user_profiles`, `user_word_progress`, `sentences`, `user_learning_logs`, `user_progress_states`）全部统一采用 `sync_id`（UUID v4 或确定性自然键，如单词用小写 `word_key`）+ UTC `updated_at` 毫秒时间戳 + 软删除 `deleted_at` + `device_id`。
+   - 保持 `audio_cache_entries` 与 `DeepSeek API Key`（仅存本机 `.env` / `SharedPreferences`）严格隔离，代码层白名单确保绝不进入备份文件。
+3. **跨端导出/导入合并引擎与云同步预留接口**
+   - 实现 `UserSyncEngine`（`lib/core/sync/user_sync_engine.dart`）：导出带 `checksum_sha256` 完整性校验的 `.azbackup.json`；导入支持 Dry-Run 预览与单事务 LWW（新者胜出）+ 软删除墓碑传播。
+   - 预留 `CloudSyncTransport` 抽象接口（`lib/core/sync/cloud_sync_transport.dart`），供第二步无缝接入 WebDAV（首选）或 GitHub 私有仓库（备选）。
+4. **「个人中心」模块落地并整合原「设置」入口**
+   - 路由升级为 `/profile`（`/settings` 自动重定向至 `/profile`），导航精简清爽。
+   - 完整实现：预设头像/昵称/签名/每日学习目标编辑、学习统计看板（连续打卡、累计打卡、学习总时长、已掌握单词、近 7 天柱状图）、收藏与学习记录明细抽屉、可同步偏好设置、本机私密 DeepSeek 配置区、一键导出与带预览确认的智能导入合并、TTS 缓存清理与软重置。
+5. **验证通过**
+   - `flutter analyze`：0 issues
+   - `flutter test`：**10/10 全部通过**（覆盖 LWW 冲突裁决、软删除传播、SHA-256 篡改拦截、API Key 零泄露断言、学习打卡与时长统计聚合）
+   - `flutter build windows --debug`：Windows 桌面版编译通过（`az.exe`）
+
 ---
 
 ## 3. 已做出的关键架构与产品决策
 
 | 决策项 | 最终方案 | 原因与约束 |
 | :--- | :--- | :--- |
-| **目标平台** | **Windows (PC) + Android 双端（iOS 暂缓不做）** | 聚焦 Windows 桌面端与 Android 手机端打磨体验，降低初期多端打包与签名维护成本；Flutter 代码架构仍天然保留未来扩展 iOS 的能力 |
+| **目标平台** | **Windows (PC) + Android 双端（已移除 `ios/`）** | 聚焦 Windows 桌面端与 Android 手机端打磨体验，降低初期多端打包与签名维护成本 |
+| **PC / Android 数据互通** | **两步走：第一步 `.azbackup.json` 文件导入导出（LWW + 软删除）；第二步 `CloudSyncTransport` 云同步（WebDAV 首选，GitHub 私有仓库备选）** | 数据层从 v2 起统一 `sync_id` + UTC `updated_at` + `deleted_at`，第二步零改表直接复用 `UserSyncEngine`；DeepSeek Key 仅留本机绝不导出不同步 |
+| **导航结构** | **原「设置」整合升级为「个人中心」（`/profile`）** | 资料、统计、收藏记录、设置与数据互通统一收口，PC 侧边栏与安卓底栏更简洁 |
 | **跨平台框架** | **Flutter (Dart)** | 一套代码稳定覆盖 Windows / Android，桌面端与移动端 UI 一致性及生态远优于 RN-Windows |
 | **本地数据库** | **Drift (SQLite3) 双库分离** | `az_content.db` 与 `az_user.db` 分离，升级词库或导入内容包绝不覆盖用户学习记录；三端原生一致 |
 | **音频变速引擎** | **media_kit (libmpv)** | 原生统一支持 Windows / Android / iOS 的 `0.5x–2.0x` 变速不变调与精准进度定位 |

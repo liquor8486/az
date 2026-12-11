@@ -73,10 +73,10 @@ const List<AzNavItem> azNavItems = [
     selectedIcon: Icons.article_rounded,
   ),
   AzNavItem(
-    path: '/settings',
-    label: '设置',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings_rounded,
+    path: '/profile',
+    label: '个人中心',
+    icon: Icons.person_outline_rounded,
+    selectedIcon: Icons.person_rounded,
   ),
 ];
 
@@ -98,7 +98,7 @@ class AzAdaptiveShell extends StatelessWidget {
     return idx >= 0 ? idx : 0;
   }
 
-  static const _mobileTabIndices = [0, 1, 4, 7, 5];
+  static const _mobileTabIndices = [0, 1, 4, 7, 9];
 
   @override
   Widget build(BuildContext context) {
