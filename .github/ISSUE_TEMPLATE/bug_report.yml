@@ -1,0 +1,58 @@
+name: "🐛 Bug 报告"
+description: "反馈运行异常、界面错位、语音/同步问题或其他缺陷"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请尽量填写以下信息，帮助我们更快定位与修复。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "运行平台"
+      options:
+        - Windows (x64)
+        - Android
+        - Windows + Android 均有问题
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "应用版本"
+      description: "例如 v0.1.0，或从源码构建的 commit hash"
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: "操作系统与设备型号"
+      placeholder: "例如 Windows 11 25H2 / 小米 14 (Android 15)"
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: "问题描述"
+      description: "简明描述遇到了什么问题，以及原本期望的行为。"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "复现步骤"
+      placeholder: |
+        1. 打开应用进入「...」
+        2. 点击「...」
+        3. 出现报错 / 异常现象
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "截图或错误日志（可选）"
+      description: "请勿粘贴包含真实 DEEPSEEK_API_KEY 的日志或 .env 文件。"
+    validations:
+      required: false

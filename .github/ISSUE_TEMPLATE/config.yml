@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "📦 下载最新版本"
+    url: https://github.com/liquor8486/az/releases/latest
+    about: "前往 GitHub Releases 获取最新 Windows / Android 安装包与校验文件"
+  - name: "📝 查看版本更新记录"
+    url: https://github.com/liquor8486/az/blob/main/CHANGELOG.md
+    about: "查看各版本已上线功能与修复清单"

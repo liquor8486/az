@@ -8,7 +8,14 @@
 
 ## [Unreleased]
 
-- 计划推进 **Phase 1：基础入门三件套**（字母与 48 国际音标互动卡片、词性详解与例句点读、语法章节与学习打卡），完成后补充产品截图。
+### 仓库与发版体验优化
+- 优化 README 首屏视觉与入口：新增应用图标（`assets/icon.svg`）、版本/平台/协议副标题、首屏直达 Windows / Android 最新版下载入口及「反馈问题」Issues 链接。
+- 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告与功能建议表单模板及快捷引导配置）。
+- 规范发版校验流程：每次 Release 同步生成并上传 `SHA256SUMS.txt` 校验文件（已为 `v0.1.0` 补传）。
+- 新增 1280×640 GitHub Social Preview 预览图（`docs/screenshots/social-preview.png`）。
+
+### 计划中
+- **Phase 1：基础入门三件套**（字母与 48 国际音标互动卡片、词性详解与例句点读、语法章节与学习打卡），完成后补充产品截图。
 
 ---
 

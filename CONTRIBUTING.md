@@ -100,9 +100,9 @@ git ls-files .env
 git status
 ```
 
-- **文档同步**：
+- **文档与发版同步**：
   - 每完成一个 Phase 或重要功能里程碑，同步更新 [`PROGRESS.md`](PROGRESS.md)。
-  - 每次准备发版时，同步将变更记录补充至 [`CHANGELOG.md`](CHANGELOG.md)。
+  - 每次准备发版时，同步将变更记录补充至 [`CHANGELOG.md`](CHANGELOG.md)，并为所有 Release 产物生成 `SHA256SUMS.txt` 一并上传至 GitHub Releases。
 - **PR 描述建议**：简要说明变更动机、涉及的平台（Windows / Android）、测试结果，以及（如有 UI 变动）附上双端效果截图。
 
 ---

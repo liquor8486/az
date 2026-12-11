@@ -1,0 +1,44 @@
+name: "💡 功能建议"
+description: "提出新功能想法、学习内容扩充或体验优化建议"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出任何有助于提升英语学习体验的建议！可先查看 [README 路线图](https://github.com/liquor8486/az#-%E5%BC%80%E5%8F%91%E8%B7%AF%E7%BA%BF%E5%9B%BE) 了解已有规划。
+  - type: dropdown
+    id: module
+    attributes:
+      label: "所属模块"
+      options:
+        - 字母与音标
+        - 词性 / 语法
+        - 趣味单词
+        - 句子翻译与 AI 对话
+        - 著名演讲 / 听力中心（缓慢听力）
+        - 英语学习博客
+        - 个人中心与跨端同步
+        - 通用体验 / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "使用场景或痛点"
+      description: "描述你在学习过程中遇到的具体需求或不便之处。"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "期望的实现方式"
+      description: "描述你希望如何交互或展示该功能。"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: "补充说明 / 参考示例（可选）"
+    validations:
+      required: false

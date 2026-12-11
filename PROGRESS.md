@@ -73,9 +73,13 @@
    - 分别构建 `AZ-windows-x64.zip`（20.12 MB）与 `AZ-android.apk`（78.49 MB，校验 0 `.env` 泄露），产物留在本地 `releases/`（已 `.gitignore`）。
    - 更新 `README.md` 下载链接为不含版本号的固定地址（`releases/latest/download/AZ-windows-x64.zip` 与 `AZ-android.apk`）。
    - 通过 `gh` 发布正式 Release [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0)（标记为 Latest）并验证两条固定直链均 `302 -> 200 OK` 正常下载。
-3. **仓库成熟度配件补齐**
+3. **仓库成熟度配件与首屏优化**
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
-   - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 更新记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。
+   - 新增 [`CHANGELOG.md`](CHANGELOG.md)（记入 `v0.1.0` 与 `[Unreleased]` 记录，后续每次发版同步更新）与 [`CONTRIBUTING.md`](CONTRIBUTING.md)（开发环境、规范、安全红线与提交指南）。
+   - 优化 [`README.md`](README.md) 首屏：添加应用图标（`assets/icon.svg`）、`当前版本 v0.1.0 · Windows / Android · MIT 开源` 副标题、首屏直达下载链接、`SHA256SUMS.txt` 校验入口与「反馈问题」Issues 链接。
+   - 新增 `.github/ISSUE_TEMPLATE/`（Bug 报告、功能建议与 `config.yml`）。
+   - 确立发版校验约定：每次 Release 同步生成并上传 `SHA256SUMS.txt`（已补传至 `v0.1.0` Release 并验证直链 `200 OK`）。
+   - 生成 1280×640 Social Preview 预览图（`docs/screenshots/social-preview.png`）供仓库 Settings → Social preview 上传。
    - 明确节奏：产品截图待 **Phase 1** 完成后补齐，GitHub Actions 自动打包排期在 **Phase 4**。
 
 ---

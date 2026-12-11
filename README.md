@@ -1,26 +1,32 @@
 <div align="center">
 
-<!-- TODO: 放入你的项目图标后取消下方注释，并将图片保存到 docs/screenshots/logo.png -->
-<!-- <img src="docs/screenshots/logo.png" alt="AZ Logo" width="110" /> -->
+<img src="assets/icon.svg" width="80" height="80" alt="AZ 图标" />
 
 <h1>AZ English Learning</h1>
 
+<p>当前版本 v0.1.0 · Windows / Android · MIT 开源</p>
+
 <p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows 与 Android 的跨平台开源英语学习软件</strong></p>
+
+<p>
+  <a href="https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip"><strong>⬇ 下载 Windows 版 (x64)</strong></a> •
+  <a href="https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk"><strong>⬇ 下载 Android 版 (APK)</strong></a>
+</p>
+
+<p>
+  <a href="https://github.com/liquor8486/az/releases/latest">全部发行包</a> ·
+  <a href="CHANGELOG.md">版本更新</a> ·
+  <a href="#-下载与安装">安装说明</a> ·
+  <a href="#-功能特性">功能特性</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a> ·
+  <a href="https://github.com/liquor8486/az/issues">反馈问题</a>
+</p>
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-success" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Status-v0.1.0%20Preview-orange" alt="Status" />
-</p>
-
-<p>
-  <a href="#-功能特性">功能特性</a> •
-  <a href="#-界面预览">界面预览</a> •
-  <a href="#-下载与安装">下载与安装</a> •
-  <a href="#-从源码构建">从源码构建</a> •
-  <a href="#-技术栈">技术栈</a> •
-  <a href="#-开发路线图">开发路线图</a>
+  <a href="https://github.com/liquor8486/az/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0-0d9488" alt="Latest Release" /></a>
 </p>
 
 </div>
@@ -92,6 +98,8 @@
 | :--- | :--- | :--- |
 | **Windows (64 位)** | [**下载 AZ-windows-x64.zip**](https://github.com/liquor8486/az/releases/latest/download/AZ-windows-x64.zip) | 解压到任意纯英文目录 → 双击运行 `az.exe`（绿色免安装） |
 | **Android** | [**下载 AZ-android.apk**](https://github.com/liquor8486/az/releases/latest/download/AZ-android.apk) | 下载后在手机上允许安装未知来源应用，点击安装即可 |
+
+> 🔒 完整性校验：可同时下载 [**SHA256SUMS.txt**](https://github.com/liquor8486/az/releases/latest/download/SHA256SUMS.txt) 核对安装包 SHA-256 哈希值。
 
 ### 🔑 可选配置：启用 DeepSeek 翻译与 AI 对话
 
