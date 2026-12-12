@@ -412,6 +412,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('加载个人中心失败：$e')),
@@ -420,37 +421,101 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           final syncMeta = syncMetaAsync.asData?.value;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            padding: const EdgeInsets.fromLTRB(28, 12, 28, 16),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
+                constraints: const BoxConstraints(maxWidth: 1120),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. 个人资料卡
+                    // 1. 顶部个人资料卡
                     _buildProfileHeaderCard(context, profile, syncMeta),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
 
-                    // 2. 学习统计看板
-                    _buildStatsCard(context, stats, profile.dailyGoalMinutes),
-                    const SizedBox(height: 20),
-
-                    // 3. 收藏与学习记录入口
-                    _buildCollectionsCard(context, stats),
-                    const SizedBox(height: 20),
-
-                    // 4. 偏好设置（可同步） + DeepSeek 本机私密区
-                    _buildPreferencesCard(context, profile),
-                    const SizedBox(height: 20),
-                    _buildLocalDeepSeekCard(context, envAsync),
-                    const SizedBox(height: 20),
-
-                    // 5. 数据管理与 PC/Android 跨端互通
-                    _buildDataManagementCard(context, syncMeta, theme),
-                    const SizedBox(height: 20),
-
-                    // 6. 软件版本与更新检查（GitHub Releases）
-                    const UpdateCheckCard(),
+                    // 2. 桌面端双栏 Bento 布局（左学习看板 + 右收藏记录；下偏好设置 + 跨端同步与更新）
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth >= 860) {
+                          return Column(
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 7,
+                                    child: _buildStatsCard(
+                                      context,
+                                      stats,
+                                      profile.dailyGoalMinutes,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 18),
+                                  Expanded(
+                                    flex: 5,
+                                    child: _buildCollectionsCard(
+                                      context,
+                                      stats,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        _buildPreferencesCard(context, profile),
+                                        const SizedBox(height: 18),
+                                        _buildLocalDeepSeekCard(
+                                          context,
+                                          envAsync,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 18),
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        _buildDataManagementCard(
+                                          context,
+                                          syncMeta,
+                                          theme,
+                                        ),
+                                        const SizedBox(height: 18),
+                                        const UpdateCheckCard(),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildStatsCard(
+                              context,
+                              stats,
+                              profile.dailyGoalMinutes,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildCollectionsCard(context, stats),
+                            const SizedBox(height: 18),
+                            _buildPreferencesCard(context, profile),
+                            const SizedBox(height: 18),
+                            _buildLocalDeepSeekCard(context, envAsync),
+                            const SizedBox(height: 18),
+                            _buildDataManagementCard(context, syncMeta, theme),
+                            const SizedBox(height: 18),
+                            const UpdateCheckCard(),
+                          ],
+                        );
+                      },
+                    ),
                     const SizedBox(height: 8),
                   ],
                 ),

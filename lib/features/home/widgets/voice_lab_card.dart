@@ -6,7 +6,7 @@ import '../../../core/audio/az_audio_controller.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../core/tts/edge_tts_client.dart';
 
-/// 首页首屏「实时语音试听台」：苹果极简柔和质感，免配置 Edge Neural TTS + 缓慢听力
+/// 极简通透「Voice Lab · 自由语音试听台」：分段胶囊 + 无边框柔和输入 + 墨黑播控
 class VoiceLabCard extends ConsumerStatefulWidget {
   const VoiceLabCard({super.key});
 
@@ -82,33 +82,36 @@ class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
     final audio = ref.watch(azAudioProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final slowColor = AzTheme.slowAccent(context);
+    final isDark = AzTheme.isDark(context);
+    final accent = AzTheme.brandAccent(context);
 
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      padding: const EdgeInsets.all(26),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 标题 + 当前倍速胶囊
+          // 顶部标题与状态
           Row(
             children: [
               Text(
-                '语音试听台',
-                style: theme.textTheme.titleMedium?.copyWith(
+                'VOICE LAB',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
+                  letterSpacing: 1.4,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: 9,
+                  vertical: 3.5,
                 ),
                 decoration: BoxDecoration(
                   color: audio.isSlowMode
-                      ? slowColor.withValues(alpha: 0.12)
+                      ? accent.withValues(alpha: isDark ? 0.22 : 0.12)
                       : AzTheme.elevatedSurfaceColor(context),
                   borderRadius: BorderRadius.circular(999),
                 ),
@@ -119,73 +122,91 @@ class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: audio.isSlowMode
-                        ? slowColor
-                        : scheme.onSurfaceVariant,
+                    color: audio.isSlowMode ? accent : scheme.onSurfaceVariant,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            '免配置微软神经语音，支持 0.5x–2.0x 变速不变调',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
+            '自由句子试听',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              letterSpacing: -0.2,
             ),
           ),
 
           const SizedBox(height: 14),
 
-          // 极简分段语料胶囊
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (var i = 0; i < _presets.length; i++)
-                InkWell(
-                  onTap: () => setState(() {
-                    _selectedPreset = i;
-                    _sampleController.text = _presets[i].$2;
-                  }),
-                  borderRadius: BorderRadius.circular(999),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _selectedPreset == i
-                          ? scheme.primary.withValues(alpha: 0.12)
-                          : AzTheme.elevatedSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      _presets[i].$1,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _selectedPreset == i
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
+          // Apple 分段控制器风格语料切换
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AzTheme.elevatedSurfaceColor(context),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < _presets.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() {
+                        _selectedPreset = i;
+                        _sampleController.text = _presets[i].$2;
+                      }),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: _selectedPreset == i
+                              ? AzTheme.cardSurfaceColor(context)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                          boxShadow: _selectedPreset == i
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: isDark ? 0.28 : 0.06,
+                                    ),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          _presets[i].$1,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: _selectedPreset == i
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: _selectedPreset == i
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // 柔和无硬边框文本区
+          // 无边框柔和输入区
           TextField(
             controller: _sampleController,
             maxLines: 3,
             minLines: 3,
             style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.5,
+              height: 1.55,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
             decoration: const InputDecoration(
@@ -193,75 +214,66 @@ class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // 音色选择器
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: AzTheme.elevatedSurfaceColor(context),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedVoice,
-                isExpanded: true,
-                borderRadius: BorderRadius.circular(14),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-                items: EdgeTtsClient.recommendedVoices.entries
-                    .map(
-                      (e) => DropdownMenuItem(
-                        value: e.key,
-                        child: Text(
-                          e.value,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) setState(() => _selectedVoice = v);
-                },
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // 朗读 + 缓慢听力操作栏
+          // 底部音色 + 朗读一体化操作栏
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: _isSynthesizing ? null : _testSpeak,
-                  icon: _isSynthesizing
-                      ? const SizedBox(
-                          width: 15,
-                          height: 15,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: const Text('朗读试听'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: AzTheme.elevatedSurfaceColor(context),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedVoice,
+                      isExpanded: true,
+                      borderRadius: BorderRadius.circular(16),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                      items: EdgeTtsClient.recommendedVoices.entries
+                          .map(
+                            (e) => DropdownMenuItem(
+                              value: e.key,
+                              child: Text(
+                                e.value,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _selectedVoice = v);
+                      },
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () =>
-                    ref.read(azAudioProvider.notifier).toggleSlowMode(),
-                icon: Icon(
-                  Icons.hearing_rounded,
-                  size: 16,
-                  color: audio.isSlowMode ? slowColor : null,
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                onPressed: _isSynthesizing ? null : _testSpeak,
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 13,
+                  ),
                 ),
-                label: Text(audio.isSlowMode ? '常速' : '慢听'),
+                icon: _isSynthesizing
+                    ? SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.surface,
+                        ),
+                      )
+                    : const Icon(Icons.play_arrow_rounded, size: 18),
+                label: const Text('试听'),
               ),
             ],
           ),

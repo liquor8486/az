@@ -6,7 +6,7 @@ import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/content_db.dart';
 import '../../../data/db/database_providers.dart';
 
-/// 首页首屏「今日精选词卡」：直接读取预置词库，支持翻页浏览与美/英音一键朗读
+/// 杂志编辑风「今日词卡」：Georgia 衬线词头 + 翡翠青音标 + 左侧竖线记忆法引语 + 墨黑朗读胶囊
 class DailyWordCard extends ConsumerStatefulWidget {
   const DailyWordCard({super.key});
 
@@ -40,20 +40,21 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
     final wordsAsync = ref.watch(featuredWordsProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final accent = AzTheme.brandAccent(context);
 
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      padding: const EdgeInsets.all(28),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 26),
       child: wordsAsync.when(
         loading: () => const SizedBox(
-          height: 220,
+          height: 260,
           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
         ),
         error: (e, _) => Text('词卡加载失败：$e'),
         data: (words) {
           if (words.isEmpty) {
             return const SizedBox(
-              height: 220,
+              height: 260,
               child: Center(child: Text('暂无精选词条')),
             );
           }
@@ -63,60 +64,48 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 顶部眉标与翻页控件
+              // 顶部杂志眉标 + 极简翻页器
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '今日精选词卡',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
+                  Text(
+                    'WORD OF THE DAY',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.4,
+                      color: accent,
                     ),
                   ),
                   if (w.level.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AzTheme.elevatedSurfaceColor(context),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        w.level,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        '·',
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                    Text(
+                      w.level,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                   const Spacer(),
-                  _PagerIconButton(
-                    icon: Icons.chevron_left_rounded,
+                  _PagerDotButton(
+                    icon: Icons.arrow_back_ios_new_rounded,
                     tooltip: '上一个词',
                     onTap: () => setState(
                       () => _index = (safeIdx - 1 + words.length) % words.length,
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
-                      '${safeIdx + 1} / ${words.length}',
+                      '${(safeIdx + 1).toString().padLeft(2, '0')} / ${words.length.toString().padLeft(2, '0')}',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -124,8 +113,8 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
                       ),
                     ),
                   ),
-                  _PagerIconButton(
-                    icon: Icons.chevron_right_rounded,
+                  _PagerDotButton(
+                    icon: Icons.arrow_forward_ios_rounded,
                     tooltip: '下一个词',
                     onTap: () => setState(
                       () => _index = (safeIdx + 1) % words.length,
@@ -134,127 +123,103 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
                 ],
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
-              // 大字英文词头 + 音标 + 美/英音一键朗读
+              // 衬线大词头 + 音标
               Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 14,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   Text(
                     w.word,
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.9,
-                      height: 1.1,
-                    ),
+                    style: AzTheme.editorialWordStyle(context, fontSize: 44),
                   ),
                   if (w.phoneticUs.isNotEmpty)
-                    Text(
-                      w.phoneticUs,
-                      style: AzTheme.ipaTextStyle(context, fontSize: 15),
-                    ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // 朗读按钮条
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.icon(
-                    onPressed: _speaking
-                        ? null
-                        : () => _speakWord(w, isUk: false),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(
+                        w.phoneticUs,
+                        style: AzTheme.ipaTextStyle(context, fontSize: 16),
                       ),
                     ),
-                    icon: const Icon(Icons.volume_up_rounded, size: 16),
-                    label: const Text('美音朗读'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _speaking
-                        ? null
-                        : () => _speakWord(w, isUk: true),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                    ),
-                    icon: const Icon(Icons.record_voice_over_rounded, size: 15),
-                    label: Text(
-                      w.phoneticUk.isNotEmpty ? '英音 ${w.phoneticUk}' : '英音朗读',
-                    ),
-                  ),
                 ],
               ),
 
               const SizedBox(height: 16),
 
-              // 中英释义
+              // 中英释义（高对比清晰层级）
               Text(
                 w.cnDefinition,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  height: 1.4,
+                  fontSize: 16.5,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 5),
               Text(
                 w.enDefinition,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
-                  height: 1.45,
+                  height: 1.55,
+                  fontSize: 13.5,
                 ),
               ),
 
+              // 去盒化的左侧细线记忆引语（取代套娃灰色方块）
               if (w.funMnemonic.isNotEmpty) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
+                  padding: const EdgeInsets.only(left: 14, top: 2, bottom: 2),
                   decoration: BoxDecoration(
-                    color: AzTheme.elevatedSurfaceColor(context),
-                    borderRadius: BorderRadius.circular(14),
+                    border: Border(
+                      left: BorderSide(
+                        color: accent.withValues(alpha: 0.55),
+                        width: 2.5,
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 17,
-                        color: AzTheme.warmAmber,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          w.funMnemonic,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurface,
-                            height: 1.45,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    w.funMnemonic,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurface.withValues(alpha: 0.85),
+                      height: 1.55,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],
+
+              const SizedBox(height: 22),
+
+              // 底部极简墨黑朗读控制栏
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _speaking
+                        ? null
+                        : () => _speakWord(w, isUk: false),
+                    icon: const Icon(Icons.volume_up_rounded, size: 17),
+                    label: const Text('美音朗读'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _speaking
+                        ? null
+                        : () => _speakWord(w, isUk: true),
+                    icon: const Icon(Icons.record_voice_over_rounded, size: 16),
+                    label: Text(
+                      w.phoneticUk.isNotEmpty ? '英音 ${w.phoneticUk}' : '英音朗读',
+                    ),
+                  ),
+                ],
+              ),
             ],
           );
         },
@@ -263,8 +228,8 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
   }
 }
 
-class _PagerIconButton extends StatelessWidget {
-  const _PagerIconButton({
+class _PagerDotButton extends StatelessWidget {
+  const _PagerDotButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -291,8 +256,8 @@ class _PagerIconButton extends StatelessWidget {
           alignment: Alignment.center,
           child: Icon(
             icon,
-            size: 18,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            size: 12,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),

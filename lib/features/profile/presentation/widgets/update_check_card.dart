@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/az_theme.dart';
 import '../../../../core/update/app_update_service.dart';
 
 /// 个人中心「版本与更新」卡片：展示当前版本、检查 GitHub Releases 最新版并提供下载直链。
@@ -68,12 +69,12 @@ class UpdateCheckCard extends ConsumerWidget {
       ),
     };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(
@@ -214,7 +215,6 @@ class UpdateCheckCard extends ConsumerWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
