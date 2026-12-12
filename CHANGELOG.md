@@ -8,6 +8,12 @@
 
 ## [Unreleased]
 
+### 视觉与交互升级
+- 全面重塑前端设计系统（`AzTheme`）：统一品牌松石青（`#0D9488` / `#2DD4BF`）× 深石板灰（Dark Studio Slate）与浅色纸感（Light Editorial Paper）双主题，建立清晰的表面层次、按钮、输入框与 WCAG 文本对比度规范。
+- 重构桌面端自适应侧栏（`AzAdaptiveShell`）：按「概览 / 基础与核心 / 精听与阅读」清晰分组，将「个人中心」与一键明暗主题切换固定锚定在侧栏底部（720p 下零裁切、更新角标常显），升级全局底部播控坞（`GlobalMiniPlayer`）。
+- 重塑首页工作台与试听台（`HomePage` + `ModuleBentoCard` + `VoiceLabCard`）：新增松石青氛围光 Hero 横幅、8 色语义化悬停 Bento 模块卡片、内置 3 组快捷语料标签的 Edge Neural TTS 试听台，并精修个人中心资料卡、4 格指标看板与近 7 天柱状图及预告页视觉。
+- 同步刷新 `docs/screenshots/` 下的 3 张 Windows 桌面端实拍界面截图。
+
 ### 仓库与发版体验优化
 - 新增应用内检查更新能力（`AppUpdateService` + 个人中心「软件版本与更新」卡片 + 导航栏新版提示角标）：启动时静默查询 GitHub Releases 最新正式版，有新版时按当前平台提供下载直链与更新摘要。
 - 实拍 Windows 桌面端首页、Edge Neural TTS 试听台、个人中心三张真实界面截图（`docs/screenshots/desktop-*.png` + 一键复现脚本 `tools/capture-screenshots.ps1`），并参考 `suira-desktop` 风格重排 README（图文交替展示，移除全部占位符）。

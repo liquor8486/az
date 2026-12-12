@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/az_theme.dart';
 import '../audio/az_audio_controller.dart';
 import 'speed_control_sheet.dart';
 
-/// 全局迷你音频播控条（常驻页面底部，所有模块音频共用 0.5x-2.0x 倍速与缓慢听力模式）
+/// 全局迷你音频播控坞（常驻底部，全应用共用 0.5x–2.0x 变速不变调与缓慢听力模式）
 class GlobalMiniPlayer extends ConsumerWidget {
   const GlobalMiniPlayer({super.key});
 
@@ -22,6 +22,7 @@ class GlobalMiniPlayer extends ConsumerWidget {
     final controller = ref.read(azAudioProvider.notifier);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = AzTheme.isDark(context);
 
     final maxMs = audio.duration.inMilliseconds > 0
         ? audio.duration.inMilliseconds.toDouble()
@@ -31,148 +32,277 @@ class GlobalMiniPlayer extends ConsumerWidget {
       maxMs,
     );
 
-    return Material(
-      color: scheme.surface,
-      elevation: 3,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.6),
-            ),
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        color: AzTheme.sidebarColor(context),
+        border: Border(
+          top: BorderSide(color: AzTheme.subtleBorderColor(context), width: 1),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                // 播放/暂停按钮
-                IconButton.filledTonal(
-                  onPressed: audio.hasTrack ? controller.togglePlayPause : null,
-                  icon: audio.isBuffering
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          audio.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                        ),
-                  tooltip: audio.isPlaying ? '暂停' : '播放',
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (audio.hasTrack && audio.duration.inMilliseconds > 0)
+            SizedBox(
+              height: 12,
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 2.5,
+                  activeTrackColor: scheme.primary,
+                  inactiveTrackColor: AzTheme.subtleBorderColor(context),
+                  thumbColor: scheme.primary,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 4.5,
+                  ),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 9,
+                  ),
                 ),
-                const SizedBox(width: 10),
+                child: Slider(
+                  value: currentMs,
+                  min: 0,
+                  max: maxMs,
+                  onChanged: (v) =>
+                      controller.seek(Duration(milliseconds: v.round())),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Row(
+              children: [
+                // 精致圆形播控按钮
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: audio.hasTrack ? controller.togglePlayPause : null,
+                    borderRadius: BorderRadius.circular(22),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: audio.hasTrack
+                            ? const LinearGradient(
+                                colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
+                        color: audio.hasTrack
+                            ? null
+                            : AzTheme.elevatedSurfaceColor(context),
+                        border: audio.hasTrack
+                            ? null
+                            : Border.all(
+                                color: AzTheme.subtleBorderColor(context),
+                              ),
+                      ),
+                      alignment: Alignment.center,
+                      child: audio.isBuffering
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(
+                              audio.isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              size: 22,
+                              color: audio.hasTrack
+                                  ? Colors.white
+                                  : scheme.onSurfaceVariant,
+                            ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
 
-                // 当前播放标题与状态
+                // 曲目与状态信息
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        audio.currentTrack?.title ?? '全局听力引擎已就绪（点击任意单词/句子开始收听）',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: audio.errorMessage != null
+                                  ? scheme.error
+                                  : (audio.isPlaying
+                                        ? AzTheme.brandTealBright
+                                        : AzTheme.brandTeal.withValues(
+                                            alpha: 0.7,
+                                          )),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              audio.currentTrack?.title ??
+                                  '全局音频引擎就绪 · 点击任意词句即刻收听',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        audio.errorMessage ??
-                            (audio.hasTrack
-                                ? '${audio.currentTrack!.subtitle} · '
-                                      '${_formatDuration(audio.position)} / ${_formatDuration(audio.duration)}'
-                                : '支持 0.5x–2.0x 变速不变调 · Edge Neural TTS 本地缓存'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: audio.errorMessage != null
-                              ? scheme.error
-                              : scheme.onSurfaceVariant,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 15),
+                        child: Text(
+                          audio.errorMessage ??
+                              (audio.hasTrack
+                                  ? '${audio.currentTrack!.subtitle} · '
+                                        '${_formatDuration(audio.position)} / ${_formatDuration(audio.duration)}'
+                                  : 'Edge Neural TTS 离线缓存 · 0.5x–2.0x 变速不变调'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 12,
+                            color: audio.errorMessage != null
+                                ? scheme.error
+                                : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                // 单曲循环按钮
-                IconButton(
-                  onPressed: controller.toggleLoop,
-                  icon: Icon(
-                    Icons.repeat_one_rounded,
-                    color: audio.isLooping
-                        ? scheme.primary
-                        : scheme.onSurfaceVariant,
-                  ),
-                  tooltip: audio.isLooping ? '已开启单句循环' : '开启单句循环',
-                ),
+                const SizedBox(width: 10),
 
-                // 缓慢听力模式快捷开关胶囊
-                FilterChip(
-                  selected: audio.isSlowMode,
-                  selectedColor: AzTheme.slowModeAccent.withValues(alpha: 0.16),
-                  checkmarkColor: AzTheme.slowModeAccent,
-                  avatar: audio.isSlowMode
-                      ? null
-                      : const Icon(Icons.hearing_rounded, size: 16),
-                  label: Text(
-                    audio.isSlowMode
-                        ? '慢听 ${audio.slowModeRate.toStringAsFixed(2)}x'
-                        : '缓慢听力',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: audio.isSlowMode
-                          ? AzTheme.slowModeAccent
-                          : scheme.onSurface,
+                // 单句循环
+                Tooltip(
+                  message: audio.isLooping ? '已开启单句循环' : '开启单句循环',
+                  child: InkWell(
+                    onTap: controller.toggleLoop,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: audio.isLooping
+                            ? AzTheme.brandTeal.withValues(alpha: 0.16)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.repeat_one_rounded,
+                        size: 19,
+                        color: audio.isLooping
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  onSelected: (_) => controller.toggleSlowMode(),
                 ),
                 const SizedBox(width: 8),
 
-                // 倍速选择按钮（打开 0.5x - 2.0x 面板）
-                OutlinedButton(
-                  onPressed: () => SpeedControlSheet.show(context),
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                // 缓慢听力胶囊开关
+                InkWell(
+                  onTap: controller.toggleSlowMode,
+                  borderRadius: BorderRadius.circular(10),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: audio.isSlowMode
+                          ? AzTheme.brandTeal.withValues(
+                              alpha: isDark ? 0.24 : 0.14,
+                            )
+                          : AzTheme.elevatedSurfaceColor(context),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: audio.isSlowMode
+                            ? scheme.primary.withValues(alpha: 0.6)
+                            : AzTheme.subtleBorderColor(context),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.hearing_rounded,
+                          size: 15,
+                          color: audio.isSlowMode
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          audio.isSlowMode
+                              ? '慢听 ${audio.slowModeRate.toStringAsFixed(2)}x'
+                              : '缓慢听力',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: audio.isSlowMode
+                                ? scheme.primary
+                                : scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Text(
-                    '${audio.playbackRate.toStringAsFixed(2)}x',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(width: 8),
+
+                // 倍速调节按钮
+                InkWell(
+                  onTap: () => SpeedControlSheet.show(context),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AzTheme.elevatedSurfaceColor(context),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AzTheme.subtleBorderColor(context),
+                      ),
+                    ),
+                    child: Text(
+                      '${audio.playbackRate.toStringAsFixed(2)}x',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-            if (audio.hasTrack && audio.duration.inMilliseconds > 0)
-              SizedBox(
-                height: 18,
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 2.5,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 5,
-                    ),
-                    overlayShape: const RoundSliderOverlayShape(
-                      overlayRadius: 10,
-                    ),
-                  ),
-                  child: Slider(
-                    value: currentMs,
-                    min: 0,
-                    max: maxMs,
-                    onChanged: (v) =>
-                        controller.seek(Duration(milliseconds: v.round())),
-                  ),
-                ),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

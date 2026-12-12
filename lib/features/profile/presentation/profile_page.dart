@@ -419,34 +419,43 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           final stats = statsAsync.asData?.value ?? UserLearningStats.empty;
           final syncMeta = syncMetaAsync.asData?.value;
 
-          return ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              // 1. 个人资料卡
-              _buildProfileHeaderCard(context, profile, syncMeta),
-              const SizedBox(height: 18),
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1080),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. 个人资料卡
+                    _buildProfileHeaderCard(context, profile, syncMeta),
+                    const SizedBox(height: 20),
 
-              // 2. 学习统计看板
-              _buildStatsCard(context, stats, profile.dailyGoalMinutes),
-              const SizedBox(height: 18),
+                    // 2. 学习统计看板
+                    _buildStatsCard(context, stats, profile.dailyGoalMinutes),
+                    const SizedBox(height: 20),
 
-              // 3. 收藏与学习记录入口
-              _buildCollectionsCard(context, stats),
-              const SizedBox(height: 18),
+                    // 3. 收藏与学习记录入口
+                    _buildCollectionsCard(context, stats),
+                    const SizedBox(height: 20),
 
-              // 4. 偏好设置（可同步） + DeepSeek 本机私密区
-              _buildPreferencesCard(context, profile),
-              const SizedBox(height: 18),
-              _buildLocalDeepSeekCard(context, envAsync),
-              const SizedBox(height: 18),
+                    // 4. 偏好设置（可同步） + DeepSeek 本机私密区
+                    _buildPreferencesCard(context, profile),
+                    const SizedBox(height: 20),
+                    _buildLocalDeepSeekCard(context, envAsync),
+                    const SizedBox(height: 20),
 
-              // 5. 数据管理与 PC/Android 跨端互通
-              _buildDataManagementCard(context, syncMeta, theme),
-              const SizedBox(height: 18),
+                    // 5. 数据管理与 PC/Android 跨端互通
+                    _buildDataManagementCard(context, syncMeta, theme),
+                    const SizedBox(height: 20),
 
-              // 6. 软件版本与更新检查（GitHub Releases）
-              const UpdateCheckCard(),
-            ],
+                    // 6. 软件版本与更新检查（GitHub Releases）
+                    const UpdateCheckCard(),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),
@@ -460,74 +469,123 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   ) {
     final avatar = resolvePresetAvatar(profile.avatarValue);
     final theme = Theme.of(context);
+    final isDark = AzTheme.isDark(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(36),
-              onTap: () => _showEditProfileDialog(profile),
-              child: CircleAvatar(
-                radius: 34,
-                backgroundColor: avatar.color.withValues(alpha: 0.16),
-                child: Icon(avatar.icon, size: 34, color: avatar.color),
-              ),
-            ),
-            SizedBox(
-              width: 340,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          profile.nickname,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Chip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(
-                          _platformLabel(),
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    profile.bio.isEmpty ? '从 A 到 Z，每天进步一点点。' : profile.bio,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '每日目标：${profile.dailyGoalMinutes} 分钟 · 设备 ID：${syncMeta?.deviceId ?? '...'}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => _showEditProfileDialog(profile),
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('编辑资料'),
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF102A33), Color(0xFF131D2B)]
+              : const [Color(0xFFEDF9F7), Color(0xFFFFFFFF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AzTheme.brandTeal.withValues(alpha: isDark ? 0.28 : 0.22),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(40),
+            onTap: () => _showEditProfileDialog(profile),
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: avatar.color.withValues(alpha: isDark ? 0.22 : 0.14),
+                border: Border.all(
+                  color: avatar.color.withValues(alpha: 0.45),
+                  width: 2,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(avatar.icon, size: 34, color: avatar.color),
+            ),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      profile.nickname,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AzTheme.brandTeal.withValues(
+                          alpha: isDark ? 0.22 : 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AzTheme.brandTeal.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Text(
+                        _platformLabel(),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  profile.bio.isEmpty ? '从 A 到 Z，每天进步一点点。' : profile.bio,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      '每日目标：${profile.dailyGoalMinutes} 分钟',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      '设备 ID：${syncMeta?.deviceId ?? '...'}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+            onPressed: () => _showEditProfileDialog(profile),
+            icon: const Icon(Icons.edit_outlined, size: 17),
+            label: const Text('编辑资料'),
+          ),
+        ],
       ),
     );
   }
@@ -611,16 +669,34 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   itemCount: metrics.length,
                   itemBuilder: (ctx, i) {
                     final (label, val, icon, color) = metrics[i];
+                    final isDark = AzTheme.isDark(ctx);
                     return Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.08),
+                        color: AzTheme.elevatedSurfaceColor(ctx),
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: color.withValues(alpha: isDark ? 0.26 : 0.20),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          Icon(icon, color: color, size: 24),
-                          const SizedBox(width: 10),
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: color.withValues(
+                                alpha: isDark ? 0.18 : 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(icon, color: color, size: 20),
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,11 +708,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
+                                const SizedBox(height: 2),
                                 Text(
                                   label,
                                   style: theme.textTheme.bodySmall?.copyWith(
+                                    fontSize: 12,
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
@@ -659,46 +740,96 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: 86,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: stats.last7Days.map((pt) {
-                    final ratio = maxBarSeconds > 0
-                        ? (pt.seconds / maxBarSeconds).clamp(0.0, 1.0)
-                        : 0.0;
-                    return Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            pt.seconds > 0
-                                ? '${pt.minutes.toStringAsFixed(0)}m'
-                                : '',
-                            style: theme.textTheme.labelSmall,
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            height: 44 * ratio + 6,
-                            width: 18,
-                            decoration: BoxDecoration(
-                              color: pt.seconds > 0
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(6),
+              Container(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                decoration: BoxDecoration(
+                  color: AzTheme.elevatedSurfaceColor(context),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AzTheme.subtleBorderColor(context),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 92,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: stats.last7Days.map((pt) {
+                      final ratio = maxBarSeconds > 0
+                          ? (pt.seconds / maxBarSeconds).clamp(0.0, 1.0)
+                          : 0.0;
+                      final isToday = pt.label == '今天';
+                      return Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              pt.seconds > 0
+                                  ? '${pt.minutes.toStringAsFixed(0)}m'
+                                  : '',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            pt.label,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            const SizedBox(height: 4),
+                            Container(
+                              height: 48,
+                              width: 22,
+                              alignment: Alignment.bottomCenter,
+                              decoration: BoxDecoration(
+                                color: AzTheme.subtleBorderColor(
+                                  context,
+                                ).withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(7),
+                              ),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                height: pt.seconds > 0
+                                    ? (48 * ratio).clamp(8.0, 48.0)
+                                    : 6,
+                                width: 22,
+                                decoration: BoxDecoration(
+                                  gradient: pt.seconds > 0
+                                      ? const LinearGradient(
+                                          colors: [
+                                            Color(0xFF0D9488),
+                                            Color(0xFF2DD4BF),
+                                          ],
+                                          begin: Alignment.bottomCenter,
+                                          end: Alignment.topCenter,
+                                        )
+                                      : null,
+                                  color: pt.seconds > 0
+                                      ? null
+                                      : (isToday
+                                            ? AzTheme.brandTeal.withValues(
+                                                alpha: 0.45,
+                                              )
+                                            : theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant
+                                                  .withValues(alpha: 0.22)),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
+                            const SizedBox(height: 6),
+                            Text(
+                              pt.label,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: isToday
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isToday
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
             ],
