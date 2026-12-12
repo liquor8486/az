@@ -473,19 +473,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? const [Color(0xFF102A33), Color(0xFF131D2B)]
-              : const [Color(0xFFEDF9F7), Color(0xFFFFFFFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AzTheme.brandTeal.withValues(alpha: isDark ? 0.28 : 0.22),
-        ),
-      ),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -493,18 +481,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             borderRadius: BorderRadius.circular(40),
             onTap: () => _showEditProfileDialog(profile),
             child: Container(
-              width: 72,
-              height: 72,
+              width: 68,
+              height: 68,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: avatar.color.withValues(alpha: isDark ? 0.22 : 0.14),
-                border: Border.all(
-                  color: avatar.color.withValues(alpha: 0.45),
-                  width: 2,
-                ),
+                color: avatar.color.withValues(alpha: isDark ? 0.22 : 0.12),
               ),
               alignment: Alignment.center,
-              child: Icon(avatar.icon, size: 34, color: avatar.color),
+              child: Icon(avatar.icon, size: 32, color: avatar.color),
             ),
           ),
           const SizedBox(width: 20),
@@ -520,8 +504,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     Text(
                       profile.nickname,
                       style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
                       ),
                     ),
                     Container(
@@ -530,20 +514,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AzTheme.brandTeal.withValues(
-                          alpha: isDark ? 0.22 : 0.12,
-                        ),
+                        color: AzTheme.elevatedSurfaceColor(context),
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: AzTheme.brandTeal.withValues(alpha: 0.35),
-                        ),
                       ),
                       child: Text(
                         _platformLabel(),
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -582,7 +561,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           const SizedBox(width: 12),
           OutlinedButton.icon(
             onPressed: () => _showEditProfileDialog(profile),
-            icon: const Icon(Icons.edit_outlined, size: 17),
+            icon: const Icon(Icons.edit_outlined, size: 16),
             label: const Text('编辑资料'),
           ),
         ],
@@ -601,12 +580,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       (prev, e) => e.seconds > prev ? e.seconds : prev,
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(Icons.insights_rounded, color: theme.colorScheme.primary),
@@ -677,10 +656,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       ),
                       decoration: BoxDecoration(
                         color: AzTheme.elevatedSurfaceColor(ctx),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: color.withValues(alpha: isDark ? 0.26 : 0.20),
-                        ),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
@@ -689,7 +665,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             height: 38,
                             decoration: BoxDecoration(
                               color: color.withValues(
-                                alpha: isDark ? 0.18 : 0.12,
+                                alpha: isDark ? 0.20 : 0.12,
                               ),
                               borderRadius: BorderRadius.circular(11),
                             ),
@@ -707,7 +683,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -744,10 +720,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
                 decoration: BoxDecoration(
                   color: AzTheme.elevatedSurfaceColor(context),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AzTheme.subtleBorderColor(context),
-                  ),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: SizedBox(
                   height: 92,
@@ -777,9 +750,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               width: 22,
                               alignment: Alignment.bottomCenter,
                               decoration: BoxDecoration(
-                                color: AzTheme.subtleBorderColor(
-                                  context,
-                                ).withValues(alpha: 0.45),
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: AzTheme.isDark(context) ? 0.07 : 0.05,
+                                ),
                                 borderRadius: BorderRadius.circular(7),
                               ),
                               child: AnimatedContainer(
@@ -789,22 +762,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                     : 6,
                                 width: 22,
                                 decoration: BoxDecoration(
-                                  gradient: pt.seconds > 0
-                                      ? const LinearGradient(
-                                          colors: [
-                                            Color(0xFF0D9488),
-                                            Color(0xFF2DD4BF),
-                                          ],
-                                          begin: Alignment.bottomCenter,
-                                          end: Alignment.topCenter,
-                                        )
-                                      : null,
                                   color: pt.seconds > 0
-                                      ? null
+                                      ? theme.colorScheme.primary
                                       : (isToday
-                                            ? AzTheme.brandTeal.withValues(
-                                                alpha: 0.45,
-                                              )
+                                            ? theme.colorScheme.primary
+                                                  .withValues(alpha: 0.45)
                                             : theme
                                                   .colorScheme
                                                   .onSurfaceVariant
@@ -835,18 +797,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ],
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildCollectionsCard(BuildContext context, UserLearningStats stats) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(Icons.bookmarks_rounded, color: theme.colorScheme.primary),
@@ -1007,7 +968,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -1019,12 +979,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ? profile.defaultTtsVoice
         : EdgeTtsClient.recommendedVoices.keys.first;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(Icons.tune_rounded, color: theme.colorScheme.primary),
@@ -1133,7 +1093,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -1278,12 +1237,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     LocalSyncMetaInfo? syncMeta,
     ThemeData theme,
   ) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: AzTheme.floatingCardDecoration(context, radius: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(Icons.sync_alt_rounded, color: theme.colorScheme.primary),
@@ -1419,7 +1378,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ),
           ],
         ),
-      ),
     );
   }
 }

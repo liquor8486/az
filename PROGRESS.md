@@ -80,7 +80,7 @@
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
    - 补齐应用内检查更新（`lib/core/update/app_update_service.dart` + `UpdateCheckCard` + 导航角标），`pubspec.yaml` 版本对齐 `0.1.0+1`，新增 4 项单元测试（全仓 `flutter test` **15/15 通过**，`flutter analyze` 0 issues）。
    - 新增自动化截图脚本 `tools/capture-screenshots.ps1`，实拍 Windows 桌面端 3 张真实界面图（`desktop-home.png`、`desktop-tts-studio.png`、`desktop-profile.png`），参考 `suira-desktop` 风格重排 `README.md`（图文交替展示，彻底移除占位符）。
-   - 全面升级前端视觉与交互设计系统（`AzTheme` 品牌松石青 × 深石板灰 / 浅色纸感双主题、分组精装侧栏与底部锚定个人中心+一键换肤、底部音频播控坞、Hero 横幅 + 8 色语义 Bento 模块网格 + 快捷语料 `VoiceLabCard`、精修个人中心看板），并通过 `flutter analyze`（0 issues）、`flutter test`（15/15）与重新实拍 3 张最新界面截图验收。
+   - 全面升级为**苹果极简通透风**前端设计系统（默认云白/浅灰柔和微阴影悬浮层次 + 中性炭黑深色模式、macOS 分组侧栏与底部锚定个人中心+一键换肤、底部悬浮圆角播控坞、首屏双栏直连词库的「今日精选词卡」+「实时语音试听台」、去开发术语悬浮模块卡片与精修个人中心看板），并通过 `flutter analyze`（0 issues）、`flutter test`（15/15）与重新实拍 3 张最新界面截图验收。
    - 新增完整文档体系：[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`docs/使用说明.md`](docs/使用说明.md)、[`docs/已知问题.md`](docs/已知问题.md)、[`docs/开发指南.md`](docs/开发指南.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md) 及 `.github/ISSUE_TEMPLATE/`、Social Preview 预览图（`docs/screenshots/social-preview.png`）。
    - 新增 GitHub Actions 流水线：`.github/workflows/ci.yml`（push/PR 自动 analyze + test + `.env` 防泄露）与 `.github/workflows/release.yml`（`v*` tag 自动构建 Windows 安装包/便携 ZIP + Android APK + `SHA256SUMS.txt` 并发布 Release）。
 

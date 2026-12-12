@@ -39,12 +39,15 @@ class _AzAppState extends ConsumerState<AzApp> {
       if (profile == null || _appliedInitialProfile) return;
       _appliedInitialProfile = true;
 
-      final mappedTheme = switch (profile.themeMode) {
-        'light' => ThemeMode.light,
-        'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
-      };
-      ref.read(themeModeProvider.notifier).setThemeMode(mappedTheme);
+      final themeOverride = ref.read(initialThemeOverrideProvider);
+      if (themeOverride == null &&
+          (profile.themeMode == 'light' || profile.themeMode == 'dark')) {
+        ref
+            .read(themeModeProvider.notifier)
+            .setThemeMode(
+              profile.themeMode == 'dark' ? ThemeMode.dark : ThemeMode.light,
+            );
+      }
       ref
           .read(azAudioProvider.notifier)
           .applyProfileRates(

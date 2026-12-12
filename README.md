@@ -53,7 +53,7 @@
 
 所有音频统一由 **`media_kit (libmpv)`** 驱动，底部常驻全局迷你播控条，支持 **`0.5x–2.0x` 变速不变调**、单句循环，以及一键开启**「缓慢听力模式」**（默认 `0.70x`，可自定义 `0.50x–0.85x`）。
 
-<img src="docs/screenshots/desktop-tts-studio.png" alt="Edge Neural TTS 与缓慢听力实时试听台及底部全局播控条" width="100%" />
+<img src="docs/screenshots/desktop-tts-studio.png" alt="AZ 深色模式下的今日精选词卡与 Edge Neural TTS 实时语音试听台" width="100%" />
 
 ---
 

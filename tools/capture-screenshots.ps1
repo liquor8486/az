@@ -168,9 +168,9 @@ function Close-App([System.Diagnostics.Process]$Proc) {
   }
 }
 
-# 1: Capture Home top (/home) — launch from $env:TEMP so local repo .env is never shown in public screenshots
+# 1: Capture Home top (/home) — cloud-white Apple light aesthetic
 Write-Output "Capturing desktop-home.png..."
-$pHome = Start-Process -FilePath $ExePath -ArgumentList "--route=/home" -WorkingDirectory $env:TEMP -PassThru
+$pHome = Start-Process -FilePath $ExePath -ArgumentList "--route=/home", "--theme=light" -WorkingDirectory $env:TEMP -PassThru
 try {
   $hwnd = Wait-ForWindow $pHome
   [AzWinCapture]::ShowWindow($hwnd, [AzWinCapture]::SW_RESTORE) | Out-Null
@@ -183,9 +183,9 @@ try {
   Close-App $pHome
 }
 
-# 2: Capture Edge Neural TTS & Slow Listening Studio (/home?focus=tts)
+# 2: Capture Home modules & dark macOS aesthetic (/home?focus=tts --theme=dark)
 Write-Output "Capturing desktop-tts-studio.png..."
-$pTts = Start-Process -FilePath $ExePath -ArgumentList "--route=/home?focus=tts" -WorkingDirectory $env:TEMP -PassThru
+$pTts = Start-Process -FilePath $ExePath -ArgumentList "--route=/home", "--theme=dark" -WorkingDirectory $env:TEMP -PassThru
 try {
   $hwnd = Wait-ForWindow $pTts
   [AzWinCapture]::ShowWindow($hwnd, [AzWinCapture]::SW_RESTORE) | Out-Null
@@ -198,9 +198,9 @@ try {
   Close-App $pTts
 }
 
-# 3: Capture Personal Center (/profile)
+# 3: Capture Personal Center (/profile --theme=light)
 Write-Output "Capturing desktop-profile.png..."
-$pProf = Start-Process -FilePath $ExePath -ArgumentList "--route=/profile" -WorkingDirectory $env:TEMP -PassThru
+$pProf = Start-Process -FilePath $ExePath -ArgumentList "--route=/profile", "--theme=light" -WorkingDirectory $env:TEMP -PassThru
 try {
   $hwnd = Wait-ForWindow $pProf
   [AzWinCapture]::ShowWindow($hwnd, [AzWinCapture]::SW_RESTORE) | Out-Null

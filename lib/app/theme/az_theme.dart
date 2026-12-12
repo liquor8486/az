@@ -2,32 +2,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// AZ 统一设计系统（深邃松石青 Emerald-Teal × 精致石板灰 Slate 视觉语言）
+/// AZ 苹果极简通透风设计系统（云白浅灰层次 × 细腻圆角微阴影 × 轻量克制点缀）
 class AzTheme {
-  // 品牌核心色（与 assets/icon.svg #0D9488 保持 100% 一致）
-  static const Color primarySeed = Color(0xFF0D9488);
-  static const Color brandTeal = Color(0xFF0D9488);
-  static const Color brandTealBright = Color(0xFF2DD4BF);
-  static const Color slowModeAccent = Color(0xFF14B8A6);
-  static const Color warmAmber = Color(0xFFF59E0B);
+  // 品牌与系统点缀色（Apple HIG 风格：清澈蓝 + 慢听翠绿 + 暖琥珀）
+  static const Color primarySeed = Color(0xFF007AFF);
+  static const Color appleBlue = Color(0xFF007AFF);
+  static const Color appleBlueDark = Color(0xFF0A84FF);
+  static const Color brandTeal = Color(0xFF0FA968);
+  static const Color slowModeAccent = Color(0xFF0FA968);
+  static const Color slowModeAccentDark = Color(0xFF30D158);
+  static const Color warmAmber = Color(0xFFFF9500);
 
-  // Dark Studio Slate 表面层级
-  static const Color darkCanvas = Color(0xFF0B1118);
-  static const Color darkSidebar = Color(0xFF0F1722);
-  static const Color darkSurface = Color(0xFF131D2B);
-  static const Color darkSurfaceElevated = Color(0xFF182436);
-  static const Color darkInputFill = Color(0xFF0D1520);
-  static const Color darkBorder = Color(0xFF223044);
-
-  // Light Editorial Paper 表面层级
-  static const Color lightCanvas = Color(0xFFF3F6F8);
-  static const Color lightSidebar = Color(0xFFFFFFFF);
+  // Light Mode: Apple Cloud Alabaster（云白/浅灰通透层次）
+  static const Color lightCanvas = Color(0xFFF5F5F7);
+  static const Color lightSidebar = Color(0xFFFBFBFD);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightInputFill = Color(0xFFF8FAFC);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightWell = Color(0xFFF0F0F5);
+  static const Color lightHairline = Color(0xFFE5E5EA);
+  static const Color lightInk = Color(0xFF1D1D1F);
+  static const Color lightMuted = Color(0xFF6E6E73);
+
+  // Dark Mode: macOS Sequoia Neutral Charcoal（中性暖炭，去蓝黑科技感）
+  static const Color darkCanvas = Color(0xFF161618);
+  static const Color darkSidebar = Color(0xFF1C1C1E);
+  static const Color darkSurface = Color(0xFF242426);
+  static const Color darkWell = Color(0xFF2C2C2E);
+  static const Color darkHairline = Color(0xFF38383A);
+  static const Color darkInk = Color(0xFFF5F5F7);
+  static const Color darkMuted = Color(0xFF98989D);
 
   static const List<String> ipaFontFallback = [
     'Segoe UI',
+    'SF Pro Text',
     'Arial Unicode MS',
     'Lucida Sans Unicode',
     'Noto Sans',
@@ -39,6 +45,9 @@ class AzTheme {
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
+  static Color canvasColor(BuildContext context) =>
+      isDark(context) ? darkCanvas : lightCanvas;
+
   static Color sidebarColor(BuildContext context) =>
       isDark(context) ? darkSidebar : lightSidebar;
 
@@ -46,10 +55,55 @@ class AzTheme {
       isDark(context) ? darkSurface : lightSurface;
 
   static Color elevatedSurfaceColor(BuildContext context) =>
-      isDark(context) ? darkSurfaceElevated : const Color(0xFFF1F5F9);
+      isDark(context) ? darkWell : lightWell;
 
   static Color subtleBorderColor(BuildContext context) =>
-      isDark(context) ? darkBorder : lightBorder;
+      isDark(context) ? darkHairline : lightHairline;
+
+  static Color slowAccent(BuildContext context) =>
+      isDark(context) ? slowModeAccentDark : slowModeAccent;
+
+  /// Apple 风格悬浮云白卡片装饰：弱化硬边框，用极柔和多层微阴影托起层次
+  static BoxDecoration floatingCardDecoration(
+    BuildContext context, {
+    double radius = 22,
+    Color? color,
+    bool hovered = false,
+  }) {
+    final dark = isDark(context);
+    return BoxDecoration(
+      color: color ?? cardSurfaceColor(context),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: dark
+            ? Colors.white.withValues(alpha: hovered ? 0.14 : 0.07)
+            : Colors.black.withValues(alpha: hovered ? 0.07 : 0.035),
+        width: 1,
+      ),
+      boxShadow: dark
+          ? [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: hovered ? 0.36 : 0.24),
+                blurRadius: hovered ? 26 : 18,
+                offset: Offset(0, hovered ? 10 : 6),
+              ),
+            ]
+          : [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(
+                  alpha: hovered ? 0.075 : 0.042,
+                ),
+                blurRadius: hovered ? 28 : 20,
+                offset: Offset(0, hovered ? 10 : 6),
+              ),
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.025),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+    );
+  }
 
   static ThemeData light() {
     final base = ColorScheme.fromSeed(
@@ -57,18 +111,23 @@ class AzTheme {
       brightness: Brightness.light,
     );
     final scheme = base.copyWith(
-      primary: brandTeal,
+      primary: appleBlue,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFCCFBF1),
-      onPrimaryContainer: const Color(0xFF0F4C46),
-      secondary: const Color(0xFF0F766E),
+      primaryContainer: const Color(0xFFE5F1FF),
+      onPrimaryContainer: const Color(0xFF004999),
+      secondary: slowModeAccent,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFE6F4F1),
-      onSecondaryContainer: const Color(0xFF134E4A),
+      secondaryContainer: const Color(0xFFE7F7EF),
+      onSecondaryContainer: const Color(0xFF0A5C38),
       surface: lightSurface,
-      onSurface: const Color(0xFF0F172A),
-      onSurfaceVariant: const Color(0xFF475569),
-      outlineVariant: lightBorder,
+      surfaceContainerLowest: lightSurface,
+      surfaceContainerLow: lightSidebar,
+      surfaceContainer: lightWell,
+      surfaceContainerHigh: const Color(0xFFE9E9EF),
+      surfaceContainerHighest: const Color(0xFFE2E2EA),
+      onSurface: lightInk,
+      onSurfaceVariant: lightMuted,
+      outlineVariant: lightHairline,
     );
 
     return ThemeData(
@@ -76,7 +135,7 @@ class AzTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: lightCanvas,
       dividerTheme: const DividerThemeData(
-        color: lightBorder,
+        color: lightHairline,
         thickness: 1,
         space: 1,
       ),
@@ -86,63 +145,75 @@ class AzTheme {
         color: lightSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: lightBorder, width: 1),
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: Colors.black.withValues(alpha: 0.045)),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: lightCanvas,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: scheme.onSurface,
+        foregroundColor: lightInk,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: brandTeal,
+          backgroundColor: appleBlue,
           foregroundColor: Colors.white,
+          elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(999),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.onSurface,
-          side: const BorderSide(color: lightBorder),
+          foregroundColor: lightInk,
+          backgroundColor: lightSurface,
+          side: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: appleBlue,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: lightInputFill,
+        fillColor: lightWell,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 13,
+          horizontal: 16,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: lightBorder),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: lightBorder),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: brandTeal, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: appleBlue, width: 1.5),
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: const BorderSide(color: lightBorder),
+        backgroundColor: lightWell,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        side: BorderSide.none,
       ),
     );
   }
@@ -153,23 +224,23 @@ class AzTheme {
       brightness: Brightness.dark,
     );
     final scheme = base.copyWith(
-      primary: brandTealBright,
-      onPrimary: const Color(0xFF042F2E),
-      primaryContainer: const Color(0xFF113C3B),
-      onPrimaryContainer: const Color(0xFF99F6E4),
-      secondary: const Color(0xFF5EEAD4),
-      onSecondary: const Color(0xFF042F2E),
-      secondaryContainer: const Color(0xFF172638),
-      onSecondaryContainer: const Color(0xFFCBD5E1),
+      primary: appleBlueDark,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFF173052),
+      onPrimaryContainer: const Color(0xFF9AC8FF),
+      secondary: slowModeAccentDark,
+      onSecondary: const Color(0xFF062E14),
+      secondaryContainer: const Color(0xFF193524),
+      onSecondaryContainer: const Color(0xFF8CE6A7),
       surface: darkSurface,
       surfaceContainerLowest: darkCanvas,
       surfaceContainerLow: darkSidebar,
       surfaceContainer: darkSurface,
-      surfaceContainerHigh: darkSurfaceElevated,
-      surfaceContainerHighest: const Color(0xFF1F2D42),
-      onSurface: const Color(0xFFF1F5F9),
-      onSurfaceVariant: const Color(0xFF94A3B8),
-      outlineVariant: darkBorder,
+      surfaceContainerHigh: darkWell,
+      surfaceContainerHighest: const Color(0xFF3A3A3C),
+      onSurface: darkInk,
+      onSurfaceVariant: darkMuted,
+      outlineVariant: darkHairline,
     );
 
     return ThemeData(
@@ -177,7 +248,7 @@ class AzTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: darkCanvas,
       dividerTheme: const DividerThemeData(
-        color: darkBorder,
+        color: darkHairline,
         thickness: 1,
         space: 1,
       ),
@@ -187,84 +258,93 @@ class AzTheme {
         color: darkSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: darkBorder, width: 1),
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
         ),
       ),
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: darkCanvas,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: scheme.onSurface,
+        foregroundColor: darkInk,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: brandTeal,
+          backgroundColor: appleBlueDark,
           foregroundColor: Colors.white,
+          elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(999),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.onSurface,
-          side: const BorderSide(color: darkBorder),
+          foregroundColor: darkInk,
+          backgroundColor: darkWell,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(999),
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: darkInputFill,
+        fillColor: darkWell,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 13,
+          horizontal: 16,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: brandTealBright, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: appleBlueDark, width: 1.5),
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: const BorderSide(color: darkBorder),
+        backgroundColor: darkWell,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        side: BorderSide.none,
       ),
     );
   }
 
-  static TextStyle ipaTextStyle(BuildContext context, {double fontSize = 16}) {
+  static TextStyle ipaTextStyle(BuildContext context, {double fontSize = 15}) {
     return TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w500,
       fontFamilyFallback: ipaFontFallback,
-      color: Theme.of(context).colorScheme.primary,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 }
+
+/// 可选命令行主题覆盖（用于自动化截图或演示；正常使用为 null）
+final initialThemeOverrideProvider = Provider<ThemeMode?>((ref) => null);
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   static const _prefKey = 'az_theme_mode';
 
   @override
   ThemeMode build() {
+    final override = ref.watch(initialThemeOverrideProvider);
+    if (override != null) return override;
     _load();
-    return ThemeMode.system;
+    // 默认使用苹果极简云白浅色模式，随时可在侧栏或个人中心切换深色/跟随系统
+    return ThemeMode.light;
   }
 
   Future<void> _load() async {

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
 
-/// 首页学习模块 Bento 卡片（带语义配色图标徽章与悬停高亮边框）
+/// 苹果极简悬浮模块卡片（柔和云白圆角 + 微阴影上浮 + 无开发术语标签）
 class ModuleBentoCard extends StatefulWidget {
   const ModuleBentoCard({
     super.key,
@@ -10,7 +10,6 @@ class ModuleBentoCard extends StatefulWidget {
     required this.subtitle,
     required this.icon,
     required this.accentColor,
-    required this.phaseLabel,
     required this.onTap,
   });
 
@@ -18,7 +17,6 @@ class ModuleBentoCard extends StatefulWidget {
   final String subtitle;
   final IconData icon;
   final Color accentColor;
-  final String phaseLabel;
   final VoidCallback onTap;
 
   @override
@@ -33,14 +31,6 @@ class _ModuleBentoCardState extends State<ModuleBentoCard> {
     final theme = Theme.of(context);
     final isDark = AzTheme.isDark(context);
 
-    final borderColor = _hovered
-        ? widget.accentColor.withValues(alpha: isDark ? 0.65 : 0.55)
-        : AzTheme.subtleBorderColor(context);
-
-    final surfaceColor = _hovered
-        ? (isDark ? AzTheme.darkSurfaceElevated : Colors.white)
-        : AzTheme.cardSurfaceColor(context);
-
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
@@ -48,32 +38,14 @@ class _ModuleBentoCardState extends State<ModuleBentoCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+          duration: const Duration(milliseconds: 170),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: surfaceColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: borderColor, width: 1),
-            boxShadow: _hovered
-                ? [
-                    BoxShadow(
-                      color: widget.accentColor.withValues(
-                        alpha: isDark ? 0.14 : 0.10,
-                      ),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : (isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]),
+          transform: Matrix4.translationValues(0, _hovered ? -2.0 : 0.0, 0),
+          padding: const EdgeInsets.all(18),
+          decoration: AzTheme.floatingCardDecoration(
+            context,
+            radius: 20,
+            hovered: _hovered,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,13 +53,13 @@ class _ModuleBentoCardState extends State<ModuleBentoCard> {
               Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: widget.accentColor.withValues(
-                        alpha: isDark ? 0.18 : 0.12,
+                        alpha: isDark ? 0.20 : 0.11,
                       ),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
@@ -97,57 +69,27 @@ class _ModuleBentoCardState extends State<ModuleBentoCard> {
                     ),
                   ),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AzTheme.elevatedSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: AzTheme.subtleBorderColor(context),
-                      ),
-                    ),
-                    child: Text(
-                      widget.phaseLabel,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 150),
+                    opacity: _hovered ? 1.0 : 0.35,
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
               const Spacer(),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                      ),
-                    ),
-                  ),
-                  AnimatedSlide(
-                    duration: const Duration(milliseconds: 160),
-                    offset: _hovered ? const Offset(0.15, 0) : Offset.zero,
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: _hovered
-                          ? widget.accentColor
-                          : theme.colorScheme.onSurfaceVariant.withValues(
-                              alpha: 0.45,
-                            ),
-                    ),
-                  ),
-                ],
+              Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  letterSpacing: -0.2,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -155,7 +97,7 @@ class _ModuleBentoCardState extends State<ModuleBentoCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),

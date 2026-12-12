@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/update/app_update_service.dart';
 import '../../core/widgets/global_mini_player.dart';
+import '../../data/db/database_providers.dart';
 import '../theme/az_theme.dart';
 
 class AzNavItem {
@@ -26,44 +27,44 @@ const List<AzNavItem> azNavItems = [
   AzNavItem(
     path: '/home',
     label: '首页',
-    icon: Icons.space_dashboard_outlined,
-    selectedIcon: Icons.space_dashboard_rounded,
-    group: '概览',
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_rounded,
+    group: '开始',
   ),
   AzNavItem(
     path: '/phonetics',
     label: '字母音标',
     icon: Icons.record_voice_over_outlined,
     selectedIcon: Icons.record_voice_over_rounded,
-    group: '基础与核心',
+    group: '基础与词汇',
   ),
   AzNavItem(
     path: '/pos',
     label: '词性详解',
     icon: Icons.category_outlined,
     selectedIcon: Icons.category_rounded,
-    group: '基础与核心',
+    group: '基础与词汇',
   ),
   AzNavItem(
     path: '/grammar',
     label: '系统语法',
     icon: Icons.menu_book_outlined,
     selectedIcon: Icons.menu_book_rounded,
-    group: '基础与核心',
+    group: '基础与词汇',
   ),
   AzNavItem(
     path: '/vocabulary',
     label: '趣味单词',
     icon: Icons.style_outlined,
     selectedIcon: Icons.style_rounded,
-    group: '基础与核心',
+    group: '基础与词汇',
   ),
   AzNavItem(
     path: '/translator',
     label: '翻译对话',
     icon: Icons.translate_outlined,
     selectedIcon: Icons.translate_rounded,
-    group: '基础与核心',
+    group: '基础与词汇',
   ),
   AzNavItem(
     path: '/speeches',
@@ -95,9 +96,9 @@ const List<AzNavItem> azNavItems = [
   ),
 ];
 
-/// 自适应主壳：
-/// - Windows 桌面/宽屏 (>= 880px): 分组精装侧栏 + 内容区 + 底部全局播控坞
-/// - Android 移动端 (< 880px): 底部核心 5 Tab + 抽屉全模块导航 + 底部全局播控坞
+/// 苹果极简通透自适应主壳：
+/// - 桌面宽屏 (>= 880px)：macOS 风格云白通透侧栏 + 内容画布 + 底部悬浮播控坞
+/// - 移动窄屏 (< 880px)：简洁顶栏 + 底部 5 Tab + 抽屉导航 + 悬浮播控坞
 class AzAdaptiveShell extends ConsumerWidget {
   const AzAdaptiveShell({
     super.key,
@@ -119,24 +120,25 @@ class AzAdaptiveShell extends ConsumerWidget {
     AzNavItem item, {
     required bool selected,
     required bool hasUpdate,
-    Color? color,
-    double size = 20,
   }) {
-    final icon = Icon(
-      selected ? item.selectedIcon : item.icon,
-      color: color,
-      size: size,
-    );
+    final icon = Icon(selected ? item.selectedIcon : item.icon, size: 20);
     if (item.path == '/profile' && hasUpdate) {
       return Badge(child: icon);
     }
     return icon;
   }
 
+  Future<void> _toggleTheme(WidgetRef ref, bool isCurrentlyDark) async {
+    final next = isCurrentlyDark ? ThemeMode.light : ThemeMode.dark;
+    await ref.read(themeModeProvider.notifier).setThemeMode(next);
+    try {
+      await ref.read(userDbProvider).updateProfile(themeMode: next.name);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
-    final themeMode = ref.watch(themeModeProvider);
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 880;
     final isExtended = width >= 1120;
@@ -146,28 +148,25 @@ class AzAdaptiveShell extends ConsumerWidget {
 
     if (isWide) {
       return Scaffold(
-        body: Column(
+        backgroundColor: AzTheme.canvasColor(context),
+        body: Row(
           children: [
+            _AppleSidebar(
+              extended: isExtended,
+              selectedIndex: _selectedIndex,
+              hasUpdate: hasUpdate,
+              isDark: isDark,
+              onSelect: (path) => context.go(path),
+              onToggleTheme: () => _toggleTheme(ref, isDark),
+            ),
             Expanded(
-              child: Row(
+              child: Column(
                 children: [
-                  _StudioSidebar(
-                    extended: isExtended,
-                    selectedIndex: _selectedIndex,
-                    hasUpdate: hasUpdate,
-                    isDark: isDark,
-                    themeMode: themeMode,
-                    onSelect: (path) => context.go(path),
-                    onToggleTheme: () {
-                      final next = isDark ? ThemeMode.light : ThemeMode.dark;
-                      ref.read(themeModeProvider.notifier).setThemeMode(next);
-                    },
-                  ),
                   Expanded(child: child),
+                  const GlobalMiniPlayer(),
                 ],
               ),
             ),
-            const GlobalMiniPlayer(),
           ],
         ),
       );
@@ -176,10 +175,11 @@ class AzAdaptiveShell extends ConsumerWidget {
     // Mobile layout
     final mobileSelected = _mobileTabIndices.indexOf(_selectedIndex);
     return Scaffold(
+      backgroundColor: AzTheme.canvasColor(context),
       appBar: AppBar(
         title: Row(
           children: [
-            _BrandGlyph(size: 28),
+            const _BrandGlyph(size: 28),
             const SizedBox(width: 10),
             Text(
               currentItem.label,
@@ -200,7 +200,7 @@ class AzAdaptiveShell extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
                 child: Row(
                   children: [
-                    const _BrandGlyph(size: 36),
+                    const _BrandGlyph(size: 34),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,11 +208,11 @@ class AzAdaptiveShell extends ConsumerWidget {
                         Text(
                           'AZ 英语学习',
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
-                          'v$kAzAppVersion · 跨平台学习工作台',
+                          'v$kAzAppVersion',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -225,7 +225,7 @@ class AzAdaptiveShell extends ConsumerWidget {
               const Divider(),
               const SizedBox(height: 8),
               for (var i = 0; i < azNavItems.length; i++)
-                _SidebarNavButton(
+                _SidebarNavTile(
                   item: azNavItems[i],
                   extended: true,
                   selected: i == _selectedIndex,
@@ -247,6 +247,7 @@ class AzAdaptiveShell extends ConsumerWidget {
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: AzTheme.sidebarColor(context),
+        surfaceTintColor: Colors.transparent,
         selectedIndex: mobileSelected >= 0 ? mobileSelected : 0,
         onDestinationSelected: (tabIdx) =>
             context.go(azNavItems[_mobileTabIndices[tabIdx]].path),
@@ -286,8 +287,8 @@ class _BrandGlyph extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D9488).withValues(alpha: 0.28),
-            blurRadius: 10,
+            color: const Color(0xFF0D9488).withValues(alpha: 0.22),
+            blurRadius: 8,
             offset: const Offset(0, 3),
           ),
         ],
@@ -297,7 +298,7 @@ class _BrandGlyph extends StatelessWidget {
         'A',
         style: TextStyle(
           color: Colors.white,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           fontSize: size * 0.56,
           height: 1.0,
         ),
@@ -306,13 +307,12 @@ class _BrandGlyph extends StatelessWidget {
   }
 }
 
-class _StudioSidebar extends StatelessWidget {
-  const _StudioSidebar({
+class _AppleSidebar extends StatelessWidget {
+  const _AppleSidebar({
     required this.extended,
     required this.selectedIndex,
     required this.hasUpdate,
     required this.isDark,
-    required this.themeMode,
     required this.onSelect,
     required this.onToggleTheme,
   });
@@ -321,16 +321,16 @@ class _StudioSidebar extends StatelessWidget {
   final int selectedIndex;
   final bool hasUpdate;
   final bool isDark;
-  final ThemeMode themeMode;
   final ValueChanged<String> onSelect;
   final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final borderColor = AzTheme.subtleBorderColor(context);
+    final hairline = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
 
-    // 主学习导航（不含个人中心；个人中心固定锚定在侧栏底部，720p 下零裁切、更新角标常显）
     final mainItems = [
       for (var i = 0; i < azNavItems.length; i++)
         if (azNavItems[i].path != '/profile') (i, azNavItems[i]),
@@ -344,68 +344,43 @@ class _StudioSidebar extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
-      width: extended ? 228 : 74,
+      width: extended ? 218 : 72,
       decoration: BoxDecoration(
         color: AzTheme.sidebarColor(context),
-        border: Border(right: BorderSide(color: borderColor, width: 1)),
+        border: Border(right: BorderSide(color: hairline, width: 1)),
       ),
       child: Column(
         children: [
-          // 品牌头
+          // 轻盈品牌头
           Padding(
             padding: EdgeInsets.fromLTRB(
-              extended ? 16 : 0,
-              16,
+              extended ? 18 : 0,
+              20,
               extended ? 14 : 0,
-              10,
+              12,
             ),
             child: Row(
               mainAxisAlignment: extended
                   ? MainAxisAlignment.start
                   : MainAxisAlignment.center,
               children: [
-                const _BrandGlyph(size: 34),
+                const _BrandGlyph(size: 32),
                 if (extended) ...[
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              'AZ English',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AzTheme.brandTeal.withValues(
-                                  alpha: isDark ? 0.22 : 0.12,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                'v$kAzAppVersion',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 1),
                         Text(
-                          '从 A 到 Z 系统学英语',
+                          'AZ English',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            fontSize: 15,
+                          ),
+                        ),
+                        Text(
+                          'v$kAzAppVersion · 英语学习',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontSize: 11,
@@ -419,7 +394,7 @@ class _StudioSidebar extends StatelessWidget {
             ),
           ),
 
-          // 分组主导航区
+          // 分组主导航
           Expanded(
             child: ListView(
               padding: EdgeInsets.symmetric(
@@ -430,26 +405,25 @@ class _StudioSidebar extends StatelessWidget {
                 for (final group in groups) ...[
                   if (extended)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 4),
+                      padding: const EdgeInsets.fromLTRB(10, 12, 10, 5),
                       child: Text(
                         group,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant.withValues(
-                            alpha: 0.72,
+                            alpha: 0.75,
                           ),
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11,
                         ),
                       ),
                     )
                   else
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                   for (final (idx, item) in mainItems)
                     if (item.group == group)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2),
-                        child: _SidebarNavButton(
+                        child: _SidebarNavTile(
                           item: item,
                           extended: extended,
                           selected: idx == selectedIndex,
@@ -462,22 +436,22 @@ class _StudioSidebar extends StatelessWidget {
             ),
           ),
 
-          // 底部固定锚定区：个人中心（常显更新角标）+ 深浅主题一键切换
+          // 底部固定锚定：个人中心 + 浅色/深色外观切换
           Container(
             padding: EdgeInsets.fromLTRB(
               extended ? 12 : 10,
-              8,
-              extended ? 12 : 10,
               10,
+              extended ? 12 : 10,
+              12,
             ),
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: borderColor, width: 1)),
+              border: Border(top: BorderSide(color: hairline, width: 1)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (profileIndex >= 0) ...[
-                  _SidebarNavButton(
+                  _SidebarNavTile(
                     item: azNavItems[profileIndex],
                     extended: extended,
                     selected: profileIndex == selectedIndex,
@@ -487,7 +461,7 @@ class _StudioSidebar extends StatelessWidget {
                   const SizedBox(height: 4),
                 ],
                 Tooltip(
-                  message: isDark ? '切换到浅色主题' : '切换到深色主题',
+                  message: isDark ? '切换到浅色模式' : '切换到深色模式',
                   child: InkWell(
                     onTap: onToggleTheme,
                     borderRadius: BorderRadius.circular(10),
@@ -503,7 +477,7 @@ class _StudioSidebar extends StatelessWidget {
                         children: [
                           Icon(
                             isDark
-                                ? Icons.light_mode_outlined
+                                ? Icons.wb_sunny_outlined
                                 : Icons.dark_mode_outlined,
                             size: 17,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -515,15 +489,10 @@ class _StudioSidebar extends StatelessWidget {
                                 isDark ? '浅色外观' : '深色外观',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
                                 ),
                               ),
-                            ),
-                            Icon(
-                              Icons.swap_horiz_rounded,
-                              size: 15,
-                              color: theme.colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.65),
                             ),
                           ],
                         ],
@@ -540,8 +509,8 @@ class _StudioSidebar extends StatelessWidget {
   }
 }
 
-class _SidebarNavButton extends StatefulWidget {
-  const _SidebarNavButton({
+class _SidebarNavTile extends StatefulWidget {
+  const _SidebarNavTile({
     required this.item,
     required this.extended,
     required this.selected,
@@ -556,10 +525,10 @@ class _SidebarNavButton extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_SidebarNavButton> createState() => _SidebarNavButtonState();
+  State<_SidebarNavTile> createState() => _SidebarNavTileState();
 }
 
-class _SidebarNavButtonState extends State<_SidebarNavButton> {
+class _SidebarNavTileState extends State<_SidebarNavTile> {
   bool _hovered = false;
 
   @override
@@ -569,9 +538,9 @@ class _SidebarNavButtonState extends State<_SidebarNavButton> {
     final isDark = AzTheme.isDark(context);
 
     final bgColor = widget.selected
-        ? AzTheme.brandTeal.withValues(alpha: isDark ? 0.18 : 0.11)
+        ? scheme.primary.withValues(alpha: isDark ? 0.20 : 0.10)
         : (_hovered
-              ? scheme.onSurface.withValues(alpha: isDark ? 0.05 : 0.04)
+              ? scheme.onSurface.withValues(alpha: isDark ? 0.06 : 0.04)
               : Colors.transparent);
 
     final fgColor = widget.selected
@@ -580,11 +549,11 @@ class _SidebarNavButtonState extends State<_SidebarNavButton> {
 
     final iconWidget = Icon(
       widget.selected ? widget.item.selectedIcon : widget.item.icon,
-      size: 19,
+      size: 18.5,
       color: fgColor,
     );
 
-    final content = MouseRegion(
+    final tile = MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -593,36 +562,17 @@ class _SidebarNavButtonState extends State<_SidebarNavButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOut,
-          height: 35,
+          height: 36,
           padding: EdgeInsets.symmetric(horizontal: widget.extended ? 10 : 0),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(11),
-            border: widget.selected
-                ? Border.all(
-                    color: AzTheme.brandTeal.withValues(
-                      alpha: isDark ? 0.35 : 0.25,
-                    ),
-                    width: 1,
-                  )
-                : null,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             mainAxisAlignment: widget.extended
                 ? MainAxisAlignment.start
                 : MainAxisAlignment.center,
             children: [
-              if (widget.extended)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  width: 3,
-                  height: widget.selected ? 16 : 0,
-                  margin: const EdgeInsets.only(right: 8),
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
               widget.item.path == '/profile' && widget.hasUpdate
                   ? Badge(child: iconWidget)
                   : iconWidget,
@@ -636,7 +586,7 @@ class _SidebarNavButtonState extends State<_SidebarNavButton> {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 13.5,
                       fontWeight: widget.selected
-                          ? FontWeight.w700
+                          ? FontWeight.w600
                           : FontWeight.w500,
                       color: fgColor,
                     ),
@@ -649,7 +599,7 @@ class _SidebarNavButtonState extends State<_SidebarNavButton> {
       ),
     );
 
-    if (widget.extended) return content;
-    return Tooltip(message: widget.item.label, child: content);
+    if (widget.extended) return tile;
+    return Tooltip(message: widget.item.label, child: tile);
   }
 }

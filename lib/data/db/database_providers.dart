@@ -26,3 +26,11 @@ final contentStatsProvider = FutureProvider<ContentStats>((ref) async {
   final db = ref.watch(contentDbProvider);
   return db.getContentStats();
 });
+
+/// 首页「今日精选词卡」数据源（确保种子已初始化后返回全部精选词条）
+final featuredWordsProvider = FutureProvider<List<Word>>((ref) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  final db = ref.watch(contentDbProvider);
+  return db.getAllWords();
+});

@@ -6,7 +6,7 @@ import '../../app/theme/az_theme.dart';
 import '../../data/db/content_db.dart';
 import '../../data/db/database_providers.dart';
 
-/// Phase 1–3 模块优雅预告页（直接展示该模块已预置入库的数据量，确认双库底座贯通）
+/// 苹果极简模块预告页（展示已预置入库的数据量）
 class ModulePlaceholderPage extends ConsumerWidget {
   const ModulePlaceholderPage({
     super.key,
@@ -28,64 +28,35 @@ class ModulePlaceholderPage extends ConsumerWidget {
     final statsAsync = ref.watch(contentStatsProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDark = AzTheme.isDark(context);
 
     return Scaffold(
+      backgroundColor: AzTheme.canvasColor(context),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 540),
+          constraints: const BoxConstraints(maxWidth: 500),
           child: Container(
             margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: AzTheme.cardSurfaceColor(context),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AzTheme.subtleBorderColor(context)),
-            ),
+            decoration: AzTheme.floatingCardDecoration(context, radius: 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 64,
-                  height: 64,
+                  width: 62,
+                  height: 62,
                   decoration: BoxDecoration(
-                    color: AzTheme.brandTeal.withValues(
-                      alpha: isDark ? 0.2 : 0.12,
-                    ),
+                    color: scheme.primary.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: scheme.primary.withValues(alpha: 0.35),
-                    ),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(icon, size: 30, color: scheme.primary),
+                  child: Icon(icon, size: 28, color: scheme.primary),
                 ),
                 const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AzTheme.elevatedSurfaceColor(context),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: AzTheme.subtleBorderColor(context),
-                    ),
-                  ),
-                  child: Text(
-                    '$phaseLabel · 即将上线',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
                 Text(
                   title,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -97,36 +68,31 @@ class ModulePlaceholderPage extends ConsumerWidget {
                     height: 1.55,
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
                 statsAsync.when(
-                  loading: () => const CircularProgressIndicator(),
-                  error: (e, _) => Text('数据库加载失败：$e'),
+                  loading: () => const CircularProgressIndicator(strokeWidth: 2),
+                  error: (e, _) => Text('数据加载失败：$e'),
                   data: (stats) => Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 11,
+                      horizontal: 14,
+                      vertical: 9,
                     ),
                     decoration: BoxDecoration(
-                      color: AzTheme.brandTeal.withValues(
-                        alpha: isDark ? 0.14 : 0.08,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AzTheme.brandTeal.withValues(alpha: 0.28),
-                      ),
+                      color: AzTheme.elevatedSurfaceColor(context),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.check_circle_rounded,
-                          size: 18,
-                          color: scheme.primary,
+                          size: 16,
+                          color: AzTheme.slowAccent(context),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 7),
                         Text(
-                          '预置数据已就绪：${countExtractor(stats)}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          '预置内容已就绪 · ${countExtractor(stats)}',
+                          style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -134,11 +100,11 @@ class ModulePlaceholderPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                OutlinedButton.icon(
+                const SizedBox(height: 22),
+                FilledButton.icon(
                   onPressed: () => context.go('/home'),
                   icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                  label: const Text('返回首页试听台'),
+                  label: const Text('返回首页'),
                 ),
               ],
             ),
