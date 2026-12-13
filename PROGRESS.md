@@ -80,7 +80,10 @@
    - 仓库已切换为 **Public**，通过 `gh repo edit` 设置 About 一句话介绍与 5 个 Topics（`flutter`, `english-learning`, `language-learning`, `android`, `windows`）。
    - 补齐应用内检查更新（`lib/core/update/app_update_service.dart` + `UpdateCheckCard` + 导航角标），`pubspec.yaml` 版本对齐 `0.1.0+1`，新增 4 项单元测试（全仓 `flutter test` **15/15 通过**，`flutter analyze` 0 issues）。
    - 新增自动化截图脚本 `tools/capture-screenshots.ps1`，实拍 Windows 桌面端 3 张真实界面图（`desktop-home.png`、`desktop-tts-studio.png`、`desktop-profile.png`），参考 `suira-desktop` 风格重排 `README.md`（图文交替展示，彻底移除占位符）。
-   - 彻底重构前端 UI 与空间架构：采用顶部悬浮分段胶囊导航（去后台侧栏化）、Windows 11 原生 DWM 标题栏深浅色无缝联动（`flutter_window.cpp`）、墨黑主按钮 + 唯一翡翠青点缀 + 柔和雾白/烟熏深色渐变画布、Georgia 衬线「今日词卡」+ Apple 分段式「Voice Lab」+ 4 步首屏无裁切学习路径、居中细长悬浮播控胶囊与个人中心双栏 Bento 布局，并通过 `flutter analyze`（0 issues）、`flutter test`（15/15）与重新实拍 3 张界面图验收。
+   - **旗舰级 Editorial Acoustic Studio 深度重构与全模块交互落地（2026-12-13）**：
+     - 构建三层建筑光学设计系统（外框 `#F0F2F5` / `#0D0F12` 与 Win11 原生标题栏零接缝融合 → 内嵌圆角工作台画布 → 1px 精密切割悬浮面板）与全套自研桌面触感控件（`az_kit.dart`、60fps 声学频谱组件 `az_waveform.dart`、零依赖表格/代码精排 `az_markdown_lite.dart`）。
+     - 彻底移除 `ModulePlaceholderPage` 空白占位页，基于 `az_content.db` 与 `az_user.db` v2 完整打通全部 10 个顶层路由的真实交互体验（今日工作台、74 字母与国际音标口型工坊、八大词性、两级语法树、趣味词库、DeepSeek 双语精译与 AI 陪练、逐句时间轴双语演讲厅、三步变速缓慢听力靶场、精读专栏，以及拆分为 4 个高内聚子组件的模块化个人中心）。
+     - `flutter analyze` 0 issues，`flutter test` **18/18 全部通过**，重新实拍并审校桌面浅色/深色/个人中心高清截图，重新打包双端 Release 四件套并通过全部自动化门禁。
    - 新增完整文档体系：[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`docs/使用说明.md`](docs/使用说明.md)、[`docs/已知问题.md`](docs/已知问题.md)、[`docs/开发指南.md`](docs/开发指南.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md) 及 `.github/ISSUE_TEMPLATE/`、Social Preview 预览图（`docs/screenshots/social-preview.png`）。
    - 新增 GitHub Actions 流水线：`.github/workflows/ci.yml`（push/PR 自动 analyze + test + `.env` 防泄露）与 `.github/workflows/release.yml`（`v*` tag 自动构建 Windows 安装包/便携 ZIP + Android APK + `SHA256SUMS.txt` 并发布 Release）。
 

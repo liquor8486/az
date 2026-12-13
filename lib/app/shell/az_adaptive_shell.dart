@@ -2,97 +2,116 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/audio/az_audio_controller.dart';
 import '../../core/config/env_config.dart';
+import '../../core/design/az_kit.dart';
 import '../../core/update/app_update_service.dart';
 import '../../core/widgets/global_mini_player.dart';
+import '../../data/db/content_db.dart';
 import '../../data/db/database_providers.dart';
+import '../../features/profile/providers/profile_providers.dart';
 import '../theme/az_theme.dart';
 
-class AzSubRoute {
-  const AzSubRoute({required this.path, required this.label});
+class AzNavEntry {
+  const AzNavEntry({
+    required this.path,
+    required this.label,
+    required this.subtitle,
+    required this.group,
+    required this.icon,
+    this.badgeBuilder,
+  });
 
   final String path;
   final String label;
-}
-
-class AzTopSection {
-  const AzTopSection({
-    required this.id,
-    required this.label,
-    required this.icon,
-    required this.selectedIcon,
-    required this.defaultPath,
-    required this.routes,
-  });
-
-  final String id;
-  final String label;
+  final String subtitle;
+  final String group;
   final IconData icon;
-  final IconData selectedIcon;
-  final String defaultPath;
-  final List<AzSubRoute> routes;
-
-  bool matches(String location) =>
-      routes.any((r) => location.startsWith(r.path));
+  final String Function(ContentStats stats)? badgeBuilder;
 }
 
-const List<AzTopSection> azTopSections = [
-  AzTopSection(
-    id: 'explore',
-    label: '探索',
-    icon: Icons.explore_outlined,
-    selectedIcon: Icons.explore_rounded,
-    defaultPath: '/home',
-    routes: [AzSubRoute(path: '/home', label: '首页')],
+final List<AzNavEntry> azStudioRoutes = [
+  const AzNavEntry(
+    path: '/home',
+    label: '今日工作台',
+    subtitle: '每日精研词卡、声学语音试听室与经典演讲双语速览',
+    group: '工作台',
+    icon: Icons.space_dashboard_outlined,
   ),
-  AzTopSection(
-    id: 'foundation',
-    label: '基础',
+  AzNavEntry(
+    path: '/phonetics',
+    label: '字母与音标',
+    subtitle: '26 英文字母 + 48 国际音标口型舌位与真人发音跟读',
+    group: '语言基石',
+    icon: Icons.graphic_eq_rounded,
+    badgeBuilder: (s) => '${s.totalPhonetics}',
+  ),
+  AzNavEntry(
+    path: '/pos',
+    label: '八大词性',
+    subtitle: '核心词类语法职能、高频句法规则与双语例句试听',
+    group: '语言基石',
+    icon: Icons.account_tree_outlined,
+    badgeBuilder: (s) => '${s.posCount}',
+  ),
+  AzNavEntry(
+    path: '/grammar',
+    label: '系统语法',
+    subtitle: '结构化章节目录、对比速查表与例句拆解打卡',
+    group: '语言基石',
     icon: Icons.menu_book_outlined,
-    selectedIcon: Icons.menu_book_rounded,
-    defaultPath: '/phonetics',
-    routes: [
-      AzSubRoute(path: '/phonetics', label: '字母与音标'),
-      AzSubRoute(path: '/pos', label: '词性详解'),
-      AzSubRoute(path: '/grammar', label: '系统语法'),
-    ],
+    badgeBuilder: (s) => '${s.grammarCount}',
   ),
-  AzTopSection(
-    id: 'vocab',
-    label: '词汇',
+  AzNavEntry(
+    path: '/vocabulary',
+    label: '趣味词库',
+    subtitle: '中英双解、趣味记忆钩子、词根拆解与生词掌握度同步',
+    group: '词汇与 AI',
     icon: Icons.style_outlined,
-    selectedIcon: Icons.style_rounded,
-    defaultPath: '/vocabulary',
-    routes: [
-      AzSubRoute(path: '/vocabulary', label: '趣味单词'),
-      AzSubRoute(path: '/translator', label: '翻译与对话'),
-    ],
+    badgeBuilder: (s) => '${s.wordCount}',
   ),
-  AzTopSection(
-    id: 'listening',
-    label: '精听',
-    icon: Icons.headphones_outlined,
-    selectedIcon: Icons.headphones_rounded,
-    defaultPath: '/speeches',
-    routes: [
-      AzSubRoute(path: '/speeches', label: '著名演讲'),
-      AzSubRoute(path: '/listening', label: '听力中心'),
-      AzSubRoute(path: '/blog', label: '学习博客'),
-    ],
+  const AzNavEntry(
+    path: '/translator',
+    label: '精译与陪练',
+    subtitle: 'DeepSeek 双语互译、句型语法剖析与 AI 口语对话导师',
+    group: '词汇与 AI',
+    icon: Icons.translate_rounded,
   ),
-  AzTopSection(
-    id: 'profile',
-    label: '我的',
+  AzNavEntry(
+    path: '/speeches',
+    label: '著名演讲厅',
+    subtitle: '传世名篇逐句时间轴对照、点句精听、盲听回译与金句收藏',
+    group: '精听与阅读',
+    icon: Icons.record_voice_over_outlined,
+    badgeBuilder: (s) => '${s.speechCount}',
+  ),
+  const AzNavEntry(
+    path: '/listening',
+    label: '缓慢听力室',
+    subtitle: '0.5x–2.0x 变速不变调三步精听训练法与弱读连读捕捉',
+    group: '精听与阅读',
+    icon: Icons.hearing_rounded,
+  ),
+  AzNavEntry(
+    path: '/blog',
+    label: '精读专栏',
+    subtitle: '英语学习方法论与深度文章阅读、进度保存与语音导读',
+    group: '精听与阅读',
+    icon: Icons.article_outlined,
+    badgeBuilder: (s) => '${s.blogCount}',
+  ),
+  const AzNavEntry(
+    path: '/profile',
+    label: '个人中心',
+    subtitle: '学习统计看板、偏好设置、本机 API 配置与跨端备份互通',
+    group: '账户与数据',
     icon: Icons.person_outline_rounded,
-    selectedIcon: Icons.person_rounded,
-    defaultPath: '/profile',
-    routes: [AzSubRoute(path: '/profile', label: '个人中心')],
   ),
 ];
 
-/// 现代通透顶部导航主壳（彻底告别后台管理系统侧边栏）：
-/// - 桌面宽屏 (>= 760px)：顶部悬浮分段胶囊导航栏 + 全宽通透画布 + 底部轻盈悬浮播控坞
-/// - 移动窄屏 (< 760px)：顶部极简标题 + 组内子胶囊 + 底部 5 Tab 导航 + 播控坞
+/// Linear / Craft / Suira 级内嵌画布桌面框架：
+/// - 桌面端 (>= 860px)：与原生标题栏零接缝融合的外框侧栏 + 圆角微边线内嵌工作台 + 驻留声学播控台
+/// - 移动端 (< 860px)：顶部紧凑导航 + 全功能抽屉 + 底部播控与五栏导航
 class AzAdaptiveShell extends ConsumerWidget {
   const AzAdaptiveShell({
     super.key,
@@ -103,9 +122,30 @@ class AzAdaptiveShell extends ConsumerWidget {
   final String location;
   final Widget child;
 
-  int get _activeSectionIndex {
-    final idx = azTopSections.indexWhere((s) => s.matches(location));
-    return idx >= 0 ? idx : 0;
+  AzNavEntry get _currentEntry {
+    return azStudioRoutes.firstWhere(
+      (e) => location.startsWith(e.path),
+      orElse: () => azStudioRoutes.first,
+    );
+  }
+
+  int get _mobileTabIndex {
+    if (location.startsWith('/phonetics') ||
+        location.startsWith('/pos') ||
+        location.startsWith('/grammar')) {
+      return 1;
+    }
+    if (location.startsWith('/vocabulary') ||
+        location.startsWith('/translator')) {
+      return 2;
+    }
+    if (location.startsWith('/speeches') ||
+        location.startsWith('/listening') ||
+        location.startsWith('/blog')) {
+      return 3;
+    }
+    if (location.startsWith('/profile')) return 4;
+    return 0;
   }
 
   Future<void> _toggleTheme(WidgetRef ref, bool isCurrentlyDark) async {
@@ -118,282 +158,467 @@ class AzAdaptiveShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
-    final envAsync = ref.watch(envConfigProvider);
     final width = MediaQuery.sizeOf(context).width;
-    final isWide = width >= 760;
+    final isDesktop = width >= 860;
     final isDark = AzTheme.isDark(context);
-    final activeIdx = _activeSectionIndex;
-    final activeSection = azTopSections[activeIdx];
-    final hasSubRoutes = activeSection.routes.length > 1;
+    final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
+    final hasAiKey =
+        ref.watch(envConfigProvider).asData?.value.hasDeepSeekApiKey ?? false;
+    final stats = ref.watch(contentStatsProvider).asData?.value;
+    final current = _currentEntry;
+
+    if (isDesktop) {
+      return Scaffold(
+        backgroundColor: AzTheme.frameColor(context),
+        body: Row(
+          children: [
+            _DesktopStudioSidebar(
+              location: location,
+              isDark: isDark,
+              hasUpdate: hasUpdate,
+              hasAiKey: hasAiKey,
+              contentStats: stats,
+              onNavigate: (path) => context.go(path),
+              onToggleTheme: () => _toggleTheme(ref, isDark),
+            ),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(0, 6, 10, 10),
+                decoration: AzTheme.stageDecoration(context),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    _StageTopHeader(
+                      entry: current,
+                      hasAiKey: hasAiKey,
+                      onOpenTranslator: () => context.go('/translator'),
+                    ),
+                    Expanded(child: child),
+                    const GlobalMiniPlayer(dockedInStage: true),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AzTheme.canvasColor(context),
-      body: Container(
-        decoration: AzTheme.atmosphericBackground(context),
+      drawer: Drawer(
+        backgroundColor: AzTheme.frameColor(context),
+        surfaceTintColor: Colors.transparent,
+        width: 256,
         child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              // 1. 顶部通透悬浮导航栏
-              if (isWide)
-                _DesktopTopGlassBar(
-                  activeIndex: activeIdx,
-                  hasUpdate: hasUpdate,
-                  isDark: isDark,
-                  hasDeepSeekKey:
-                      envAsync.asData?.value.hasDeepSeekApiKey ?? false,
-                  onSelectSection: (s) => context.go(s.defaultPath),
-                  onToggleTheme: () => _toggleTheme(ref, isDark),
-                  onOpenProfile: () => context.go('/profile'),
-                )
-              else
-                _MobileTopBar(
-                  title: activeSection.label,
-                  isDark: isDark,
-                  onToggleTheme: () => _toggleTheme(ref, isDark),
-                ),
-
-              // 2. 分组二级子导航胶囊（仅当当前模块含子页时显示）
-              if (hasSubRoutes)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: _SubRoutePillBar(
-                    routes: activeSection.routes,
-                    location: location,
-                    onSelect: (path) => context.go(path),
-                  ),
-                ),
-
-              // 3. 主内容视口（独立滚动，绝不被底部播控条遮挡裁切）
-              Expanded(child: child),
-
-              // 4. 轻盈居中的底部悬浮音频播控坞
-              const GlobalMiniPlayer(),
-            ],
+          child: _DesktopStudioSidebar(
+            location: location,
+            isDark: isDark,
+            hasUpdate: hasUpdate,
+            hasAiKey: hasAiKey,
+            contentStats: stats,
+            onNavigate: (path) {
+              Navigator.of(context).pop();
+              context.go(path);
+            },
+            onToggleTheme: () => _toggleTheme(ref, isDark),
           ),
         ),
       ),
-      bottomNavigationBar: isWide
-          ? null
-          : NavigationBar(
-              backgroundColor: AzTheme.cardSurfaceColor(context),
-              surfaceTintColor: Colors.transparent,
-              selectedIndex: activeIdx,
-              onDestinationSelected: (idx) =>
-                  context.go(azTopSections[idx].defaultPath),
-              destinations: azTopSections.map((s) {
-                final icon = Icon(s.icon, size: 20);
-                final selectedIcon = Icon(s.selectedIcon, size: 20);
-                final showDot = s.id == 'profile' && hasUpdate;
-                return NavigationDestination(
-                  icon: showDot ? Badge(child: icon) : icon,
-                  selectedIcon: showDot ? Badge(child: selectedIcon) : selectedIcon,
-                  label: s.label,
-                );
-              }).toList(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _MobileStageHeader(
+              entry: current,
+              isDark: isDark,
+              onToggleTheme: () => _toggleTheme(ref, isDark),
             ),
+            Expanded(child: child),
+            const GlobalMiniPlayer(dockedInStage: false),
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        height: 62,
+        backgroundColor: AzTheme.cardSurfaceColor(context),
+        surfaceTintColor: Colors.transparent,
+        selectedIndex: _mobileTabIndex,
+        onDestinationSelected: (idx) {
+          const targets = [
+            '/home',
+            '/phonetics',
+            '/vocabulary',
+            '/speeches',
+            '/profile',
+          ];
+          context.go(targets[idx]);
+        },
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.space_dashboard_outlined, size: 20),
+            selectedIcon: Icon(Icons.space_dashboard_rounded, size: 20),
+            label: '工作台',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.graphic_eq_rounded, size: 20),
+            selectedIcon: Icon(Icons.graphic_eq_rounded, size: 20),
+            label: '基石',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.style_outlined, size: 20),
+            selectedIcon: Icon(Icons.style_rounded, size: 20),
+            label: '词汇',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.headphones_outlined, size: 20),
+            selectedIcon: Icon(Icons.headphones_rounded, size: 20),
+            label: '精听',
+          ),
+          NavigationDestination(
+            icon: hasUpdate
+                ? const Badge(child: Icon(Icons.person_outline_rounded, size: 20))
+                : const Icon(Icons.person_outline_rounded, size: 20),
+            selectedIcon: const Icon(Icons.person_rounded, size: 20),
+            label: '我的',
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _DesktopTopGlassBar extends StatelessWidget {
-  const _DesktopTopGlassBar({
-    required this.activeIndex,
-    required this.hasUpdate,
+class _DesktopStudioSidebar extends ConsumerWidget {
+  const _DesktopStudioSidebar({
+    required this.location,
     required this.isDark,
-    required this.hasDeepSeekKey,
-    required this.onSelectSection,
+    required this.hasUpdate,
+    required this.hasAiKey,
+    required this.contentStats,
+    required this.onNavigate,
     required this.onToggleTheme,
-    required this.onOpenProfile,
   });
 
-  final int activeIndex;
-  final bool hasUpdate;
+  final String location;
   final bool isDark;
-  final bool hasDeepSeekKey;
-  final ValueChanged<AzTopSection> onSelectSection;
+  final bool hasUpdate;
+  final bool hasAiKey;
+  final ContentStats? contentStats;
+  final ValueChanged<String> onNavigate;
   final VoidCallback onToggleTheme;
-  final VoidCallback onOpenProfile;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(userProfileProvider).asData?.value;
+    final userStats = ref.watch(userLearningStatsProvider).asData?.value;
+    final scheme = Theme.of(context).colorScheme;
+    final accent = AzTheme.brandAccent(context);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 12, 28, 8),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: Row(
-            children: [
-              // 左侧：极简品牌标识
-              InkWell(
-                onTap: () => onSelectSection(azTopSections.first),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(9),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0D9488)
-                                  .withValues(alpha: 0.24),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'A',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 17,
-                            height: 1.0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'AZ',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          fontSize: 17,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'English',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+    final goalMin = profile?.dailyGoalMinutes ?? 20;
+    final todayMin = ((userStats?.todayStudySeconds ?? 0) / 60.0);
+    final goalRatio = goalMin > 0 ? (todayMin / goalMin).clamp(0.0, 1.0) : 0.0;
+    final avatar = resolvePresetAvatar(profile?.avatarValue ?? 'owl');
 
-              const Spacer(),
+    final groups = <String, List<AzNavEntry>>{};
+    for (final entry in azStudioRoutes.where((e) => e.path != '/profile')) {
+      groups.putIfAbsent(entry.group, () => []).add(entry);
+    }
 
-              // 中央：Apple 风格悬浮分段胶囊导航
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.black.withValues(alpha: 0.045),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < azTopSections.length; i++)
-                      _SegmentedNavPill(
-                        section: azTopSections[i],
-                        selected: i == activeIndex,
-                        showBadge:
-                            azTopSections[i].id == 'profile' && hasUpdate,
-                        onTap: () => onSelectSection(azTopSections[i]),
-                      ),
-                  ],
-                ),
-              ),
-
-              const Spacer(),
-
-              // 右侧：AI 状态微指示 + 主题切换
-              Row(
-                mainAxisSize: MainAxisSize.min,
+    return SizedBox(
+      width: 216,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. 品牌与快捷外观切换栏
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Row(
                 children: [
-                  Tooltip(
-                    message: hasDeepSeekKey
-                        ? 'DeepSeek API 已就绪'
-                        : '前往个人中心配置 DeepSeek Key',
-                    child: InkWell(
-                      onTap: onOpenProfile,
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 7,
-                        ),
-                        decoration: AzTheme.floatingCardDecoration(
-                          context,
-                          radius: 999,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6.5,
-                              height: 6.5,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: hasDeepSeekKey
-                                    ? AzTheme.brandAccent(context)
-                                    : AzTheme.warmAmber,
+                  GestureDetector(
+                    onTap: () => onNavigate('/home'),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(7.5),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.22),
                               ),
                             ),
-                            const SizedBox(width: 7),
-                            Text(
-                              hasDeepSeekKey ? 'AI 就绪' : '配置 AI',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: scheme.onSurface,
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'A',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                height: 1.0,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 9),
+                          Text(
+                            'AZ Studio',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const Spacer(),
                   Tooltip(
                     message: isDark ? '切换为浅色模式' : '切换为深色模式',
                     child: InkWell(
                       onTap: onToggleTheme,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(7),
                       child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: AzTheme.floatingCardDecoration(
-                          context,
-                          radius: 999,
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AzTheme.cardSurfaceColor(
+                            context,
+                          ).withValues(alpha: isDark ? 0.7 : 0.85),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: AzTheme.subtleBorderColor(context),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Icon(
                           isDark
                               ? Icons.wb_sunny_outlined
                               : Icons.dark_mode_outlined,
-                          size: 16,
-                          color: scheme.onSurfaceVariant,
+                          size: 14.5,
+                          color: AzTheme.secondaryTextColor(context),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
+
+            const SizedBox(height: 10),
+
+            // 2. 今日精听专注进度条微卡片
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              decoration: BoxDecoration(
+                color: AzTheme.cardSurfaceColor(
+                  context,
+                ).withValues(alpha: isDark ? 0.65 : 0.78),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AzTheme.subtleBorderColor(context)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '今日学习目标',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: AzTheme.secondaryTextColor(context),
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${todayMin.toStringAsFixed(0)}/$goalMin min',
+                        style: AzTheme.monoMetricStyle(
+                          context,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      minHeight: 4,
+                      value: goalRatio > 0 ? goalRatio : 0.06,
+                      backgroundColor: AzTheme.elevatedSurfaceColor(context),
+                      valueColor: AlwaysStoppedAnimation<Color>(accent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            // 3. 模块分组导航树
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final group in groups.entries) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                        child: Text(
+                          group.key,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: AzTheme.mutedTextColor(context),
+                          ),
+                        ),
+                      ),
+                      for (final item in group.value)
+                        _SidebarNavTile(
+                          entry: item,
+                          selected: location.startsWith(item.path),
+                          badgeText:
+                              contentStats != null && item.badgeBuilder != null
+                              ? item.badgeBuilder!(contentStats!)
+                              : null,
+                          onTap: () => onNavigate(item.path),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // 4. 底部个人资料与 AI 引擎入口
+            _ProfileDockButton(
+              nickname: profile?.nickname ?? 'AZ Learner',
+              avatar: avatar,
+              selected: location.startsWith('/profile'),
+              hasAiKey: hasAiKey,
+              hasUpdate: hasUpdate,
+              onTap: () => onNavigate('/profile'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarNavTile extends StatefulWidget {
+  const _SidebarNavTile({
+    required this.entry,
+    required this.selected,
+    required this.onTap,
+    this.badgeText,
+  });
+
+  final AzNavEntry entry;
+  final bool selected;
+  final String? badgeText;
+  final VoidCallback onTap;
+
+  @override
+  State<_SidebarNavTile> createState() => _SidebarNavTileState();
+}
+
+class _SidebarNavTileState extends State<_SidebarNavTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = AzTheme.isDark(context);
+    final accent = AzTheme.brandAccent(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1.5),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            height: 33,
+            padding: const EdgeInsets.symmetric(horizontal: 9),
+            decoration: BoxDecoration(
+              color: widget.selected
+                  ? AzTheme.cardSurfaceColor(context)
+                  : (_hovered
+                        ? scheme.onSurface.withValues(
+                            alpha: isDark ? 0.06 : 0.045,
+                          )
+                        : Colors.transparent),
+              borderRadius: BorderRadius.circular(8.5),
+              border: widget.selected
+                  ? Border.all(color: AzTheme.subtleBorderColor(context))
+                  : null,
+              boxShadow: widget.selected && !isDark
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.035),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  widget.entry.icon,
+                  size: 15.5,
+                  color: widget.selected
+                      ? accent
+                      : AzTheme.mutedTextColor(context),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    widget.entry.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.8,
+                      fontWeight: widget.selected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: widget.selected
+                          ? scheme.onSurface
+                          : AzTheme.secondaryTextColor(context),
+                    ),
+                  ),
+                ),
+                if (widget.badgeText != null)
+                  Text(
+                    widget.badgeText!,
+                    style: AzTheme.monoMetricStyle(
+                      context,
+                      fontSize: 10.5,
+                      color: widget.selected
+                          ? accent
+                          : AzTheme.mutedTextColor(context),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -401,30 +626,33 @@ class _DesktopTopGlassBar extends StatelessWidget {
   }
 }
 
-class _SegmentedNavPill extends StatefulWidget {
-  const _SegmentedNavPill({
-    required this.section,
+class _ProfileDockButton extends StatefulWidget {
+  const _ProfileDockButton({
+    required this.nickname,
+    required this.avatar,
     required this.selected,
-    required this.showBadge,
+    required this.hasAiKey,
+    required this.hasUpdate,
     required this.onTap,
   });
 
-  final AzTopSection section;
+  final String nickname;
+  final PresetAvatarOption avatar;
   final bool selected;
-  final bool showBadge;
+  final bool hasAiKey;
+  final bool hasUpdate;
   final VoidCallback onTap;
 
   @override
-  State<_SegmentedNavPill> createState() => _SegmentedNavPillState();
+  State<_ProfileDockButton> createState() => _ProfileDockButtonState();
 }
 
-class _SegmentedNavPillState extends State<_SegmentedNavPill> {
+class _ProfileDockButtonState extends State<_ProfileDockButton> {
   bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final isDark = AzTheme.isDark(context);
 
     return MouseRegion(
@@ -434,54 +662,98 @@ class _SegmentedNavPillState extends State<_SegmentedNavPill> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+          duration: const Duration(milliseconds: 130),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: widget.selected
+            color: widget.selected || _hovered
                 ? AzTheme.cardSurfaceColor(context)
-                : (_hovered
-                      ? scheme.onSurface.withValues(alpha: isDark ? 0.06 : 0.04)
-                      : Colors.transparent),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: widget.selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: isDark ? 0.30 : 0.07,
-                      ),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
+                : AzTheme.cardSurfaceColor(
+                    context,
+                  ).withValues(alpha: isDark ? 0.55 : 0.72),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: widget.selected
+                  ? AzTheme.brandAccent(context).withValues(alpha: 0.5)
+                  : AzTheme.subtleBorderColor(context),
+            ),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.section.label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontSize: 13.5,
-                  fontWeight: widget.selected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: widget.selected
-                      ? scheme.onSurface
-                      : scheme.onSurfaceVariant,
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: widget.avatar.color.withValues(
+                    alpha: isDark ? 0.22 : 0.14,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  widget.avatar.icon,
+                  size: 15,
+                  color: widget.avatar.color,
                 ),
               ),
-              if (widget.showBadge) ...[
-                const SizedBox(width: 5),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.nickname,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          width: 5.5,
+                          height: 5.5,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: widget.hasAiKey
+                                ? AzTheme.brandAccent(context)
+                                : AzTheme.warmAmber,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            widget.hasAiKey ? 'AI 引擎已就绪' : '个人中心 · 设置',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: AzTheme.mutedTextColor(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.hasUpdate)
                 Container(
-                  width: 6,
-                  height: 6,
+                  width: 7,
+                  height: 7,
+                  margin: const EdgeInsets.only(right: 4),
                   decoration: BoxDecoration(
                     color: AzTheme.brandAccent(context),
                     shape: BoxShape.circle,
                   ),
                 ),
-              ],
+              Icon(
+                Icons.unfold_more_rounded,
+                size: 15,
+                color: AzTheme.mutedTextColor(context),
+              ),
             ],
           ),
         ),
@@ -490,102 +762,142 @@ class _SegmentedNavPillState extends State<_SegmentedNavPill> {
   }
 }
 
-class _SubRoutePillBar extends StatelessWidget {
-  const _SubRoutePillBar({
-    required this.routes,
-    required this.location,
-    required this.onSelect,
+class _StageTopHeader extends ConsumerWidget {
+  const _StageTopHeader({
+    required this.entry,
+    required this.hasAiKey,
+    required this.onOpenTranslator,
   });
 
-  final List<AzSubRoute> routes;
-  final String location;
-  final ValueChanged<String> onSelect;
+  final AzNavEntry entry;
+  final bool hasAiKey;
+  final VoidCallback onOpenTranslator;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audio = ref.watch(azAudioProvider);
+    final audioCtrl = ref.read(azAudioProvider.notifier);
+    final scheme = Theme.of(context).colorScheme;
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      alignment: WrapAlignment.center,
-      children: routes.map((r) {
-        final active = location.startsWith(r.path);
-        return InkWell(
-          onTap: () => onSelect(r.path),
-          borderRadius: BorderRadius.circular(999),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: active
-                  ? scheme.onSurface
-                  : AzTheme.elevatedSurfaceColor(context),
-              borderRadius: BorderRadius.circular(999),
+    return Container(
+      height: 46,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: AzTheme.cardSurfaceColor(context).withValues(alpha: 0.65),
+        border: Border(
+          bottom: BorderSide(color: AzTheme.subtleBorderColor(context)),
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            entry.group,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AzTheme.mutedTextColor(context),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7),
             child: Text(
-              r.label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: active ? scheme.surface : scheme.onSurfaceVariant,
+              '/',
+              style: TextStyle(
+                fontSize: 12,
+                color: AzTheme.mutedTextColor(context).withValues(alpha: 0.6),
               ),
             ),
           ),
-        );
-      }).toList(),
+          Text(
+            entry.label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              entry.subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: AzTheme.mutedTextColor(context),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          AzKeycapButton(
+            compact: true,
+            variant: audio.isSlowMode
+                ? AzButtonVariant.accent
+                : AzButtonVariant.secondary,
+            icon: Icons.hearing_rounded,
+            label: audio.isSlowMode
+                ? '慢听 ${audio.slowModeRate.toStringAsFixed(2)}x'
+                : '慢听模式',
+            tooltip: '一键切换全局缓慢听力模式（变速不变调）',
+            onPressed: audioCtrl.toggleSlowMode,
+          ),
+          if (entry.path != '/translator') ...[
+            const SizedBox(width: 8),
+            AzKeycapButton(
+              compact: true,
+              variant: AzButtonVariant.secondary,
+              icon: Icons.translate_rounded,
+              label: hasAiKey ? 'AI 精译' : '翻译台',
+              onPressed: onOpenTranslator,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _MobileTopBar extends StatelessWidget {
-  const _MobileTopBar({
-    required this.title,
+class _MobileStageHeader extends StatelessWidget {
+  const _MobileStageHeader({
+    required this.entry,
     required this.isDark,
     required this.onToggleTheme,
   });
 
-  final String title;
+  final AzNavEntry entry;
   final bool isDark;
   final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 14, 6),
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AzTheme.cardSurfaceColor(context),
+        border: Border(
+          bottom: BorderSide(color: AzTheme.subtleBorderColor(context)),
+        ),
+      ),
       child: Row(
         children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: AzTheme.brandTeal,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            alignment: Alignment.center,
-            child: const Text(
-              'A',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
-            ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.menu_rounded, size: 20),
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 4),
           Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            entry.label,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const Spacer(),
           IconButton(
+            visualDensity: VisualDensity.compact,
             onPressed: onToggleTheme,
             icon: Icon(
               isDark ? Icons.wb_sunny_outlined : Icons.dark_mode_outlined,
-              size: 20,
+              size: 19,
             ),
           ),
         ],

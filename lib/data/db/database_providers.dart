@@ -23,14 +23,77 @@ final seedLoaderProvider = Provider<SeedDataLoader>((ref) {
 final contentStatsProvider = FutureProvider<ContentStats>((ref) async {
   final loader = ref.watch(seedLoaderProvider);
   await loader.ensureSeeded();
-  final db = ref.watch(contentDbProvider);
-  return db.getContentStats();
+  return ref.watch(contentDbProvider).getContentStats();
 });
 
-/// 首页「今日精选词卡」数据源（确保种子已初始化后返回全部精选词条）
 final featuredWordsProvider = FutureProvider<List<Word>>((ref) async {
   final loader = ref.watch(seedLoaderProvider);
   await loader.ensureSeeded();
-  final db = ref.watch(contentDbProvider);
-  return db.getAllWords();
+  return ref.watch(contentDbProvider).getAllWords();
 });
+
+final wordExamplesProvider = FutureProvider.family<List<WordExample>, int>((
+  ref,
+  wordId,
+) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getExamplesForWord(wordId);
+});
+
+final allPhoneticsProvider = FutureProvider<List<PhoneticItem>>((ref) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getAllPhonetics();
+});
+
+final allPartsOfSpeechProvider = FutureProvider<List<PartsOfSpeechData>>((
+  ref,
+) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getAllPartsOfSpeech();
+});
+
+final allGrammarChaptersProvider = FutureProvider<List<GrammarChapter>>((
+  ref,
+) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getAllGrammarChapters();
+});
+
+final allSpeechesProvider = FutureProvider<List<Speech>>((ref) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getAllSpeeches();
+});
+
+final speechSegmentsProvider = FutureProvider.family<List<SpeechSegment>, int>((
+  ref,
+  speechId,
+) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getSegmentsForSpeech(speechId);
+});
+
+final allBlogPostsProvider = FutureProvider<List<BlogPost>>((ref) async {
+  final loader = ref.watch(seedLoaderProvider);
+  await loader.ensureSeeded();
+  return ref.watch(contentDbProvider).getAllBlogPosts();
+});
+
+final allWordProgressMapProvider =
+    StreamProvider<Map<String, UserWordProgressData>>((ref) {
+      return ref.watch(userDbProvider).watchAllWordProgress().map((rows) {
+        return {for (final r in rows) r.wordKey.toLowerCase(): r};
+      });
+    });
+
+final allProgressStatesMapProvider =
+    StreamProvider<Map<String, UserProgressState>>((ref) {
+      return ref.watch(userDbProvider).watchAllProgressStates().map((rows) {
+        return {for (final r in rows) r.syncId: r};
+      });
+    });

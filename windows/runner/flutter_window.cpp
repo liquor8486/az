@@ -29,12 +29,12 @@ void ApplyWindowChrome(HWND hwnd, bool is_dark) {
                         sizeof(dark_flag));
 
   // COLORREF format: 0x00BBGGRR
-  // Light: #F6F7F9 (canvas) + #111827 (ink)
-  // Dark : #121316 (canvas) + #F4F4F5 (ink)
-  COLORREF caption_color = is_dark ? RGB(0x12, 0x13, 0x16)
-                                   : RGB(0xF6, 0xF7, 0xF9);
-  COLORREF text_color = is_dark ? RGB(0xF4, 0xF4, 0xF5)
-                                : RGB(0x11, 0x18, 0x27);
+  // Light: #F0F2F5 (studio outer frame) + #0F172A (ink)
+  // Dark : #0D0F12 (studio outer frame) + #F1F5F9 (ink)
+  COLORREF caption_color = is_dark ? RGB(0x0D, 0x0F, 0x12)
+                                   : RGB(0xF0, 0xF2, 0xF5);
+  COLORREF text_color = is_dark ? RGB(0xF1, 0xF5, 0xF9)
+                                : RGB(0x0F, 0x17, 0x2A);
   DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &caption_color,
                         sizeof(caption_color));
   DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &text_color,

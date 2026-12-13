@@ -333,6 +333,13 @@ class UserDatabase extends _$UserDatabase {
         .watch();
   }
 
+  Stream<List<UserWordProgressData>> watchAllWordProgress() {
+    return (select(userWordProgress)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
   // --- 学习行为流水（打卡与学习时长统计来源） ---
   Future<String> logLearningEvent({
     String? syncId,
@@ -414,6 +421,13 @@ class UserDatabase extends _$UserDatabase {
   Stream<List<UserProgressState>> watchBookmarkedStates() {
     return (select(userProgressStates)
           ..where((t) => t.deletedAt.isNull() & t.isBookmarked.equals(true))
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
+
+  Stream<List<UserProgressState>> watchAllProgressStates() {
+    return (select(userProgressStates)
+          ..where((t) => t.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
         .watch();
   }

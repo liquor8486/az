@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
 import '../../../core/audio/az_audio_controller.dart';
+import '../../../core/design/az_kit.dart';
+import '../../../core/design/az_waveform.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../core/tts/edge_tts_client.dart';
 
-/// 极简通透「Voice Lab · 自由语音试听台」：分段胶囊 + 无边框柔和输入 + 墨黑播控
+/// 声学语音试听工作台：内嵌实时频谱示波窗 + 定制键帽音色选择器 + 预设语料一键慢听
 class VoiceLabCard extends ConsumerStatefulWidget {
   const VoiceLabCard({super.key});
 
@@ -15,26 +17,29 @@ class VoiceLabCard extends ConsumerStatefulWidget {
 }
 
 class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
-  static const List<(String label, String text)> _presets = [
+  static const List<(int idx, String label, String text)> _presets = [
     (
+      0,
       '日常精听',
       'Consistent practice makes English listening clear and natural.',
     ),
     (
+      1,
       '经典演讲',
       'Stay hungry, stay foolish. Follow your heart and intuition.',
     ),
     (
-      '连读训练',
+      2,
+      '连读弱读',
       'Would you like a cup of coffee before we start the meeting?',
     ),
   ];
 
-  final _sampleController = TextEditingController(text: _presets.first.$2);
+  final _sampleController = TextEditingController(text: _presets.first.$3);
   int _selectedPreset = 0;
   String _selectedVoice = 'en-US-JennyNeural';
   bool _isSynthesizing = false;
-  String? _lastTtsStatus;
+  String _telemetry = 'Edge Neural 24kHz · 免配置本地三级缓存';
 
   @override
   void dispose() {
@@ -42,14 +47,17 @@ class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
     super.dispose();
   }
 
-  Future<void> _testSpeak() async {
+  Future<void> _testSpeak({bool forceSlow = false}) async {
     final text = _sampleController.text.trim();
     if (text.isEmpty) return;
     setState(() {
       _isSynthesizing = true;
-      _lastTtsStatus = '正在合成真人感语音...';
+      _telemetry = '正在合成真人感声学流...';
     });
     try {
+      if (forceSlow && !ref.read(azAudioProvider).isSlowMode) {
+        await ref.read(azAudioProvider.notifier).toggleSlowMode();
+      }
       final result = await ref
           .read(azTtsServiceProvider)
           .speak(
@@ -59,236 +67,166 @@ class _VoiceLabCardState extends ConsumerState<VoiceLabCard> {
             moduleType: 'home_demo',
           );
       final sourceLabel = switch (result.source) {
-        TtsSourceKind.cachedEdge => '命中本地缓存（离线秒播）',
-        TtsSourceKind.liveEdge => 'Edge Neural TTS 实时合成并已缓存',
-        TtsSourceKind.offlineSystem => '离线兜底系统语音',
+        TtsSourceKind.cachedEdge => '本地缓存秒播',
+        TtsSourceKind.liveEdge => 'Neural 实时合成并缓存',
+        TtsSourceKind.offlineSystem => '离线系统语音兜底',
       };
       if (mounted) {
-        setState(() => _lastTtsStatus = '$sourceLabel · ${result.voice}');
+        setState(() => _telemetry = '$sourceLabel · ${result.voice}');
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _lastTtsStatus = '朗读失败：$e');
+        setState(() => _telemetry = '合成异常：$e');
       }
     } finally {
-      if (mounted) {
-        setState(() => _isSynthesizing = false);
-      }
+      if (mounted) setState(() => _isSynthesizing = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final audio = ref.watch(azAudioProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isDark = AzTheme.isDark(context);
-    final accent = AzTheme.brandAccent(context);
+    final scheme = Theme.of(context).colorScheme;
+    final voiceOptions = EdgeTtsClient.recommendedVoices.entries
+        .map((e) => (e.key, e.value))
+        .toList();
 
-    return Container(
-      padding: const EdgeInsets.all(26),
-      decoration: AzTheme.floatingCardDecoration(context, radius: 26),
+    return AzSurfaceCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 顶部标题与状态
           Row(
             children: [
-              Text(
-                'VOICE LAB',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.4,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
+              const AzEyebrow(text: 'ACOUSTIC VOICE LAB'),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: audio.isSlowMode
-                      ? accent.withValues(alpha: isDark ? 0.22 : 0.12)
-                      : AzTheme.elevatedSurfaceColor(context),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  audio.isSlowMode
-                      ? '慢听 ${audio.playbackRate.toStringAsFixed(2)}x'
-                      : '${audio.playbackRate.toStringAsFixed(2)}x',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: audio.isSlowMode ? accent : scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+              AzBadge(
+                label: audio.isSlowMode
+                    ? 'SLOW ${audio.playbackRate.toStringAsFixed(2)}x'
+                    : '${audio.playbackRate.toStringAsFixed(2)}x',
+                tone: audio.isSlowMode
+                    ? AzBadgeTone.accent
+                    : AzBadgeTone.neutral,
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            '自由句子试听',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 17,
-              letterSpacing: -0.2,
-            ),
-          ),
+          const SizedBox(height: 10),
 
-          const SizedBox(height: 14),
-
-          // Apple 分段控制器风格语料切换
+          // 声学频谱示波器视窗
           Container(
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
             decoration: BoxDecoration(
               color: AzTheme.elevatedSurfaceColor(context),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AzTheme.subtleBorderColor(context)),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var i = 0; i < _presets.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() {
-                        _selectedPreset = i;
-                        _sampleController.text = _presets[i].$2;
-                      }),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: BoxDecoration(
-                          color: _selectedPreset == i
-                              ? AzTheme.cardSurfaceColor(context)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(9),
-                          boxShadow: _selectedPreset == i
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(
-                                      alpha: isDark ? 0.28 : 0.06,
-                                    ),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          _presets[i].$1,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: _selectedPreset == i
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: _selectedPreset == i
-                                ? scheme.onSurface
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
+                AzAcousticWaveform(
+                  seedText: _sampleController.text,
+                  isPlaying: audio.isPlaying,
+                  isSlowMode: audio.isSlowMode,
+                  barCount: 36,
+                  height: 26,
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.bolt_rounded,
+                      size: 12,
+                      color: AzTheme.brandAccent(context),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        _telemetry,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AzTheme.monoMetricStyle(context, fontSize: 10.5),
                       ),
                     ),
-                  ),
+                  ],
+                ),
               ],
             ),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 11),
 
-          // 无边框柔和输入区
+          // 定制分段语料切换
+          AzSegmentedControl<int>(
+            expand: true,
+            selected: _selectedPreset,
+            segments: _presets.map((p) => (p.$1, p.$2, null)).toList(),
+            onChanged: (idx) => setState(() {
+              _selectedPreset = idx;
+              _sampleController.text = _presets[idx].$3;
+            }),
+          ),
+
+          const SizedBox(height: 9),
+
+          // 台词输入编辑窗
           TextField(
             controller: _sampleController,
-            maxLines: 3,
-            minLines: 3,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.55,
-              fontSize: 14,
+            maxLines: 2,
+            minLines: 2,
+            onChanged: (_) => setState(() {}),
+            style: TextStyle(
+              height: 1.45,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
+              color: scheme.onSurface,
             ),
             decoration: const InputDecoration(
-              hintText: '输入任意英文单词或句子试听真人感发音...',
+              hintText: '输入任意英文单词、连读短句或演讲台词即刻试听...',
             ),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 9),
 
-          // 底部音色 + 朗读一体化操作栏
+          // 定制弹出音色选择器 + 原速/慢听双动作
           Row(
             children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: AzTheme.elevatedSurfaceColor(context),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedVoice,
-                      isExpanded: true,
-                      borderRadius: BorderRadius.circular(16),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
-                      ),
-                      items: EdgeTtsClient.recommendedVoices.entries
-                          .map(
-                            (e) => DropdownMenuItem(
-                              value: e.key,
-                              child: Text(
-                                e.value,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        if (v != null) setState(() => _selectedVoice = v);
-                      },
-                    ),
-                  ),
+                child: AzPopupSelect<String>(
+                  expand: true,
+                  value: _selectedVoice,
+                  leadingIcon: Icons.graphic_eq_rounded,
+                  options: voiceOptions,
+                  selectedLabelBuilder: (key, full) {
+                    if (key.contains('Jenny')) return 'Jenny · 美音女声';
+                    if (key.contains('Guy')) return 'Guy · 美音男声';
+                    if (key.contains('Aria')) return 'Aria · 美音知性';
+                    if (key.contains('Sonia')) return 'Sonia · 英音女声';
+                    if (key.contains('Ryan')) return 'Ryan · 英音男声';
+                    return full;
+                  },
+                  onChanged: (v) => setState(() => _selectedVoice = v),
                 ),
               ),
-              const SizedBox(width: 10),
-              FilledButton.icon(
-                onPressed: _isSynthesizing ? null : _testSpeak,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 13,
-                  ),
-                ),
-                icon: _isSynthesizing
-                    ? SizedBox(
-                        width: 15,
-                        height: 15,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: scheme.surface,
-                        ),
-                      )
-                    : const Icon(Icons.play_arrow_rounded, size: 18),
-                label: const Text('试听'),
+              const SizedBox(width: 8),
+              AzKeycapButton(
+                variant: AzButtonVariant.secondary,
+                compact: false,
+                icon: Icons.hearing_rounded,
+                label: '慢听',
+                tooltip: '以缓慢听力模式（0.70x 原调）拆解连读',
+                loading: _isSynthesizing,
+                onPressed: () => _testSpeak(forceSlow: true),
+              ),
+              const SizedBox(width: 6),
+              AzKeycapButton(
+                variant: AzButtonVariant.primary,
+                icon: Icons.play_arrow_rounded,
+                label: '试听',
+                loading: _isSynthesizing,
+                onPressed: _testSpeak,
               ),
             ],
           ),
-
-          if (_lastTtsStatus != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _lastTtsStatus!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
         ],
       ),
     );

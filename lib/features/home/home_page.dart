@@ -2,165 +2,173 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/az_theme.dart';
+import '../../core/design/az_kit.dart';
 import '../../data/db/content_db.dart';
 import '../../data/db/database_providers.dart';
 import 'widgets/daily_word_card.dart';
+import 'widgets/home_speech_spotlight.dart';
 import 'widgets/module_bento_card.dart';
 import 'widgets/voice_lab_card.dart';
 
-class HomePage extends ConsumerStatefulWidget {
+/// 旗舰编辑风首页工作台：
+/// - 第一行：今日精研词卡（含例句试听与生词本联动）+ 声学语音试听室（含实时频谱示波窗）
+/// - 第二行：经典演讲双语精听精选 + 2x2 体系化学习课程矩阵
+class HomePage extends ConsumerWidget {
   const HomePage({super.key, this.initialFocusTts = false});
 
   final bool initialFocusTts;
 
   @override
-  ConsumerState<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends ConsumerState<HomePage> {
-  final _scrollController = ScrollController();
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(contentStatsProvider);
 
     return SingleChildScrollView(
-      controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(28, 12, 28, 16),
+      padding: const EdgeInsets.fromLTRB(16, 11, 16, 12),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. 首屏主舞台：左「今日编辑词卡 (60%)」+ 右「Voice Lab 试听台 (40%)」
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth >= 820) {
-                    return const IntrinsicHeight(
+          constraints: const BoxConstraints(maxWidth: 1140),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 820;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (isWide)
+                    const IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(flex: 6, child: DailyWordCard()),
-                          SizedBox(width: 20),
-                          Expanded(flex: 4, child: VoiceLabCard()),
+                          Expanded(flex: 58, child: DailyWordCard()),
+                          SizedBox(width: 12),
+                          Expanded(flex: 42, child: VoiceLabCard()),
                         ],
                       ),
-                    );
-                  }
-                  return const Column(
-                    children: [
-                      DailyWordCard(),
-                      SizedBox(height: 16),
-                      VoiceLabCard(),
-                    ],
-                  );
-                },
-              ),
+                    )
+                  else ...[
+                    const DailyWordCard(),
+                    const SizedBox(height: 12),
+                    const VoiceLabCard(),
+                  ],
 
-              const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
-              // 2. 四步系统学习路径（单排 4 列，在 1280x720 首屏完整呈现，零裁切零拥挤）
-              statsAsync.when(
-                loading: () => Container(
-                  height: 116,
-                  decoration: AzTheme.floatingCardDecoration(context),
-                  child: const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-                error: (err, _) => Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: AzTheme.floatingCardDecoration(context),
-                  child: Text('学习路径加载失败：$err'),
-                ),
-                data: (stats) => _buildLearningPathStrip(context, stats),
-              ),
-            ],
+                  if (isWide)
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Expanded(
+                            flex: 54,
+                            child: HomeSpeechSpotlightCard(),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 46,
+                            child: _buildMatrix(context, statsAsync),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    const HomeSpeechSpotlightCard(),
+                    const SizedBox(height: 12),
+                    _buildMatrix(context, statsAsync),
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _buildLearningPathStrip(BuildContext context, ContentStats stats) {
-    final steps = [
-      (
-        '01',
-        '音标与发音',
-        '${stats.letterCount} 字母 · ${stats.ipaCount} 国际音标',
-        Icons.record_voice_over_outlined,
-        '/phonetics',
+  Widget _buildMatrix(
+    BuildContext context,
+    AsyncValue<ContentStats> statsAsync,
+  ) {
+    return statsAsync.when(
+      loading: () => const AzSurfaceCard(
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       ),
-      (
-        '02',
-        '词性与语法',
-        '${stats.posCount} 大词性 · ${stats.grammarCount} 章语法',
-        Icons.menu_book_outlined,
-        '/grammar',
-      ),
-      (
-        '03',
-        '词汇与翻译',
-        '${stats.wordCount} 张词卡 · DeepSeek 陪练',
-        Icons.style_outlined,
-        '/vocabulary',
-      ),
-      (
-        '04',
-        '演讲与精听',
-        '${stats.speechCount} 篇演讲 · ${stats.blogCount} 篇博客',
-        Icons.headphones_outlined,
-        '/speeches',
-      ),
-    ];
+      error: (e, _) => AzSurfaceCard(child: Text('课程矩阵加载失败：$e')),
+      data: (s) {
+        final items = [
+          (
+            '01',
+            '字母与国际音标',
+            '口型舌位要领 · 双语例词跟读',
+            '${s.totalPhonetics} 音素',
+            Icons.graphic_eq_rounded,
+            '/phonetics',
+          ),
+          (
+            '02',
+            '八大词性与语法',
+            '句法骨架速查 · 章节打卡',
+            '${s.posCount + s.grammarCount} 专题',
+            Icons.menu_book_outlined,
+            '/grammar',
+          ),
+          (
+            '03',
+            '趣味词库与 AI 精译',
+            '词根联想 · DeepSeek 句型剖析',
+            '${s.wordCount} 核心词',
+            Icons.translate_rounded,
+            '/vocabulary',
+          ),
+          (
+            '04',
+            '缓慢听力与精读专栏',
+            '0.70x 原调慢听 · 方法论文章',
+            '${s.speechCount + s.blogCount} 篇目',
+            Icons.hearing_rounded,
+            '/listening',
+          ),
+        ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= 820) {
-          return Row(
-            children: [
-              for (var i = 0; i < steps.length; i++) ...[
-                if (i > 0) const SizedBox(width: 16),
-                Expanded(
-                  child: ModuleBentoCard(
-                    stepNumber: steps[i].$1,
-                    title: steps[i].$2,
-                    subtitle: steps[i].$3,
-                    icon: steps[i].$4,
-                    onTap: () => context.go(steps[i].$5),
-                  ),
-                ),
-              ],
-            ],
-          );
-        }
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: constraints.maxWidth >= 500 ? 2 : 1,
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            childAspectRatio: constraints.maxWidth >= 500 ? 2.1 : 3.2,
-          ),
-          itemCount: steps.length,
-          itemBuilder: (context, i) => ModuleBentoCard(
-            stepNumber: steps[i].$1,
-            title: steps[i].$2,
-            subtitle: steps[i].$3,
-            icon: steps[i].$4,
-            onTap: () => context.go(steps[i].$5),
-          ),
+        return Column(
+          children: [
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _tile(context, items[0])),
+                  const SizedBox(width: 12),
+                  Expanded(child: _tile(context, items[1])),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _tile(context, items[2])),
+                  const SizedBox(width: 12),
+                  Expanded(child: _tile(context, items[3])),
+                ],
+              ),
+            ),
+          ],
         );
       },
+    );
+  }
+
+  Widget _tile(
+    BuildContext context,
+    (String, String, String, String, IconData, String) item,
+  ) {
+    return ModuleBentoCard(
+      stepNumber: item.$1,
+      title: item.$2,
+      subtitle: item.$3,
+      metric: item.$4,
+      icon: item.$5,
+      onTap: () => context.go(item.$6),
     );
   }
 }
