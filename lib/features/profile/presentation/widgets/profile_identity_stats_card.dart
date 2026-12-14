@@ -544,7 +544,7 @@ class ProfileCollectionsCard extends ConsumerWidget {
                       const Center(child: CircularProgressIndicator()),
                   error: (e, _) => Center(child: Text('$e')),
                   data: (items) => items.isEmpty
-                      ? const Center(child: Text('暂无收藏生词，在首页或趣味词库点击星标即可同步'))
+                      ? const Center(child: Text('暂无收藏生词，在首页今日词卡点击星标即可同步'))
                       : ListView.separated(
                           padding: const EdgeInsets.all(12),
                           itemCount: items.length,

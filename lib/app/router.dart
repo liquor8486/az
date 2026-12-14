@@ -8,8 +8,7 @@ import '../features/listening/presentation/blog_page.dart';
 import '../features/listening/presentation/listening_center_page.dart';
 import '../features/listening/presentation/speeches_page.dart';
 import '../features/profile/presentation/profile_page.dart';
-import '../features/vocabulary/presentation/translator_page.dart';
-import '../features/vocabulary/presentation/vocabulary_page.dart';
+import '../features/translator/presentation/translator_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
 final initialRouteProvider = Provider<String>((ref) => '/home');
@@ -48,15 +47,12 @@ final azRouterProvider = Provider<GoRouter>((ref) {
                 const NoTransitionPage(child: GrammarPage()),
           ),
           GoRoute(
-            path: '/vocabulary',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: VocabularyPage()),
-          ),
-          GoRoute(
             path: '/translator',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: TranslatorPage()),
           ),
+          // 趣味词库工作坊按计划暂缓制作，旧路径安全跳转至今日工作台
+          GoRoute(path: '/vocabulary', redirect: (_, _) => '/home'),
           GoRoute(
             path: '/speeches',
             pageBuilder: (context, state) =>

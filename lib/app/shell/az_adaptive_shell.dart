@@ -62,19 +62,11 @@ final List<AzNavEntry> azStudioRoutes = [
     icon: Icons.menu_book_outlined,
     badgeBuilder: (s) => '${s.grammarCount}',
   ),
-  AzNavEntry(
-    path: '/vocabulary',
-    label: '趣味词库',
-    subtitle: '中英双解、趣味记忆钩子、词根拆解与生词掌握度同步',
-    group: '词汇与 AI',
-    icon: Icons.style_outlined,
-    badgeBuilder: (s) => '${s.wordCount}',
-  ),
   const AzNavEntry(
     path: '/translator',
     label: '精译与陪练',
     subtitle: 'DeepSeek 双语互译、句型语法剖析与 AI 口语对话导师',
-    group: '词汇与 AI',
+    group: '翻译与 AI',
     icon: Icons.translate_rounded,
   ),
   AzNavEntry(
@@ -135,8 +127,7 @@ class AzAdaptiveShell extends ConsumerWidget {
         location.startsWith('/grammar')) {
       return 1;
     }
-    if (location.startsWith('/vocabulary') ||
-        location.startsWith('/translator')) {
+    if (location.startsWith('/translator')) {
       return 2;
     }
     if (location.startsWith('/speeches') ||
@@ -248,7 +239,7 @@ class AzAdaptiveShell extends ConsumerWidget {
           const targets = [
             '/home',
             '/phonetics',
-            '/vocabulary',
+            '/translator',
             '/speeches',
             '/profile',
           ];
@@ -266,9 +257,9 @@ class AzAdaptiveShell extends ConsumerWidget {
             label: '基石',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.style_outlined, size: 20),
-            selectedIcon: Icon(Icons.style_rounded, size: 20),
-            label: '词汇',
+            icon: Icon(Icons.translate_rounded, size: 20),
+            selectedIcon: Icon(Icons.translate_rounded, size: 20),
+            label: '精译',
           ),
           const NavigationDestination(
             icon: Icon(Icons.headphones_outlined, size: 20),

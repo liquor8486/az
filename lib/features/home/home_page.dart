@@ -113,11 +113,11 @@ class HomePage extends ConsumerWidget {
           ),
           (
             '03',
-            '趣味词库与 AI 精译',
-            '词根联想 · DeepSeek 句型剖析',
-            '${s.wordCount} 核心词',
+            '双语精译与 AI 陪练',
+            'DeepSeek 互译 · 句法骨架拆解',
+            'AI 导师',
             Icons.translate_rounded,
-            '/vocabulary',
+            '/translator',
           ),
           (
             '04',
