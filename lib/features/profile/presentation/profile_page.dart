@@ -3,12 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/db/user_db.dart';
 import '../providers/profile_providers.dart';
-import 'widgets/profile_engine_sync_cards.dart';
 import 'widgets/profile_identity_stats_card.dart';
-import 'widgets/profile_preferences_card.dart';
-import 'widgets/update_check_card.dart';
 
-/// 模块化旗舰个人中心（拆分为 4 个高内聚子组件，单文件 < 120 行）
+/// 个人中心（专注个人资料、学习统计看板与收藏学习资产；全部系统与偏好设置已拆入独立 /settings 页面）
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
@@ -38,54 +35,24 @@ class ProfilePage extends ConsumerWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       if (constraints.maxWidth >= 820) {
-                        return Column(
-                          children: [
-                            IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(
-                                    flex: 58,
-                                    child: ProfileAnalyticsCard(
-                                      stats: stats,
-                                      dailyGoalMinutes:
-                                          profile.dailyGoalMinutes,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    flex: 42,
-                                    child: ProfileCollectionsCard(stats: stats),
-                                  ),
-                                ],
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 58,
+                                child: ProfileAnalyticsCard(
+                                  stats: stats,
+                                  dailyGoalMinutes: profile.dailyGoalMinutes,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      ProfilePreferencesCard(profile: profile),
-                                      const SizedBox(height: 14),
-                                      const ProfileLocalAiCard(),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      ProfileDataSyncCard(syncMeta: syncMeta),
-                                      const SizedBox(height: 14),
-                                      const UpdateCheckCard(),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                              const SizedBox(width: 14),
+                              Expanded(
+                                flex: 42,
+                                child: ProfileCollectionsCard(stats: stats),
+                              ),
+                            ],
+                          ),
                         );
                       }
 
@@ -98,14 +65,6 @@ class ProfilePage extends ConsumerWidget {
                           ),
                           const SizedBox(height: 14),
                           ProfileCollectionsCard(stats: stats),
-                          const SizedBox(height: 14),
-                          ProfilePreferencesCard(profile: profile),
-                          const SizedBox(height: 14),
-                          const ProfileLocalAiCard(),
-                          const SizedBox(height: 14),
-                          ProfileDataSyncCard(syncMeta: syncMeta),
-                          const SizedBox(height: 14),
-                          const UpdateCheckCard(),
                         ],
                       );
                     },

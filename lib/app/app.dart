@@ -20,10 +20,10 @@ class _AzAppState extends ConsumerState<AzApp> {
   @override
   void initState() {
     super.initState();
-    // 启动后异步静默查询 GitHub Releases 最新版本（不阻塞界面，失败静默忽略）
+    // 启动后读取包版本信息与「启动时自动检查更新」本地偏好（默认开启）
     Future.microtask(() {
       if (mounted) {
-        ref.read(appUpdateProvider.notifier).checkForUpdates(silent: true);
+        ref.read(appUpdateProvider.notifier).initializeOnStartup();
       }
     });
   }

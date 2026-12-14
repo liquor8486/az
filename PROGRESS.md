@@ -6,9 +6,9 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**Phase 0 + Phase 0.5（个人中心 & 可同步数据底座）已完成并发布 `v0.1.0` 双端预览版** ✅
-- **下一阶段**：**Phase 1（字母与音标 → 词性 → 语法）** ⏳（完成后补充应用截图至 `docs/screenshots/`）
-- **仓库状态**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；已配置 About 描述、Topics 标签、`CHANGELOG.md`、`CONTRIBUTING.md`，并发布 [`v0.1.0`](https://github.com/liquor8486/az/releases/tag/v0.1.0) 正式 Release）
+- **当前阶段**：**`v0.1.1` 已完成发布（独立六分组设置页 + 应用内 SHA-256 校验更新 + Editorial Acoustic Studio 全工作区）** ✅
+- **下一阶段**：**按需扩展教材词库 / 第二步云端自动同步（WebDAV）** ⏳
+- **仓库状态**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；已发布 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) Latest 正式版）
 - **本机路径**：`D:\T3code\az`
 
 | 阶段 | 模块范围 | 状态 |
@@ -16,6 +16,7 @@
 | **Phase 0** | Windows 环境搭建、工程骨架、`.env` 安全隔离、Drift 双库与种子数据、音频变速/缓慢听力引擎、Edge Neural TTS 缓存、DeepSeek 客户端、自适应壳与 Windows 编译运行验证 | ✅ 已完成 |
 | **Phase 0.5** | 可同步用户数据库（`az_user.db` v2：`syncId` / UTC `updatedAt` / 软删除 `deletedAt` / `deviceId`）、`UserSyncEngine`（`.azbackup.json` 白名单导出 + SHA-256 校验 + LWW 合并）、`CloudSyncTransport` 预留接口、整合「个人中心」模块（资料/统计/收藏记录/设置/备份互通） | ✅ 已完成 |
 | **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36 + Inno Setup 6，构建 Windows 安装包（`AZ-Setup-x64.exe`）+ 便携版（`AZ-windows-x64.zip`）+ Android（`AZ-android.apk`）+ `SHA256SUMS.txt` 四件套并发布 `v0.1.0` Release，适配 `%APPDATA%\AZ\.env` 用户可写配置，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md`、Issue 模板与 Social Preview | ✅ 已完成 |
+| **v0.1.1 设置拆分 & 应用内更新** | 拆分独立「设置」页六大分组（外观/音频/学习/AI/数据/关于与更新）、个人中心聚焦资料/统计/收藏、`package_info_plus` 动态读取包版本（移除硬编码版本号）、应用内流式下载安装包 + 进度/取消 + `SHA256SUMS.txt` 校验 + 自动拉起安装，构建并发布 `v0.1.1` 双端正式版并修正 `v0.1.0` 说明哈希 | ✅ 已完成 |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |

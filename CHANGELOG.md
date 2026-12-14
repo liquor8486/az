@@ -8,6 +8,20 @@
 
 ## [Unreleased]
 
+---
+
+## [v0.1.1] · 2026-12-14
+
+### 独立设置中心与应用内安全更新
+- **拆分独立「设置」页（`/settings`）与纯粹「个人中心」（`/profile`）**：
+  - 个人中心收口聚焦于 **个人资料、学习统计看板、收藏与学习记录** 三大个人学习资产模块。
+  - 新增独立「设置」入口（桌面侧栏、底栏快捷齿轮、移动端顶栏与个人中心快捷跳转），内部按标准划分为 **外观、音频、学习、AI、数据、关于与更新** 六大分组，完整承接并扩展全部既有设置项与本地存储语义。
+- **应用内流式下载更新、SHA-256 严格校验与自动拉起安装**（`lib/core/update/app_update_service.dart`）：
+  - 更新模块置于「设置 → 关于与更新」顶部，展示**当前版本、最新版本、上次检查时间**，并新增本地持久化的 **「启动时自动检查更新」** 开关（默认开启）及新版导航提示角标。
+  - 点击「下载更新」直接在应用内流式下载当前平台安装包（Windows：`AZ-Setup-x64.exe`；Android：`AZ-android.apk`），实时渲染进度条、`已下载 / 总大小` 并支持中途取消并清理临时文件。
+  - 下载完成后自动拉取该版本 `SHA256SUMS.txt` 比对文件 SHA-256；校验通过后自动拉起安装（Windows 启动安装向导，Android 通过 `FileProvider` 调起系统安装界面并兼容未知来源授权引导）；校验或下载失败均明确展示错误原因并支持一键重试。
+- **动态读取平台包版本号**：引入 `package_info_plus` 从平台包元数据动态读取真实版本与构建号，彻底移除写死的 `kAzAppVersion` 常量；`pubspec.yaml` 升级至 `0.1.1+2`。
+
 ### 视觉与全模块交互重构（Editorial Acoustic Studio）
 - **三层建筑光学界面与定制控件体系**（`lib/app/theme/az_theme.dart` + `lib/core/design/`）：
   - 建立 **外框 (`#F0F2F5` / `#0D0F12`) → 圆角内嵌工作台 (`#F8F9FB` / `#13161B`) → 瓷白/石板悬浮面板 (`#FFFFFF` / `#1A1E25`)** 三层亮度阶梯，全量采用 **1px 精密切割微边线**，并与 Windows 11 原生 DWM 标题栏零接缝同色融合。
@@ -61,5 +75,6 @@
 - 移除暂缓的 `ios/` 平台目录，聚焦 Windows 与 Android 双端体验。
 - 首次发布 Windows 免安装压缩包（`AZ-windows-x64.zip`）与 Android 安装包（`AZ-android.apk`），并在 README 提供始终指向最新版的固定下载直链。
 
-[Unreleased]: https://github.com/liquor8486/az/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/liquor8486/az/compare/v0.1.1...HEAD
+[v0.1.1]: https://github.com/liquor8486/az/compare/v0.1.0...v0.1.1
 [v0.1.0]: https://github.com/liquor8486/az/releases/tag/v0.1.0

@@ -95,9 +95,16 @@ final List<AzNavEntry> azStudioRoutes = [
   const AzNavEntry(
     path: '/profile',
     label: '个人中心',
-    subtitle: '学习统计看板、偏好设置、本机 API 配置与跨端备份互通',
-    group: '账户与数据',
+    subtitle: '个人资料、连续打卡与学习时长统计、生词与金句收藏资产',
+    group: '账户与系统',
     icon: Icons.person_outline_rounded,
+  ),
+  const AzNavEntry(
+    path: '/settings',
+    label: '设置',
+    subtitle: '外观主题、音频音色与倍速、每日学习目标、本机 AI 密钥、数据同步与软件更新',
+    group: '账户与系统',
+    icon: Icons.tune_rounded,
   ),
 ];
 
@@ -135,7 +142,9 @@ class AzAdaptiveShell extends ConsumerWidget {
         location.startsWith('/blog')) {
       return 3;
     }
-    if (location.startsWith('/profile')) return 4;
+    if (location.startsWith('/profile') || location.startsWith('/settings')) {
+      return 4;
+    }
     return 0;
   }
 
@@ -223,7 +232,9 @@ class AzAdaptiveShell extends ConsumerWidget {
             _MobileStageHeader(
               entry: current,
               isDark: isDark,
+              hasUpdate: hasUpdate,
               onToggleTheme: () => _toggleTheme(ref, isDark),
+              onOpenSettings: () => context.go('/settings'),
             ),
             Expanded(child: child),
             const GlobalMiniPlayer(dockedInStage: false),
@@ -481,10 +492,13 @@ class _DesktopStudioSidebar extends ConsumerWidget {
                         _SidebarNavTile(
                           entry: item,
                           selected: location.startsWith(item.path),
-                          badgeText:
-                              contentStats != null && item.badgeBuilder != null
-                              ? item.badgeBuilder!(contentStats!)
-                              : null,
+                          showDotBadge: item.path == '/settings' && hasUpdate,
+                          badgeText: item.path == '/settings' && hasUpdate
+                              ? 'NEW'
+                              : (contentStats != null &&
+                                        item.badgeBuilder != null
+                                    ? item.badgeBuilder!(contentStats!)
+                                    : null),
                           onTap: () => onNavigate(item.path),
                         ),
                     ],
@@ -495,14 +509,16 @@ class _DesktopStudioSidebar extends ConsumerWidget {
 
             const SizedBox(height: 8),
 
-            // 4. 底部个人资料与 AI 引擎入口
+            // 4. 底部个人资料与快捷设置入口
             _ProfileDockButton(
               nickname: profile?.nickname ?? 'AZ Learner',
               avatar: avatar,
-              selected: location.startsWith('/profile'),
+              selectedProfile: location.startsWith('/profile'),
+              selectedSettings: location.startsWith('/settings'),
               hasAiKey: hasAiKey,
               hasUpdate: hasUpdate,
-              onTap: () => onNavigate('/profile'),
+              onTapProfile: () => onNavigate('/profile'),
+              onTapSettings: () => onNavigate('/settings'),
             ),
           ],
         ),
@@ -517,11 +533,13 @@ class _SidebarNavTile extends StatefulWidget {
     required this.selected,
     required this.onTap,
     this.badgeText,
+    this.showDotBadge = false,
   });
 
   final AzNavEntry entry;
   final bool selected;
   final String? badgeText;
+  final bool showDotBadge;
   final VoidCallback onTap;
 
   @override
@@ -597,13 +615,27 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
                     ),
                   ),
                 ),
+                if (widget.showDotBadge) ...[
+                  Container(
+                    width: 6.5,
+                    height: 6.5,
+                    margin: const EdgeInsets.only(right: 5),
+                    decoration: BoxDecoration(
+                      color: accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
                 if (widget.badgeText != null)
                   Text(
                     widget.badgeText!,
                     style: AzTheme.monoMetricStyle(
                       context,
                       fontSize: 10.5,
-                      color: widget.selected
+                      fontWeight: widget.showDotBadge
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                      color: (widget.selected || widget.showDotBadge)
                           ? accent
                           : AzTheme.mutedTextColor(context),
                     ),
@@ -621,18 +653,22 @@ class _ProfileDockButton extends StatefulWidget {
   const _ProfileDockButton({
     required this.nickname,
     required this.avatar,
-    required this.selected,
+    required this.selectedProfile,
+    required this.selectedSettings,
     required this.hasAiKey,
     required this.hasUpdate,
-    required this.onTap,
+    required this.onTapProfile,
+    required this.onTapSettings,
   });
 
   final String nickname;
   final PresetAvatarOption avatar;
-  final bool selected;
+  final bool selectedProfile;
+  final bool selectedSettings;
   final bool hasAiKey;
   final bool hasUpdate;
-  final VoidCallback onTap;
+  final VoidCallback onTapProfile;
+  final VoidCallback onTapSettings;
 
   @override
   State<_ProfileDockButton> createState() => _ProfileDockButtonState();
@@ -645,110 +681,153 @@ class _ProfileDockButtonState extends State<_ProfileDockButton> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = AzTheme.isDark(context);
+    final accent = AzTheme.brandAccent(context);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: widget.selected || _hovered
-                ? AzTheme.cardSurfaceColor(context)
-                : AzTheme.cardSurfaceColor(
-                    context,
-                  ).withValues(alpha: isDark ? 0.55 : 0.72),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: widget.selected
-                  ? AzTheme.brandAccent(context).withValues(alpha: 0.5)
-                  : AzTheme.subtleBorderColor(context),
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
+    return Row(
+      children: [
+        Expanded(
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: GestureDetector(
+              onTap: widget.onTapProfile,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 130),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: widget.avatar.color.withValues(
-                    alpha: isDark ? 0.22 : 0.14,
+                  color: widget.selectedProfile || _hovered
+                      ? AzTheme.cardSurfaceColor(context)
+                      : AzTheme.cardSurfaceColor(
+                          context,
+                        ).withValues(alpha: isDark ? 0.55 : 0.72),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: widget.selectedProfile
+                        ? accent.withValues(alpha: 0.5)
+                        : AzTheme.subtleBorderColor(context),
                   ),
-                  borderRadius: BorderRadius.circular(8),
                 ),
-                alignment: Alignment.center,
-                child: Icon(
-                  widget.avatar.icon,
-                  size: 15,
-                  color: widget.avatar.color,
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      widget.nickname,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
+                    Container(
+                      width: 27,
+                      height: 27,
+                      decoration: BoxDecoration(
+                        color: widget.avatar.color.withValues(
+                          alpha: isDark ? 0.22 : 0.14,
+                        ),
+                        borderRadius: BorderRadius.circular(7.5),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        widget.avatar.icon,
+                        size: 14.5,
+                        color: widget.avatar.color,
                       ),
                     ),
-                    Row(
-                      children: [
-                        Container(
-                          width: 5.5,
-                          height: 5.5,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: widget.hasAiKey
-                                ? AzTheme.brandAccent(context)
-                                : AzTheme.warmAmber,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            widget.hasAiKey ? 'AI 引擎已就绪' : '个人中心 · 设置',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.nickname,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10.5,
-                              color: AzTheme.mutedTextColor(context),
+                              fontSize: 12.2,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
                             ),
                           ),
-                        ),
-                      ],
+                          Row(
+                            children: [
+                              Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: widget.hasAiKey
+                                      ? accent
+                                      : AzTheme.warmAmber,
+                                ),
+                              ),
+                              const SizedBox(width: 4.5),
+                              Expanded(
+                                child: Text(
+                                  '个人中心',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: AzTheme.mutedTextColor(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (widget.hasUpdate)
-                Container(
-                  width: 7,
-                  height: 7,
-                  margin: const EdgeInsets.only(right: 4),
-                  decoration: BoxDecoration(
-                    color: AzTheme.brandAccent(context),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              Icon(
-                Icons.unfold_more_rounded,
-                size: 15,
-                color: AzTheme.mutedTextColor(context),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 6),
+        Tooltip(
+          message: widget.hasUpdate ? '设置（发现新版本）' : '设置',
+          child: InkWell(
+            onTap: widget.onTapSettings,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              width: 38,
+              height: 43,
+              decoration: BoxDecoration(
+                color: widget.selectedSettings
+                    ? AzTheme.cardSurfaceColor(context)
+                    : AzTheme.cardSurfaceColor(
+                        context,
+                      ).withValues(alpha: isDark ? 0.55 : 0.72),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: widget.selectedSettings
+                      ? accent.withValues(alpha: 0.5)
+                      : AzTheme.subtleBorderColor(context),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    Icons.tune_rounded,
+                    size: 16.5,
+                    color: widget.selectedSettings
+                        ? accent
+                        : AzTheme.secondaryTextColor(context),
+                  ),
+                  if (widget.hasUpdate)
+                    Positioned(
+                      right: -3,
+                      top: -3,
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -852,12 +931,16 @@ class _MobileStageHeader extends StatelessWidget {
   const _MobileStageHeader({
     required this.entry,
     required this.isDark,
+    required this.hasUpdate,
     required this.onToggleTheme,
+    required this.onOpenSettings,
   });
 
   final AzNavEntry entry;
   final bool isDark;
+  final bool hasUpdate;
   final VoidCallback onToggleTheme;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -883,6 +966,14 @@ class _MobileStageHeader extends StatelessWidget {
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const Spacer(),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: '设置',
+            onPressed: onOpenSettings,
+            icon: hasUpdate
+                ? const Badge(child: Icon(Icons.tune_rounded, size: 19))
+                : const Icon(Icons.tune_rounded, size: 19),
+          ),
           IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: onToggleTheme,

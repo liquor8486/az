@@ -8,6 +8,7 @@ import '../features/listening/presentation/blog_page.dart';
 import '../features/listening/presentation/listening_center_page.dart';
 import '../features/listening/presentation/speeches_page.dart';
 import '../features/profile/presentation/profile_page.dart';
+import '../features/settings/presentation/settings_page.dart';
 import '../features/translator/presentation/translator_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
@@ -51,7 +52,6 @@ final azRouterProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: TranslatorPage()),
           ),
-          // 趣味词库工作坊按计划暂缓制作，旧路径安全跳转至今日工作台
           GoRoute(path: '/vocabulary', redirect: (_, _) => '/home'),
           GoRoute(
             path: '/speeches',
@@ -73,7 +73,15 @@ final azRouterProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: ProfilePage()),
           ),
-          GoRoute(path: '/settings', redirect: (_, _) => '/profile'),
+          GoRoute(
+            path: '/settings',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: SettingsPage(
+                initialSection: state.uri.queryParameters['section'],
+                autoStartUpdate: state.uri.queryParameters['autoupdate'] == '1',
+              ),
+            ),
+          ),
         ],
       ),
     ],

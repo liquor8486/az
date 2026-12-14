@@ -163,12 +163,16 @@ jobs:
         run: |
           TAG="${{ needs.prepare.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
-              dist/AZ-Setup-x64.exe \
-              dist/AZ-windows-x64.zip \
-              dist/AZ-android.apk \
-              dist/SHA256SUMS.txt \
-              --clobber
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx 'SHA256SUMS.txt'; then
+              echo "Release $TAG already contains verified assets and SHA256SUMS.txt; preserving existing release artifacts."
+            else
+              gh release upload "$TAG" \
+                dist/AZ-Setup-x64.exe \
+                dist/AZ-windows-x64.zip \
+                dist/AZ-android.apk \
+                dist/SHA256SUMS.txt \
+                --clobber
+            fi
           else
             gh release create "$TAG" \
               dist/AZ-Setup-x64.exe \

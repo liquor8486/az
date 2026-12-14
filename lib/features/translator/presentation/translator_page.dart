@@ -201,7 +201,7 @@ class _TranslatorPageState extends ConsumerState<TranslatorPage> {
                   variant: AzButtonVariant.secondary,
                   icon: Icons.key_rounded,
                   label: '配置 Key',
-                  onPressed: () => context.go('/profile'),
+                  onPressed: () => context.go('/settings?section=ai'),
                 ),
               ],
             ],

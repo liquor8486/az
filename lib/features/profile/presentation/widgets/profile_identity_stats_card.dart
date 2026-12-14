@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/az_theme.dart';
 import '../../../../core/design/az_kit.dart';
+import '../../../../core/update/app_update_service.dart';
 import '../../../../data/db/database_providers.dart';
 import '../../../../data/db/user_db.dart';
 import '../../providers/profile_providers.dart';
@@ -168,6 +170,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
     final avatar = resolvePresetAvatar(profile.avatarValue);
     final scheme = Theme.of(context).colorScheme;
     final isDark = AzTheme.isDark(context);
+    final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
 
     return AzSurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -242,6 +245,15 @@ class ProfileIdentityBanner extends ConsumerWidget {
             icon: Icons.edit_outlined,
             label: '编辑资料',
             onPressed: () => _showEditDialog(context, ref),
+          ),
+          const SizedBox(width: 8),
+          AzKeycapButton(
+            variant: hasUpdate
+                ? AzButtonVariant.accent
+                : AzButtonVariant.secondary,
+            icon: Icons.tune_rounded,
+            label: hasUpdate ? '设置 · 有新版' : '设置',
+            onPressed: () => context.go('/settings'),
           ),
         ],
       ),
@@ -399,7 +411,7 @@ class ProfileAnalyticsCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
-                    height: 68,
+                    height: 76,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: stats.last7Days.map((pt) {

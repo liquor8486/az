@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="az_updates" path="az_updates/" />
+    <external-cache-path name="az_ext_updates" path="az_updates/" />
+    <files-path name="az_files" path="." />
+</paths>

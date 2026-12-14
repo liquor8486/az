@@ -4,7 +4,7 @@
 
 <h1>AZ English Learning</h1>
 
-<p>当前版本 v0.1.0 · Windows / Android · MIT 开源</p>
+<p>当前版本 v0.1.1 · Windows / Android · MIT 开源</p>
 
 <p><strong>从 A 到 Z 系统学好英语 —— 一套代码支持 Windows 与 Android 的跨平台开源英语学习软件</strong></p>
 
@@ -26,7 +26,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-success" alt="Platforms" />
-  <a href="https://github.com/liquor8486/az/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0-0d9488" alt="Latest Release" /></a>
+  <a href="https://github.com/liquor8486/az/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.1-0d9488" alt="Latest Release" /></a>
 </p>
 
 </div>
@@ -57,13 +57,13 @@
 
 ---
 
-## 个人中心、学习看板与 PC / Android 跨端数据互通
+## 个人中心与独立设置中心（跨端互通 + 应用内 SHA-256 校验更新）
 
-在 **个人中心** 一站式管理个人资料、连续打卡与学习时长统计、近 7 天学习趋势、收藏与记录明细、明暗主题及音频偏好：
-
-- **跨端数据互通（`.azbackup.json`）**：白名单导出 5 张同步表并附带 **SHA-256 校验和**；导入前展示 **Dry-Run 变更预览**，单事务按 **LWW（最新 UTC 时间戳胜出）** 合并并正确传播软删除墓碑。
-- **本机隐私严格隔离**：DeepSeek API Key 仅保存在本机（Windows 写入用户可写目录 `%APPDATA%\AZ\.env`，Android 存于设备私有存储），绝不进入备份文件、绝不上传或云同步。
-- **应用内检查更新**：启动时后台静默查询 GitHub Releases 最新正式版，有新版时在导航角标与个人中心提示并提供对应平台下载直链。
+- **个人中心（专注学习资产）**：聚合个人资料、连续打卡与学习时长统计、近 7 天学习趋势以及生词本、收藏金句、专题进度与学习流水。
+- **独立设置中心（六大标准分组）**：清晰划分为 **外观、音频、学习、AI、数据、关于与更新**：
+  - **跨端数据互通（`.azbackup.json`）**：白名单导出 5 张同步表并附带 **SHA-256 校验和**；导入前展示 **Dry-Run 变更预览**，单事务按 **LWW（最新 UTC 时间戳胜出）** 合并并正确传播软删除墓碑。
+  - **本机隐私严格隔离**：DeepSeek API Key 仅保存在本机（Windows 写入用户可写目录 `%APPDATA%\AZ\.env`，Android 存于设备私有存储），绝不进入备份文件、绝不上传或云同步。
+  - **应用内下载校验与自动拉起安装**：启动时可自动静默查询 GitHub Releases 最新正式版；点击「下载更新」直接在应用内流式下载对应平台安装包（实时进度条与取消支持），自动比对 `SHA256SUMS.txt` 校验 SHA-256 后拉起安装程序。
 
 <img src="docs/screenshots/desktop-profile.png" alt="AZ 个人中心：资料卡、学习统计看板与收藏记录" width="100%" />
 
@@ -87,8 +87,8 @@
 
 Edge Neural TTS 真人感读音**开箱即用，无需任何配置**。  
 如需使用「句子翻译」与「AI 对话」功能：
-- **Windows 桌面端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中填入 Key 并点击 **保存到本机**（自动写入用户可写目录 `%APPDATA%\AZ\.env`，无需修改安装目录；也可参考 [`.env.example`](.env.example) 手动编辑该文件）。
-- **Android 移动端**：打开 App → 进入 **个人中心** → 在「DeepSeek API 本机配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不导出、绝不同步、绝不上传）。
+- **Windows 桌面端**：打开 App → 进入 **设置 → AI** → 在「DeepSeek 本机配置」中填入 Key 并点击 **保存到本机**（自动写入用户可写目录 `%APPDATA%\AZ\.env`，无需修改安装目录；也可参考 [`.env.example`](.env.example) 手动编辑该文件）。
+- **Android 移动端**：打开 App → 进入 **设置 → AI** → 在「DeepSeek 本机配置」中输入 Key 并点击 **保存到本机**（仅保存在你的设备本地，绝不导出、绝不同步、绝不上传）。
 
 详细操作请参阅 [**使用说明**](docs/使用说明.md) 与 [**已知问题**](docs/已知问题.md)。
 

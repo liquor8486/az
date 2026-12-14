@@ -661,13 +661,17 @@ class AzEyebrow extends StatelessWidget {
           ),
           const SizedBox(width: 6),
         ],
-        Text(
-          text.toUpperCase(),
-          style: TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.25,
-            color: fg,
+        Flexible(
+          child: Text(
+            text.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.25,
+              color: fg,
+            ),
           ),
         ),
       ],
