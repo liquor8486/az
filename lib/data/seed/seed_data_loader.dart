@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
 
 import '../db/content_db.dart';
+import '../lexicon/core_lexicon_loader.dart';
 
 /// 负责首次启动加载预置精选内容，并提供后续内容扩展包（JSON）的导入能力。
 class SeedDataLoader {
@@ -22,27 +23,36 @@ class SeedDataLoader {
   }
 
   Future<void> _runSeedIfNeeded(AssetBundle bundle) async {
-    final installed = await _db.getMeta(_seedVersionMetaKey);
-    if (installed == currentSeedVersion) {
-      return;
+    try {
+      final installed = await _db.getMeta(_seedVersionMetaKey);
+      if (installed != currentSeedVersion) {
+        final phoneticsJson = await bundle.loadString(
+          'assets/seed/phonetics.json',
+        );
+        final posJson = await bundle.loadString(
+          'assets/seed/parts_of_speech.json',
+        );
+        final grammarJson = await bundle.loadString('assets/seed/grammar.json');
+        final speechesJson = await bundle.loadString(
+          'assets/seed/speeches.json',
+        );
+        final blogsJson = await bundle.loadString('assets/seed/blogs.json');
+
+        await _db.transaction(() async {
+          await _importPhonetics(jsonDecode(phoneticsJson) as List<dynamic>);
+          await _importPartsOfSpeech(jsonDecode(posJson) as List<dynamic>);
+          await _importGrammar(jsonDecode(grammarJson) as List<dynamic>);
+          await _importSpeeches(jsonDecode(speechesJson) as List<dynamic>);
+          await _importBlogs(jsonDecode(blogsJson) as List<dynamic>);
+          await _db.setMeta(_seedVersionMetaKey, currentSeedVersion);
+        });
+      }
+
+      // 独立版本控制的离线核心词库（ECDICT 2000 词），仅刷新 az_content.db，不触碰 az_user.db 进度
+      await CoreLexiconLoader(_db).ensureLoaded(bundle: bundle);
+    } finally {
+      _inFlight = null;
     }
-
-    final phoneticsJson = await bundle.loadString('assets/seed/phonetics.json');
-    final posJson = await bundle.loadString('assets/seed/parts_of_speech.json');
-    final grammarJson = await bundle.loadString('assets/seed/grammar.json');
-    final wordsJson = await bundle.loadString('assets/seed/words.json');
-    final speechesJson = await bundle.loadString('assets/seed/speeches.json');
-    final blogsJson = await bundle.loadString('assets/seed/blogs.json');
-
-    await _db.transaction(() async {
-      await _importPhonetics(jsonDecode(phoneticsJson) as List<dynamic>);
-      await _importPartsOfSpeech(jsonDecode(posJson) as List<dynamic>);
-      await _importGrammar(jsonDecode(grammarJson) as List<dynamic>);
-      await _importWords(jsonDecode(wordsJson) as List<dynamic>);
-      await _importSpeeches(jsonDecode(speechesJson) as List<dynamic>);
-      await _importBlogs(jsonDecode(blogsJson) as List<dynamic>);
-      await _db.setMeta(_seedVersionMetaKey, currentSeedVersion);
-    });
   }
 
   /// 扩展导入接口：支持后续导入外部 JSON 内容包（可包含任意模块子集）
@@ -205,24 +215,45 @@ class SeedDataLoader {
   Future<void> _importWords(List<dynamic> items) async {
     for (var i = 0; i < items.length; i++) {
       final map = items[i] as Map<String, dynamic>;
-      final wordText = map['word'] as String;
+      final wordText = (map['word'] as String).trim().toLowerCase();
       final existing = await (_db.select(
         _db.words,
       )..where((t) => t.word.equals(wordText))).getSingleOrNull();
+      final phoneticText =
+          (map['phonetic'] as String?) ?? (map['phonetic_us'] as String?) ?? '';
+      final posList = (map['pos'] as List<dynamic>?) ?? const <dynamic>[];
+      final partOfSpeech =
+          (map['part_of_speech'] as String?) ??
+          posList.map((e) => e.toString()).join(' / ');
+      final examTags =
+          (map['exam_tags'] as String?) ?? (map['level'] as String?) ?? 'CET4';
 
       int wordId;
       if (existing != null) {
         wordId = existing.id;
         await (_db.update(_db.words)..where((t) => t.id.equals(wordId))).write(
           WordsCompanion(
-            phoneticUs: Value((map['phonetic_us'] as String?) ?? ''),
-            phoneticUk: Value((map['phonetic_uk'] as String?) ?? ''),
-            posTagsJson: Value(jsonEncode(map['pos'] ?? const <dynamic>[])),
-            enDefinition: Value(map['en_definition'] as String),
-            cnDefinition: Value(map['cn_definition'] as String),
+            phonetic: Value(phoneticText),
+            phoneticUs: Value((map['phonetic_us'] as String?) ?? phoneticText),
+            phoneticUk: Value((map['phonetic_uk'] as String?) ?? phoneticText),
+            partOfSpeech: Value(partOfSpeech),
+            posTagsJson: Value(jsonEncode(posList)),
+            enDefinition: Value((map['en_definition'] as String?) ?? ''),
+            cnDefinition: Value(
+              (map['cn_definition'] as String?) ??
+                  (map['meaning_zh'] as String?) ??
+                  '',
+            ),
+            examTags: Value(examTags),
+            exampleEn: Value((map['example_en'] as String?) ?? ''),
+            exampleZh: Value((map['example_zh'] as String?) ?? ''),
             funMnemonic: Value((map['fun_mnemonic'] as String?) ?? ''),
-            memoryTips: Value((map['memory_tips'] as String?) ?? ''),
-            level: Value((map['level'] as String?) ?? 'A1'),
+            memoryTips: Value(
+              (map['memory_tips'] as String?) ??
+                  (map['memory_tip'] as String?) ??
+                  '',
+            ),
+            level: Value(examTags),
             frequencyRank: Value((map['frequency_rank'] as int?) ?? (i + 1)),
           ),
         );
@@ -235,14 +266,30 @@ class SeedDataLoader {
             .insert(
               WordsCompanion.insert(
                 word: wordText,
-                phoneticUs: Value((map['phonetic_us'] as String?) ?? ''),
-                phoneticUk: Value((map['phonetic_uk'] as String?) ?? ''),
-                posTagsJson: Value(jsonEncode(map['pos'] ?? const <dynamic>[])),
-                enDefinition: map['en_definition'] as String,
-                cnDefinition: map['cn_definition'] as String,
+                phonetic: Value(phoneticText),
+                phoneticUs: Value(
+                  (map['phonetic_us'] as String?) ?? phoneticText,
+                ),
+                phoneticUk: Value(
+                  (map['phonetic_uk'] as String?) ?? phoneticText,
+                ),
+                partOfSpeech: Value(partOfSpeech),
+                posTagsJson: Value(jsonEncode(posList)),
+                enDefinition: Value((map['en_definition'] as String?) ?? ''),
+                cnDefinition:
+                    (map['cn_definition'] as String?) ??
+                    (map['meaning_zh'] as String?) ??
+                    '',
+                examTags: Value(examTags),
+                exampleEn: Value((map['example_en'] as String?) ?? ''),
+                exampleZh: Value((map['example_zh'] as String?) ?? ''),
                 funMnemonic: Value((map['fun_mnemonic'] as String?) ?? ''),
-                memoryTips: Value((map['memory_tips'] as String?) ?? ''),
-                level: Value((map['level'] as String?) ?? 'A1'),
+                memoryTips: Value(
+                  (map['memory_tips'] as String?) ??
+                      (map['memory_tip'] as String?) ??
+                      '',
+                ),
+                level: Value(examTags),
                 frequencyRank: Value(
                   (map['frequency_rank'] as int?) ?? (i + 1),
                 ),

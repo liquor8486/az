@@ -30,12 +30,22 @@ class ContentDatabase extends _$ContentDatabase {
   ContentDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(words, words.phonetic);
+        await m.addColumn(words, words.partOfSpeech);
+        await m.addColumn(words, words.examTags);
+        await m.addColumn(words, words.exampleEn);
+        await m.addColumn(words, words.exampleZh);
+        await m.addColumn(words, words.lexiconVersion);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -106,6 +116,34 @@ class ContentDatabase extends _$ContentDatabase {
     return (select(
       words,
     )..orderBy([(t) => OrderingTerm.asc(t.frequencyRank)])).get();
+  }
+
+  Future<int> getWordCount() async {
+    final result = await customSelect('SELECT COUNT(*) AS c FROM words')
+        .getSingle();
+    return result.read<int>('c');
+  }
+
+  Future<Word?> findWordByText(String wordText) {
+    final normalized = wordText.trim().toLowerCase();
+    return (select(
+      words,
+    )..where((t) => t.word.equals(normalized))).getSingleOrNull();
+  }
+
+  Future<List<Word>> getWordsPage({
+    int limit = 50,
+    int offset = 0,
+    String? examTag,
+  }) {
+    final query = select(words);
+    if (examTag != null && examTag.trim().isNotEmpty) {
+      query.where((t) => t.examTags.contains(examTag.trim()));
+    }
+    query
+      ..orderBy([(t) => OrderingTerm.asc(t.frequencyRank)])
+      ..limit(limit, offset: offset);
+    return query.get();
   }
 
   Future<List<WordExample>> getExamplesForWord(int wordId) {

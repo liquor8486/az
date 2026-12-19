@@ -64,31 +64,49 @@ class GrammarChapters extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
-/// 单词主表
+/// 单词主表（离线词库内容，随词库版本升级；用户学习进度独立存于 az_user.db）
 class Words extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get word => text().unique()();
+
+  /// 标准音标（如 /ɪɡˈzɑːmpl/）
+  TextColumn get phonetic => text().withDefault(const Constant(''))();
   TextColumn get phoneticUs => text().withDefault(const Constant(''))();
   TextColumn get phoneticUk => text().withDefault(const Constant(''))();
+
+  /// 词性展示串（如 "n. / v."）
+  TextColumn get partOfSpeech => text().withDefault(const Constant(''))();
 
   /// JSON 数组: ["n.", "v."]
   TextColumn get posTagsJson => text().withDefault(const Constant('[]'))();
 
-  /// 英文释义
-  TextColumn get enDefinition => text()();
+  /// 英文释义（可选）
+  TextColumn get enDefinition => text().withDefault(const Constant(''))();
 
   /// 中文释义
   TextColumn get cnDefinition => text()();
 
-  /// 趣味记忆法
+  /// 四六级/考试标记，如 'CET4' | 'CET6' | 'CET4/CET6'
+  TextColumn get examTags => text().withDefault(const Constant(''))();
+
+  /// 例句英文（第 2 步留空，第 3 步补充）
+  TextColumn get exampleEn => text().withDefault(const Constant(''))();
+
+  /// 例句中文（第 2 步留空，第 3 步补充）
+  TextColumn get exampleZh => text().withDefault(const Constant(''))();
+
+  /// 趣味记忆法（第 2 步留空，第 3 步补充）
   TextColumn get funMnemonic => text().withDefault(const Constant(''))();
 
-  /// 记忆技巧（词根词缀/联想/对比等）
+  /// 记忆技巧（第 2 步留空，第 3 步补充）
   TextColumn get memoryTips => text().withDefault(const Constant(''))();
 
-  /// 难度/词书标签，如 'A1' | 'CET4' | 'IELTS'
-  TextColumn get level => text().withDefault(const Constant('A1'))();
+  /// 难度/词书标签（兼容既有读取方，与 examTags 保持同步）
+  TextColumn get level => text().withDefault(const Constant('CET4'))();
   IntColumn get frequencyRank => integer().withDefault(const Constant(9999))();
+
+  /// 所属词库版本号（如 '2026.12.1'）
+  TextColumn get lexiconVersion => text().withDefault(const Constant(''))();
 
   TextColumn get audioUsUrl => text().nullable()();
   TextColumn get audioUkUrl => text().nullable()();

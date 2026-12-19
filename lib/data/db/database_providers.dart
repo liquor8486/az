@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../lexicon/core_lexicon_loader.dart';
 import '../seed/seed_data_loader.dart';
 import 'content_db.dart';
 import 'user_db.dart';
@@ -18,6 +19,22 @@ final userDbProvider = Provider<UserDatabase>((ref) {
 
 final seedLoaderProvider = Provider<SeedDataLoader>((ref) {
   return SeedDataLoader(ref.watch(contentDbProvider));
+});
+
+final coreLexiconLoaderProvider = Provider<CoreLexiconLoader>((ref) {
+  return CoreLexiconLoader(ref.watch(contentDbProvider));
+});
+
+final lexiconVersionProvider = FutureProvider<String?>((ref) async {
+  final loader = ref.watch(coreLexiconLoaderProvider);
+  await loader.ensureLoaded();
+  return loader.getInstalledVersion();
+});
+
+final lexiconWordCountProvider = FutureProvider<int>((ref) async {
+  final loader = ref.watch(coreLexiconLoaderProvider);
+  await loader.ensureLoaded();
+  return ref.watch(contentDbProvider).getWordCount();
 });
 
 final contentStatsProvider = FutureProvider<ContentStats>((ref) async {

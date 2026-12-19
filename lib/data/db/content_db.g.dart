@@ -1649,6 +1649,18 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _phoneticMeta = const VerificationMeta(
+    'phonetic',
+  );
+  @override
+  late final GeneratedColumn<String> phonetic = GeneratedColumn<String>(
+    'phonetic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _phoneticUsMeta = const VerificationMeta(
     'phoneticUs',
   );
@@ -1667,6 +1679,18 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
   @override
   late final GeneratedColumn<String> phoneticUk = GeneratedColumn<String>(
     'phonetic_uk',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _partOfSpeechMeta = const VerificationMeta(
+    'partOfSpeech',
+  );
+  @override
+  late final GeneratedColumn<String> partOfSpeech = GeneratedColumn<String>(
+    'part_of_speech',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -1694,7 +1718,8 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     aliasedName,
     false,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _cnDefinitionMeta = const VerificationMeta(
     'cnDefinition',
@@ -1706,6 +1731,42 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examTagsMeta = const VerificationMeta(
+    'examTags',
+  );
+  @override
+  late final GeneratedColumn<String> examTags = GeneratedColumn<String>(
+    'exam_tags',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _exampleEnMeta = const VerificationMeta(
+    'exampleEn',
+  );
+  @override
+  late final GeneratedColumn<String> exampleEn = GeneratedColumn<String>(
+    'example_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _exampleZhMeta = const VerificationMeta(
+    'exampleZh',
+  );
+  @override
+  late final GeneratedColumn<String> exampleZh = GeneratedColumn<String>(
+    'example_zh',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _funMnemonicMeta = const VerificationMeta(
     'funMnemonic',
@@ -1739,7 +1800,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('A1'),
+    defaultValue: const Constant('CET4'),
   );
   static const VerificationMeta _frequencyRankMeta = const VerificationMeta(
     'frequencyRank',
@@ -1752,6 +1813,18 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(9999),
+  );
+  static const VerificationMeta _lexiconVersionMeta = const VerificationMeta(
+    'lexiconVersion',
+  );
+  @override
+  late final GeneratedColumn<String> lexiconVersion = GeneratedColumn<String>(
+    'lexicon_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _audioUsUrlMeta = const VerificationMeta(
     'audioUsUrl',
@@ -1791,15 +1864,21 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
   List<GeneratedColumn> get $columns => [
     id,
     word,
+    phonetic,
     phoneticUs,
     phoneticUk,
+    partOfSpeech,
     posTagsJson,
     enDefinition,
     cnDefinition,
+    examTags,
+    exampleEn,
+    exampleZh,
     funMnemonic,
     memoryTips,
     level,
     frequencyRank,
+    lexiconVersion,
     audioUsUrl,
     audioUkUrl,
     createdAt,
@@ -1827,6 +1906,12 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
     } else if (isInserting) {
       context.missing(_wordMeta);
     }
+    if (data.containsKey('phonetic')) {
+      context.handle(
+        _phoneticMeta,
+        phonetic.isAcceptableOrUnknown(data['phonetic']!, _phoneticMeta),
+      );
+    }
     if (data.containsKey('phonetic_us')) {
       context.handle(
         _phoneticUsMeta,
@@ -1837,6 +1922,15 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
       context.handle(
         _phoneticUkMeta,
         phoneticUk.isAcceptableOrUnknown(data['phonetic_uk']!, _phoneticUkMeta),
+      );
+    }
+    if (data.containsKey('part_of_speech')) {
+      context.handle(
+        _partOfSpeechMeta,
+        partOfSpeech.isAcceptableOrUnknown(
+          data['part_of_speech']!,
+          _partOfSpeechMeta,
+        ),
       );
     }
     if (data.containsKey('pos_tags_json')) {
@@ -1856,8 +1950,6 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
           _enDefinitionMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_enDefinitionMeta);
     }
     if (data.containsKey('cn_definition')) {
       context.handle(
@@ -1869,6 +1961,24 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
       );
     } else if (isInserting) {
       context.missing(_cnDefinitionMeta);
+    }
+    if (data.containsKey('exam_tags')) {
+      context.handle(
+        _examTagsMeta,
+        examTags.isAcceptableOrUnknown(data['exam_tags']!, _examTagsMeta),
+      );
+    }
+    if (data.containsKey('example_en')) {
+      context.handle(
+        _exampleEnMeta,
+        exampleEn.isAcceptableOrUnknown(data['example_en']!, _exampleEnMeta),
+      );
+    }
+    if (data.containsKey('example_zh')) {
+      context.handle(
+        _exampleZhMeta,
+        exampleZh.isAcceptableOrUnknown(data['example_zh']!, _exampleZhMeta),
+      );
     }
     if (data.containsKey('fun_mnemonic')) {
       context.handle(
@@ -1897,6 +2007,15 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
         frequencyRank.isAcceptableOrUnknown(
           data['frequency_rank']!,
           _frequencyRankMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lexicon_version')) {
+      context.handle(
+        _lexiconVersionMeta,
+        lexiconVersion.isAcceptableOrUnknown(
+          data['lexicon_version']!,
+          _lexiconVersionMeta,
         ),
       );
     }
@@ -1941,6 +2060,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
         DriftSqlType.string,
         data['${effectivePrefix}word'],
       )!,
+      phonetic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phonetic'],
+      )!,
       phoneticUs: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}phonetic_us'],
@@ -1948,6 +2071,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
       phoneticUk: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}phonetic_uk'],
+      )!,
+      partOfSpeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}part_of_speech'],
       )!,
       posTagsJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1960,6 +2087,18 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
       cnDefinition: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}cn_definition'],
+      )!,
+      examTags: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_tags'],
+      )!,
+      exampleEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}example_en'],
+      )!,
+      exampleZh: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}example_zh'],
       )!,
       funMnemonic: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1976,6 +2115,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
       frequencyRank: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}frequency_rank'],
+      )!,
+      lexiconVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lexicon_version'],
       )!,
       audioUsUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2001,42 +2144,66 @@ class $WordsTable extends Words with TableInfo<$WordsTable, Word> {
 class Word extends DataClass implements Insertable<Word> {
   final int id;
   final String word;
+
+  /// 标准音标（如 /ɪɡˈzɑːmpl/）
+  final String phonetic;
   final String phoneticUs;
   final String phoneticUk;
+
+  /// 词性展示串（如 "n. / v."）
+  final String partOfSpeech;
 
   /// JSON 数组: ["n.", "v."]
   final String posTagsJson;
 
-  /// 英文释义
+  /// 英文释义（可选）
   final String enDefinition;
 
   /// 中文释义
   final String cnDefinition;
 
-  /// 趣味记忆法
+  /// 四六级/考试标记，如 'CET4' | 'CET6' | 'CET4/CET6'
+  final String examTags;
+
+  /// 例句英文（第 2 步留空，第 3 步补充）
+  final String exampleEn;
+
+  /// 例句中文（第 2 步留空，第 3 步补充）
+  final String exampleZh;
+
+  /// 趣味记忆法（第 2 步留空，第 3 步补充）
   final String funMnemonic;
 
-  /// 记忆技巧（词根词缀/联想/对比等）
+  /// 记忆技巧（第 2 步留空，第 3 步补充）
   final String memoryTips;
 
-  /// 难度/词书标签，如 'A1' | 'CET4' | 'IELTS'
+  /// 难度/词书标签（兼容既有读取方，与 examTags 保持同步）
   final String level;
   final int frequencyRank;
+
+  /// 所属词库版本号（如 '2026.12.1'）
+  final String lexiconVersion;
   final String? audioUsUrl;
   final String? audioUkUrl;
   final DateTime createdAt;
   const Word({
     required this.id,
     required this.word,
+    required this.phonetic,
     required this.phoneticUs,
     required this.phoneticUk,
+    required this.partOfSpeech,
     required this.posTagsJson,
     required this.enDefinition,
     required this.cnDefinition,
+    required this.examTags,
+    required this.exampleEn,
+    required this.exampleZh,
     required this.funMnemonic,
     required this.memoryTips,
     required this.level,
     required this.frequencyRank,
+    required this.lexiconVersion,
     this.audioUsUrl,
     this.audioUkUrl,
     required this.createdAt,
@@ -2046,15 +2213,21 @@ class Word extends DataClass implements Insertable<Word> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['word'] = Variable<String>(word);
+    map['phonetic'] = Variable<String>(phonetic);
     map['phonetic_us'] = Variable<String>(phoneticUs);
     map['phonetic_uk'] = Variable<String>(phoneticUk);
+    map['part_of_speech'] = Variable<String>(partOfSpeech);
     map['pos_tags_json'] = Variable<String>(posTagsJson);
     map['en_definition'] = Variable<String>(enDefinition);
     map['cn_definition'] = Variable<String>(cnDefinition);
+    map['exam_tags'] = Variable<String>(examTags);
+    map['example_en'] = Variable<String>(exampleEn);
+    map['example_zh'] = Variable<String>(exampleZh);
     map['fun_mnemonic'] = Variable<String>(funMnemonic);
     map['memory_tips'] = Variable<String>(memoryTips);
     map['level'] = Variable<String>(level);
     map['frequency_rank'] = Variable<int>(frequencyRank);
+    map['lexicon_version'] = Variable<String>(lexiconVersion);
     if (!nullToAbsent || audioUsUrl != null) {
       map['audio_us_url'] = Variable<String>(audioUsUrl);
     }
@@ -2069,15 +2242,21 @@ class Word extends DataClass implements Insertable<Word> {
     return WordsCompanion(
       id: Value(id),
       word: Value(word),
+      phonetic: Value(phonetic),
       phoneticUs: Value(phoneticUs),
       phoneticUk: Value(phoneticUk),
+      partOfSpeech: Value(partOfSpeech),
       posTagsJson: Value(posTagsJson),
       enDefinition: Value(enDefinition),
       cnDefinition: Value(cnDefinition),
+      examTags: Value(examTags),
+      exampleEn: Value(exampleEn),
+      exampleZh: Value(exampleZh),
       funMnemonic: Value(funMnemonic),
       memoryTips: Value(memoryTips),
       level: Value(level),
       frequencyRank: Value(frequencyRank),
+      lexiconVersion: Value(lexiconVersion),
       audioUsUrl: audioUsUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(audioUsUrl),
@@ -2096,15 +2275,21 @@ class Word extends DataClass implements Insertable<Word> {
     return Word(
       id: serializer.fromJson<int>(json['id']),
       word: serializer.fromJson<String>(json['word']),
+      phonetic: serializer.fromJson<String>(json['phonetic']),
       phoneticUs: serializer.fromJson<String>(json['phoneticUs']),
       phoneticUk: serializer.fromJson<String>(json['phoneticUk']),
+      partOfSpeech: serializer.fromJson<String>(json['partOfSpeech']),
       posTagsJson: serializer.fromJson<String>(json['posTagsJson']),
       enDefinition: serializer.fromJson<String>(json['enDefinition']),
       cnDefinition: serializer.fromJson<String>(json['cnDefinition']),
+      examTags: serializer.fromJson<String>(json['examTags']),
+      exampleEn: serializer.fromJson<String>(json['exampleEn']),
+      exampleZh: serializer.fromJson<String>(json['exampleZh']),
       funMnemonic: serializer.fromJson<String>(json['funMnemonic']),
       memoryTips: serializer.fromJson<String>(json['memoryTips']),
       level: serializer.fromJson<String>(json['level']),
       frequencyRank: serializer.fromJson<int>(json['frequencyRank']),
+      lexiconVersion: serializer.fromJson<String>(json['lexiconVersion']),
       audioUsUrl: serializer.fromJson<String?>(json['audioUsUrl']),
       audioUkUrl: serializer.fromJson<String?>(json['audioUkUrl']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -2116,15 +2301,21 @@ class Word extends DataClass implements Insertable<Word> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'word': serializer.toJson<String>(word),
+      'phonetic': serializer.toJson<String>(phonetic),
       'phoneticUs': serializer.toJson<String>(phoneticUs),
       'phoneticUk': serializer.toJson<String>(phoneticUk),
+      'partOfSpeech': serializer.toJson<String>(partOfSpeech),
       'posTagsJson': serializer.toJson<String>(posTagsJson),
       'enDefinition': serializer.toJson<String>(enDefinition),
       'cnDefinition': serializer.toJson<String>(cnDefinition),
+      'examTags': serializer.toJson<String>(examTags),
+      'exampleEn': serializer.toJson<String>(exampleEn),
+      'exampleZh': serializer.toJson<String>(exampleZh),
       'funMnemonic': serializer.toJson<String>(funMnemonic),
       'memoryTips': serializer.toJson<String>(memoryTips),
       'level': serializer.toJson<String>(level),
       'frequencyRank': serializer.toJson<int>(frequencyRank),
+      'lexiconVersion': serializer.toJson<String>(lexiconVersion),
       'audioUsUrl': serializer.toJson<String?>(audioUsUrl),
       'audioUkUrl': serializer.toJson<String?>(audioUkUrl),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -2134,30 +2325,42 @@ class Word extends DataClass implements Insertable<Word> {
   Word copyWith({
     int? id,
     String? word,
+    String? phonetic,
     String? phoneticUs,
     String? phoneticUk,
+    String? partOfSpeech,
     String? posTagsJson,
     String? enDefinition,
     String? cnDefinition,
+    String? examTags,
+    String? exampleEn,
+    String? exampleZh,
     String? funMnemonic,
     String? memoryTips,
     String? level,
     int? frequencyRank,
+    String? lexiconVersion,
     Value<String?> audioUsUrl = const Value.absent(),
     Value<String?> audioUkUrl = const Value.absent(),
     DateTime? createdAt,
   }) => Word(
     id: id ?? this.id,
     word: word ?? this.word,
+    phonetic: phonetic ?? this.phonetic,
     phoneticUs: phoneticUs ?? this.phoneticUs,
     phoneticUk: phoneticUk ?? this.phoneticUk,
+    partOfSpeech: partOfSpeech ?? this.partOfSpeech,
     posTagsJson: posTagsJson ?? this.posTagsJson,
     enDefinition: enDefinition ?? this.enDefinition,
     cnDefinition: cnDefinition ?? this.cnDefinition,
+    examTags: examTags ?? this.examTags,
+    exampleEn: exampleEn ?? this.exampleEn,
+    exampleZh: exampleZh ?? this.exampleZh,
     funMnemonic: funMnemonic ?? this.funMnemonic,
     memoryTips: memoryTips ?? this.memoryTips,
     level: level ?? this.level,
     frequencyRank: frequencyRank ?? this.frequencyRank,
+    lexiconVersion: lexiconVersion ?? this.lexiconVersion,
     audioUsUrl: audioUsUrl.present ? audioUsUrl.value : this.audioUsUrl,
     audioUkUrl: audioUkUrl.present ? audioUkUrl.value : this.audioUkUrl,
     createdAt: createdAt ?? this.createdAt,
@@ -2166,12 +2369,16 @@ class Word extends DataClass implements Insertable<Word> {
     return Word(
       id: data.id.present ? data.id.value : this.id,
       word: data.word.present ? data.word.value : this.word,
+      phonetic: data.phonetic.present ? data.phonetic.value : this.phonetic,
       phoneticUs: data.phoneticUs.present
           ? data.phoneticUs.value
           : this.phoneticUs,
       phoneticUk: data.phoneticUk.present
           ? data.phoneticUk.value
           : this.phoneticUk,
+      partOfSpeech: data.partOfSpeech.present
+          ? data.partOfSpeech.value
+          : this.partOfSpeech,
       posTagsJson: data.posTagsJson.present
           ? data.posTagsJson.value
           : this.posTagsJson,
@@ -2181,6 +2388,9 @@ class Word extends DataClass implements Insertable<Word> {
       cnDefinition: data.cnDefinition.present
           ? data.cnDefinition.value
           : this.cnDefinition,
+      examTags: data.examTags.present ? data.examTags.value : this.examTags,
+      exampleEn: data.exampleEn.present ? data.exampleEn.value : this.exampleEn,
+      exampleZh: data.exampleZh.present ? data.exampleZh.value : this.exampleZh,
       funMnemonic: data.funMnemonic.present
           ? data.funMnemonic.value
           : this.funMnemonic,
@@ -2191,6 +2401,9 @@ class Word extends DataClass implements Insertable<Word> {
       frequencyRank: data.frequencyRank.present
           ? data.frequencyRank.value
           : this.frequencyRank,
+      lexiconVersion: data.lexiconVersion.present
+          ? data.lexiconVersion.value
+          : this.lexiconVersion,
       audioUsUrl: data.audioUsUrl.present
           ? data.audioUsUrl.value
           : this.audioUsUrl,
@@ -2206,15 +2419,21 @@ class Word extends DataClass implements Insertable<Word> {
     return (StringBuffer('Word(')
           ..write('id: $id, ')
           ..write('word: $word, ')
+          ..write('phonetic: $phonetic, ')
           ..write('phoneticUs: $phoneticUs, ')
           ..write('phoneticUk: $phoneticUk, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
           ..write('posTagsJson: $posTagsJson, ')
           ..write('enDefinition: $enDefinition, ')
           ..write('cnDefinition: $cnDefinition, ')
+          ..write('examTags: $examTags, ')
+          ..write('exampleEn: $exampleEn, ')
+          ..write('exampleZh: $exampleZh, ')
           ..write('funMnemonic: $funMnemonic, ')
           ..write('memoryTips: $memoryTips, ')
           ..write('level: $level, ')
           ..write('frequencyRank: $frequencyRank, ')
+          ..write('lexiconVersion: $lexiconVersion, ')
           ..write('audioUsUrl: $audioUsUrl, ')
           ..write('audioUkUrl: $audioUkUrl, ')
           ..write('createdAt: $createdAt')
@@ -2226,15 +2445,21 @@ class Word extends DataClass implements Insertable<Word> {
   int get hashCode => Object.hash(
     id,
     word,
+    phonetic,
     phoneticUs,
     phoneticUk,
+    partOfSpeech,
     posTagsJson,
     enDefinition,
     cnDefinition,
+    examTags,
+    exampleEn,
+    exampleZh,
     funMnemonic,
     memoryTips,
     level,
     frequencyRank,
+    lexiconVersion,
     audioUsUrl,
     audioUkUrl,
     createdAt,
@@ -2245,15 +2470,21 @@ class Word extends DataClass implements Insertable<Word> {
       (other is Word &&
           other.id == this.id &&
           other.word == this.word &&
+          other.phonetic == this.phonetic &&
           other.phoneticUs == this.phoneticUs &&
           other.phoneticUk == this.phoneticUk &&
+          other.partOfSpeech == this.partOfSpeech &&
           other.posTagsJson == this.posTagsJson &&
           other.enDefinition == this.enDefinition &&
           other.cnDefinition == this.cnDefinition &&
+          other.examTags == this.examTags &&
+          other.exampleEn == this.exampleEn &&
+          other.exampleZh == this.exampleZh &&
           other.funMnemonic == this.funMnemonic &&
           other.memoryTips == this.memoryTips &&
           other.level == this.level &&
           other.frequencyRank == this.frequencyRank &&
+          other.lexiconVersion == this.lexiconVersion &&
           other.audioUsUrl == this.audioUsUrl &&
           other.audioUkUrl == this.audioUkUrl &&
           other.createdAt == this.createdAt);
@@ -2262,30 +2493,42 @@ class Word extends DataClass implements Insertable<Word> {
 class WordsCompanion extends UpdateCompanion<Word> {
   final Value<int> id;
   final Value<String> word;
+  final Value<String> phonetic;
   final Value<String> phoneticUs;
   final Value<String> phoneticUk;
+  final Value<String> partOfSpeech;
   final Value<String> posTagsJson;
   final Value<String> enDefinition;
   final Value<String> cnDefinition;
+  final Value<String> examTags;
+  final Value<String> exampleEn;
+  final Value<String> exampleZh;
   final Value<String> funMnemonic;
   final Value<String> memoryTips;
   final Value<String> level;
   final Value<int> frequencyRank;
+  final Value<String> lexiconVersion;
   final Value<String?> audioUsUrl;
   final Value<String?> audioUkUrl;
   final Value<DateTime> createdAt;
   const WordsCompanion({
     this.id = const Value.absent(),
     this.word = const Value.absent(),
+    this.phonetic = const Value.absent(),
     this.phoneticUs = const Value.absent(),
     this.phoneticUk = const Value.absent(),
+    this.partOfSpeech = const Value.absent(),
     this.posTagsJson = const Value.absent(),
     this.enDefinition = const Value.absent(),
     this.cnDefinition = const Value.absent(),
+    this.examTags = const Value.absent(),
+    this.exampleEn = const Value.absent(),
+    this.exampleZh = const Value.absent(),
     this.funMnemonic = const Value.absent(),
     this.memoryTips = const Value.absent(),
     this.level = const Value.absent(),
     this.frequencyRank = const Value.absent(),
+    this.lexiconVersion = const Value.absent(),
     this.audioUsUrl = const Value.absent(),
     this.audioUkUrl = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2293,33 +2536,44 @@ class WordsCompanion extends UpdateCompanion<Word> {
   WordsCompanion.insert({
     this.id = const Value.absent(),
     required String word,
+    this.phonetic = const Value.absent(),
     this.phoneticUs = const Value.absent(),
     this.phoneticUk = const Value.absent(),
+    this.partOfSpeech = const Value.absent(),
     this.posTagsJson = const Value.absent(),
-    required String enDefinition,
+    this.enDefinition = const Value.absent(),
     required String cnDefinition,
+    this.examTags = const Value.absent(),
+    this.exampleEn = const Value.absent(),
+    this.exampleZh = const Value.absent(),
     this.funMnemonic = const Value.absent(),
     this.memoryTips = const Value.absent(),
     this.level = const Value.absent(),
     this.frequencyRank = const Value.absent(),
+    this.lexiconVersion = const Value.absent(),
     this.audioUsUrl = const Value.absent(),
     this.audioUkUrl = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : word = Value(word),
-       enDefinition = Value(enDefinition),
        cnDefinition = Value(cnDefinition);
   static Insertable<Word> custom({
     Expression<int>? id,
     Expression<String>? word,
+    Expression<String>? phonetic,
     Expression<String>? phoneticUs,
     Expression<String>? phoneticUk,
+    Expression<String>? partOfSpeech,
     Expression<String>? posTagsJson,
     Expression<String>? enDefinition,
     Expression<String>? cnDefinition,
+    Expression<String>? examTags,
+    Expression<String>? exampleEn,
+    Expression<String>? exampleZh,
     Expression<String>? funMnemonic,
     Expression<String>? memoryTips,
     Expression<String>? level,
     Expression<int>? frequencyRank,
+    Expression<String>? lexiconVersion,
     Expression<String>? audioUsUrl,
     Expression<String>? audioUkUrl,
     Expression<DateTime>? createdAt,
@@ -2327,15 +2581,21 @@ class WordsCompanion extends UpdateCompanion<Word> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (word != null) 'word': word,
+      if (phonetic != null) 'phonetic': phonetic,
       if (phoneticUs != null) 'phonetic_us': phoneticUs,
       if (phoneticUk != null) 'phonetic_uk': phoneticUk,
+      if (partOfSpeech != null) 'part_of_speech': partOfSpeech,
       if (posTagsJson != null) 'pos_tags_json': posTagsJson,
       if (enDefinition != null) 'en_definition': enDefinition,
       if (cnDefinition != null) 'cn_definition': cnDefinition,
+      if (examTags != null) 'exam_tags': examTags,
+      if (exampleEn != null) 'example_en': exampleEn,
+      if (exampleZh != null) 'example_zh': exampleZh,
       if (funMnemonic != null) 'fun_mnemonic': funMnemonic,
       if (memoryTips != null) 'memory_tips': memoryTips,
       if (level != null) 'level': level,
       if (frequencyRank != null) 'frequency_rank': frequencyRank,
+      if (lexiconVersion != null) 'lexicon_version': lexiconVersion,
       if (audioUsUrl != null) 'audio_us_url': audioUsUrl,
       if (audioUkUrl != null) 'audio_uk_url': audioUkUrl,
       if (createdAt != null) 'created_at': createdAt,
@@ -2345,15 +2605,21 @@ class WordsCompanion extends UpdateCompanion<Word> {
   WordsCompanion copyWith({
     Value<int>? id,
     Value<String>? word,
+    Value<String>? phonetic,
     Value<String>? phoneticUs,
     Value<String>? phoneticUk,
+    Value<String>? partOfSpeech,
     Value<String>? posTagsJson,
     Value<String>? enDefinition,
     Value<String>? cnDefinition,
+    Value<String>? examTags,
+    Value<String>? exampleEn,
+    Value<String>? exampleZh,
     Value<String>? funMnemonic,
     Value<String>? memoryTips,
     Value<String>? level,
     Value<int>? frequencyRank,
+    Value<String>? lexiconVersion,
     Value<String?>? audioUsUrl,
     Value<String?>? audioUkUrl,
     Value<DateTime>? createdAt,
@@ -2361,15 +2627,21 @@ class WordsCompanion extends UpdateCompanion<Word> {
     return WordsCompanion(
       id: id ?? this.id,
       word: word ?? this.word,
+      phonetic: phonetic ?? this.phonetic,
       phoneticUs: phoneticUs ?? this.phoneticUs,
       phoneticUk: phoneticUk ?? this.phoneticUk,
+      partOfSpeech: partOfSpeech ?? this.partOfSpeech,
       posTagsJson: posTagsJson ?? this.posTagsJson,
       enDefinition: enDefinition ?? this.enDefinition,
       cnDefinition: cnDefinition ?? this.cnDefinition,
+      examTags: examTags ?? this.examTags,
+      exampleEn: exampleEn ?? this.exampleEn,
+      exampleZh: exampleZh ?? this.exampleZh,
       funMnemonic: funMnemonic ?? this.funMnemonic,
       memoryTips: memoryTips ?? this.memoryTips,
       level: level ?? this.level,
       frequencyRank: frequencyRank ?? this.frequencyRank,
+      lexiconVersion: lexiconVersion ?? this.lexiconVersion,
       audioUsUrl: audioUsUrl ?? this.audioUsUrl,
       audioUkUrl: audioUkUrl ?? this.audioUkUrl,
       createdAt: createdAt ?? this.createdAt,
@@ -2385,11 +2657,17 @@ class WordsCompanion extends UpdateCompanion<Word> {
     if (word.present) {
       map['word'] = Variable<String>(word.value);
     }
+    if (phonetic.present) {
+      map['phonetic'] = Variable<String>(phonetic.value);
+    }
     if (phoneticUs.present) {
       map['phonetic_us'] = Variable<String>(phoneticUs.value);
     }
     if (phoneticUk.present) {
       map['phonetic_uk'] = Variable<String>(phoneticUk.value);
+    }
+    if (partOfSpeech.present) {
+      map['part_of_speech'] = Variable<String>(partOfSpeech.value);
     }
     if (posTagsJson.present) {
       map['pos_tags_json'] = Variable<String>(posTagsJson.value);
@@ -2399,6 +2677,15 @@ class WordsCompanion extends UpdateCompanion<Word> {
     }
     if (cnDefinition.present) {
       map['cn_definition'] = Variable<String>(cnDefinition.value);
+    }
+    if (examTags.present) {
+      map['exam_tags'] = Variable<String>(examTags.value);
+    }
+    if (exampleEn.present) {
+      map['example_en'] = Variable<String>(exampleEn.value);
+    }
+    if (exampleZh.present) {
+      map['example_zh'] = Variable<String>(exampleZh.value);
     }
     if (funMnemonic.present) {
       map['fun_mnemonic'] = Variable<String>(funMnemonic.value);
@@ -2411,6 +2698,9 @@ class WordsCompanion extends UpdateCompanion<Word> {
     }
     if (frequencyRank.present) {
       map['frequency_rank'] = Variable<int>(frequencyRank.value);
+    }
+    if (lexiconVersion.present) {
+      map['lexicon_version'] = Variable<String>(lexiconVersion.value);
     }
     if (audioUsUrl.present) {
       map['audio_us_url'] = Variable<String>(audioUsUrl.value);
@@ -2429,15 +2719,21 @@ class WordsCompanion extends UpdateCompanion<Word> {
     return (StringBuffer('WordsCompanion(')
           ..write('id: $id, ')
           ..write('word: $word, ')
+          ..write('phonetic: $phonetic, ')
           ..write('phoneticUs: $phoneticUs, ')
           ..write('phoneticUk: $phoneticUk, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
           ..write('posTagsJson: $posTagsJson, ')
           ..write('enDefinition: $enDefinition, ')
           ..write('cnDefinition: $cnDefinition, ')
+          ..write('examTags: $examTags, ')
+          ..write('exampleEn: $exampleEn, ')
+          ..write('exampleZh: $exampleZh, ')
           ..write('funMnemonic: $funMnemonic, ')
           ..write('memoryTips: $memoryTips, ')
           ..write('level: $level, ')
           ..write('frequencyRank: $frequencyRank, ')
+          ..write('lexiconVersion: $lexiconVersion, ')
           ..write('audioUsUrl: $audioUsUrl, ')
           ..write('audioUkUrl: $audioUkUrl, ')
           ..write('createdAt: $createdAt')
@@ -5910,15 +6206,21 @@ typedef $$GrammarChaptersTableProcessedTableManager =
 typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   Value<int> id,
   required String word,
+  Value<String> phonetic,
   Value<String> phoneticUs,
   Value<String> phoneticUk,
+  Value<String> partOfSpeech,
   Value<String> posTagsJson,
-  required String enDefinition,
+  Value<String> enDefinition,
   required String cnDefinition,
+  Value<String> examTags,
+  Value<String> exampleEn,
+  Value<String> exampleZh,
   Value<String> funMnemonic,
   Value<String> memoryTips,
   Value<String> level,
   Value<int> frequencyRank,
+  Value<String> lexiconVersion,
   Value<String?> audioUsUrl,
   Value<String?> audioUkUrl,
   Value<DateTime> createdAt,
@@ -5926,15 +6228,21 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
 typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<int> id,
   Value<String> word,
+  Value<String> phonetic,
   Value<String> phoneticUs,
   Value<String> phoneticUk,
+  Value<String> partOfSpeech,
   Value<String> posTagsJson,
   Value<String> enDefinition,
   Value<String> cnDefinition,
+  Value<String> examTags,
+  Value<String> exampleEn,
+  Value<String> exampleZh,
   Value<String> funMnemonic,
   Value<String> memoryTips,
   Value<String> level,
   Value<int> frequencyRank,
+  Value<String> lexiconVersion,
   Value<String?> audioUsUrl,
   Value<String?> audioUkUrl,
   Value<DateTime> createdAt,
@@ -5982,6 +6290,11 @@ class $$WordsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get phonetic => $composableBuilder(
+    column: $table.phonetic,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get phoneticUs => $composableBuilder(
     column: $table.phoneticUs,
     builder: (column) => ColumnFilters(column),
@@ -5989,6 +6302,11 @@ class $$WordsTableFilterComposer
 
   ColumnFilters<String> get phoneticUk => $composableBuilder(
     column: $table.phoneticUk,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6004,6 +6322,21 @@ class $$WordsTableFilterComposer
 
   ColumnFilters<String> get cnDefinition => $composableBuilder(
     column: $table.cnDefinition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examTags => $composableBuilder(
+    column: $table.examTags,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exampleEn => $composableBuilder(
+    column: $table.exampleEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exampleZh => $composableBuilder(
+    column: $table.exampleZh,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6024,6 +6357,11 @@ class $$WordsTableFilterComposer
 
   ColumnFilters<int> get frequencyRank => $composableBuilder(
     column: $table.frequencyRank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lexiconVersion => $composableBuilder(
+    column: $table.lexiconVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6087,6 +6425,11 @@ class $$WordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get phonetic => $composableBuilder(
+    column: $table.phonetic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get phoneticUs => $composableBuilder(
     column: $table.phoneticUs,
     builder: (column) => ColumnOrderings(column),
@@ -6094,6 +6437,11 @@ class $$WordsTableOrderingComposer
 
   ColumnOrderings<String> get phoneticUk => $composableBuilder(
     column: $table.phoneticUk,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6109,6 +6457,21 @@ class $$WordsTableOrderingComposer
 
   ColumnOrderings<String> get cnDefinition => $composableBuilder(
     column: $table.cnDefinition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examTags => $composableBuilder(
+    column: $table.examTags,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exampleEn => $composableBuilder(
+    column: $table.exampleEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exampleZh => $composableBuilder(
+    column: $table.exampleZh,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6129,6 +6492,11 @@ class $$WordsTableOrderingComposer
 
   ColumnOrderings<int> get frequencyRank => $composableBuilder(
     column: $table.frequencyRank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lexiconVersion => $composableBuilder(
+    column: $table.lexiconVersion,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6163,6 +6531,9 @@ class $$WordsTableAnnotationComposer
   GeneratedColumn<String> get word =>
       $composableBuilder(column: $table.word, builder: (column) => column);
 
+  GeneratedColumn<String> get phonetic =>
+      $composableBuilder(column: $table.phonetic, builder: (column) => column);
+
   GeneratedColumn<String> get phoneticUs => $composableBuilder(
     column: $table.phoneticUs,
     builder: (column) => column,
@@ -6170,6 +6541,11 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<String> get phoneticUk => $composableBuilder(
     column: $table.phoneticUk,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
     builder: (column) => column,
   );
 
@@ -6188,6 +6564,15 @@ class $$WordsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get examTags =>
+      $composableBuilder(column: $table.examTags, builder: (column) => column);
+
+  GeneratedColumn<String> get exampleEn =>
+      $composableBuilder(column: $table.exampleEn, builder: (column) => column);
+
+  GeneratedColumn<String> get exampleZh =>
+      $composableBuilder(column: $table.exampleZh, builder: (column) => column);
+
   GeneratedColumn<String> get funMnemonic => $composableBuilder(
     column: $table.funMnemonic,
     builder: (column) => column,
@@ -6203,6 +6588,11 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<int> get frequencyRank => $composableBuilder(
     column: $table.frequencyRank,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lexiconVersion => $composableBuilder(
+    column: $table.lexiconVersion,
     builder: (column) => column,
   );
 
@@ -6275,30 +6665,42 @@ class $$WordsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> word = const Value.absent(),
+                Value<String> phonetic = const Value.absent(),
                 Value<String> phoneticUs = const Value.absent(),
                 Value<String> phoneticUk = const Value.absent(),
+                Value<String> partOfSpeech = const Value.absent(),
                 Value<String> posTagsJson = const Value.absent(),
                 Value<String> enDefinition = const Value.absent(),
                 Value<String> cnDefinition = const Value.absent(),
+                Value<String> examTags = const Value.absent(),
+                Value<String> exampleEn = const Value.absent(),
+                Value<String> exampleZh = const Value.absent(),
                 Value<String> funMnemonic = const Value.absent(),
                 Value<String> memoryTips = const Value.absent(),
                 Value<String> level = const Value.absent(),
                 Value<int> frequencyRank = const Value.absent(),
+                Value<String> lexiconVersion = const Value.absent(),
                 Value<String?> audioUsUrl = const Value.absent(),
                 Value<String?> audioUkUrl = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => WordsCompanion(
                 id: id,
                 word: word,
+                phonetic: phonetic,
                 phoneticUs: phoneticUs,
                 phoneticUk: phoneticUk,
+                partOfSpeech: partOfSpeech,
                 posTagsJson: posTagsJson,
                 enDefinition: enDefinition,
                 cnDefinition: cnDefinition,
+                examTags: examTags,
+                exampleEn: exampleEn,
+                exampleZh: exampleZh,
                 funMnemonic: funMnemonic,
                 memoryTips: memoryTips,
                 level: level,
                 frequencyRank: frequencyRank,
+                lexiconVersion: lexiconVersion,
                 audioUsUrl: audioUsUrl,
                 audioUkUrl: audioUkUrl,
                 createdAt: createdAt,
@@ -6307,30 +6709,42 @@ class $$WordsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String word,
+                Value<String> phonetic = const Value.absent(),
                 Value<String> phoneticUs = const Value.absent(),
                 Value<String> phoneticUk = const Value.absent(),
+                Value<String> partOfSpeech = const Value.absent(),
                 Value<String> posTagsJson = const Value.absent(),
-                required String enDefinition,
+                Value<String> enDefinition = const Value.absent(),
                 required String cnDefinition,
+                Value<String> examTags = const Value.absent(),
+                Value<String> exampleEn = const Value.absent(),
+                Value<String> exampleZh = const Value.absent(),
                 Value<String> funMnemonic = const Value.absent(),
                 Value<String> memoryTips = const Value.absent(),
                 Value<String> level = const Value.absent(),
                 Value<int> frequencyRank = const Value.absent(),
+                Value<String> lexiconVersion = const Value.absent(),
                 Value<String?> audioUsUrl = const Value.absent(),
                 Value<String?> audioUkUrl = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => WordsCompanion.insert(
                 id: id,
                 word: word,
+                phonetic: phonetic,
                 phoneticUs: phoneticUs,
                 phoneticUk: phoneticUk,
+                partOfSpeech: partOfSpeech,
                 posTagsJson: posTagsJson,
                 enDefinition: enDefinition,
                 cnDefinition: cnDefinition,
+                examTags: examTags,
+                exampleEn: exampleEn,
+                exampleZh: exampleZh,
                 funMnemonic: funMnemonic,
                 memoryTips: memoryTips,
                 level: level,
                 frequencyRank: frequencyRank,
+                lexiconVersion: lexiconVersion,
                 audioUsUrl: audioUsUrl,
                 audioUkUrl: audioUkUrl,
                 createdAt: createdAt,

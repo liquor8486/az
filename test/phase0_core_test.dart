@@ -134,14 +134,14 @@ DEEPSEEK_MODEL=deepseek-chat
       expect(stats.ipaCount, 48);
       expect(stats.posCount, 8);
       expect(stats.grammarCount, 5);
-      expect(stats.wordCount, 10);
+      expect(stats.wordCount, 2000);
       expect(stats.speechCount, 3);
       expect(stats.blogCount, 3);
 
       // Verify idempotency
       await loader.ensureSeeded(bundle: _DiskAssetBundle());
       final statsAfter = await contentDb.getContentStats();
-      expect(statsAfter.wordCount, 10);
+      expect(statsAfter.wordCount, 2000);
 
       // Verify extensible JSON pack import
       final summary = await loader.importContentPackJson(
@@ -166,7 +166,7 @@ DEEPSEEK_MODEL=deepseek-chat
       );
       expect(summary.words, 1);
       final statsExpanded = await contentDb.getContentStats();
-      expect(statsExpanded.wordCount, 11);
+      expect(statsExpanded.wordCount, 2001);
     });
 
     test('user database persists sentences, progress and audio cache cleanly', () async {
