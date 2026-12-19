@@ -112,7 +112,8 @@ void main() {
 
       // ProfilePage must show identity, analytics, collections — and ZERO settings sections
       expect(find.text('AZ Learner'), findsOneWidget);
-      expect(find.text('LEARNING ANALYTICS'), findsOneWidget);
+      expect(find.text('学习统计'), findsOneWidget);
+      expect(find.textContaining('学习日历'), findsOneWidget);
       expect(find.textContaining('KNOWLEDGE VAULT'), findsOneWidget);
       expect(find.text('启动时自动检查更新'), findsNothing);
       expect(find.text('导出学习备份 (.azbackup.json)'), findsNothing);

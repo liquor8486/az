@@ -6,19 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/az_theme.dart';
 import '../../../../core/design/az_kit.dart';
+import '../../../../core/study/study_session_timer.dart';
 import '../../../../core/update/app_update_service.dart';
 import '../../../../data/db/database_providers.dart';
 import '../../../../data/db/user_db.dart';
 import '../../providers/profile_providers.dart';
+import 'monthly_checkin_calendar.dart';
 
-String formatStudyDuration(int totalSeconds) {
-  if (totalSeconds <= 0) return '0 分钟';
-  final hours = totalSeconds ~/ 3600;
-  final mins = (totalSeconds % 3600) ~/ 60;
-  if (hours > 0) return '$hours 小时 $mins 分';
-  if (mins > 0) return '$mins 分钟';
-  return '$totalSeconds 秒';
-}
+String formatStudyDuration(int totalSeconds) =>
+    formatStudyDurationFull(totalSeconds);
 
 String formatSyncTimestamp(int? ms) {
   if (ms == null || ms <= 0) return '暂无记录';
@@ -275,21 +271,20 @@ class ProfileAnalyticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final accent = AzTheme.brandAccent(context);
-    final maxBarSec = stats.last7Days.fold<int>(
-      dailyGoalMinutes * 60,
-      (prev, e) => e.seconds > prev ? e.seconds : prev,
-    );
+    final totalDur = formatStudyDurationParts(stats.totalStudySeconds);
+    final todayDur = formatStudyDurationParts(stats.todayStudySeconds);
 
+    // 与今日页完全同源的核心指标：连续打卡、累计单词数、累计时长、今日时长
     final metrics = [
       ('连续打卡', '${stats.currentStreakDays}', '天', Icons.bolt_rounded),
-      ('累计学习天', '${stats.totalCheckInDays}', '天', Icons.calendar_today_rounded),
       (
-        '累计总时长',
-        (stats.totalStudySeconds / 60).toStringAsFixed(0),
-        'min',
-        Icons.timer_outlined,
+        '累计单词',
+        '${stats.totalLearnedWordCount}',
+        '词',
+        Icons.auto_stories_outlined,
       ),
-      ('已掌握词条', '${stats.masteredWordCount}', '词', Icons.verified_outlined),
+      ('累计时长', totalDur.value, totalDur.unit, Icons.timer_outlined),
+      ('今日时长', todayDur.value, todayDur.unit, Icons.today_rounded),
     ];
 
     return AzSurfaceCard(
@@ -299,11 +294,19 @@ class ProfileAnalyticsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const AzEyebrow(text: 'LEARNING ANALYTICS', accentDot: true),
+              Text(
+                '学习统计',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
+                ),
+              ),
               const Spacer(),
               AzBadge(
-                label:
-                    '今日 ${formatStudyDuration(stats.todayStudySeconds)} / $dailyGoalMinutes 分钟',
+                label: stats.todayCheckedIn
+                    ? '今日已自动打卡'
+                    : '今日目标 $dailyGoalMinutes 分钟',
                 tone: AzBadgeTone.accent,
               ),
             ],
@@ -339,7 +342,7 @@ class ProfileAnalyticsCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 11.2,
+                                  fontSize: 11.5,
                                   color: AzTheme.mutedTextColor(context),
                                 ),
                               ),
@@ -377,116 +380,9 @@ class ProfileAnalyticsCard extends StatelessWidget {
               ],
             ],
           ),
-          if (stats.last7Days.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-              decoration: BoxDecoration(
-                color: AzTheme.elevatedSurfaceColor(context),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AzTheme.subtleBorderColor(context)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        '近 7 日活跃趋势',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: AzTheme.secondaryTextColor(context),
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '点击任意模块试听或打卡自动累计',
-                        style: TextStyle(
-                          fontSize: 10.8,
-                          color: AzTheme.mutedTextColor(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 76,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: stats.last7Days.map((pt) {
-                        final ratio = maxBarSec > 0
-                            ? (pt.seconds / maxBarSec).clamp(0.0, 1.0)
-                            : 0.0;
-                        final isToday = pt.label == '今天';
-                        return Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                pt.seconds > 0
-                                    ? '${pt.minutes.toStringAsFixed(0)}m'
-                                    : '',
-                                style: AzTheme.monoMetricStyle(
-                                  context,
-                                  fontSize: 9.8,
-                                  color: accent,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Container(
-                                height: 34,
-                                width: 18,
-                                alignment: Alignment.bottomCenter,
-                                decoration: BoxDecoration(
-                                  color: scheme.onSurface.withValues(
-                                    alpha: AzTheme.isDark(context)
-                                        ? 0.07
-                                        : 0.05,
-                                  ),
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Container(
-                                  height: pt.seconds > 0
-                                      ? (34 * ratio).clamp(6.0, 34.0)
-                                      : 5,
-                                  width: 18,
-                                  decoration: BoxDecoration(
-                                    color: pt.seconds > 0
-                                        ? accent
-                                        : (isToday
-                                              ? accent.withValues(alpha: 0.45)
-                                              : AzTheme.strongBorderColor(
-                                                  context,
-                                                )),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                pt.label,
-                                style: AzTheme.monoMetricStyle(
-                                  context,
-                                  fontSize: 10,
-                                  fontWeight: isToday
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isToday
-                                      ? accent
-                                      : AzTheme.mutedTextColor(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          const SizedBox(height: 14),
+          // 当月学习日历（只显示当月、月度汇总，不按周拆）
+          MonthlyCheckInCalendar(stats: stats),
         ],
       ),
     );

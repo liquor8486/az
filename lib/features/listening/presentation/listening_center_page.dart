@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,7 @@ import '../../../app/theme/az_theme.dart';
 import '../../../core/audio/az_audio_controller.dart';
 import '../../../core/design/az_kit.dart';
 import '../../../core/design/az_waveform.dart';
+import '../../../core/study/study_session_timer.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/database_providers.dart';
 
@@ -47,6 +50,29 @@ class _ListeningCenterPageState extends ConsumerState<ListeningCenterPage> {
 
   bool _hideScript = false;
   int _activeDrill = 0;
+  late final ForegroundStudyTimer _studyTimer;
+  late final RecordStudyDurationFn _recordStudyDuration;
+
+  @override
+  void initState() {
+    super.initState();
+    _recordStudyDuration = ref.read(recordStudyDurationProvider);
+    _studyTimer = ForegroundStudyTimer(
+      moduleType: 'listening',
+      targetId: 'listening_center',
+      onSettle: (sec) => _recordStudyDuration(
+        moduleType: 'listening',
+        targetId: 'listening_center',
+        durationSec: sec,
+      ),
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_studyTimer.settle());
+    super.dispose();
+  }
 
   Future<void> _activateStage(double rate, {required bool slow}) async {
     final ctrl = ref.read(azAudioProvider.notifier);
@@ -78,7 +104,7 @@ class _ListeningCenterPageState extends ConsumerState<ListeningCenterPage> {
           moduleType: 'listening',
           targetId: 'drill_$idx',
           action: 'speed_drill',
-          durationSec: 20,
+          durationSec: 0,
           playbackRate: ref.read(azAudioProvider).playbackRate,
         );
   }

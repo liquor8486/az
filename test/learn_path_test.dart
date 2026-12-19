@@ -177,6 +177,11 @@ void main() {
           }),
           userProfileProvider.overrideWith((_) => Stream.value(profile)),
           azTtsServiceProvider.overrideWithValue(tts),
+          recordStudyDurationProvider.overrideWithValue(({
+            required String moduleType,
+            required String targetId,
+            required int durationSec,
+          }) async {}),
         ];
 
         // 1. 路径总览页

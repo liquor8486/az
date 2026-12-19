@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
 import '../../../core/srs/fsrs.dart';
+import '../../../core/study/study_session_timer.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/content_db.dart';
 import '../../../data/db/database_providers.dart';
@@ -31,6 +34,8 @@ class WordStudyPage extends ConsumerStatefulWidget {
 class _WordStudyPageState extends ConsumerState<WordStudyPage> {
   final FsrsScheduler _scheduler = const FsrsScheduler();
   final FocusNode _focusNode = FocusNode();
+  late final ForegroundStudyTimer _studyTimer;
+  late final RecordStudyDurationFn _recordStudyDuration;
 
   List<String>? _sessionWordKeys;
   int _currentIndex = 0;
@@ -40,7 +45,23 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
   String? _lastFeedback;
 
   @override
+  void initState() {
+    super.initState();
+    _recordStudyDuration = ref.read(recordStudyDurationProvider);
+    _studyTimer = ForegroundStudyTimer(
+      moduleType: 'vocabulary',
+      targetId: 'word_study_${widget.mode}',
+      onSettle: (sec) => _recordStudyDuration(
+        moduleType: 'vocabulary',
+        targetId: 'word_study_${widget.mode}',
+        durationSec: sec,
+      ),
+    )..start();
+  }
+
+  @override
   void dispose() {
+    unawaited(_studyTimer.settle());
     _focusNode.dispose();
     super.dispose();
   }

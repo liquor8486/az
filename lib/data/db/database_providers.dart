@@ -17,6 +17,32 @@ final userDbProvider = Provider<UserDatabase>((ref) {
   return db;
 });
 
+typedef RecordStudyDurationFn =
+    Future<void> Function({
+      required String moduleType,
+      required String targetId,
+      required int durationSec,
+    });
+
+/// 前台学习场景退出时结算有效学习时长（统一写入 az_user.db 的 user_learning_logs）
+final recordStudyDurationProvider = Provider<RecordStudyDurationFn>((ref) {
+  return ({
+    required String moduleType,
+    required String targetId,
+    required int durationSec,
+  }) async {
+    if (durationSec <= 0) return;
+    await ref
+        .read(userDbProvider)
+        .logLearningEvent(
+          moduleType: moduleType,
+          targetId: targetId,
+          action: 'study_time',
+          durationSec: durationSec,
+        );
+  };
+});
+
 final seedLoaderProvider = Provider<SeedDataLoader>((ref) {
   return SeedDataLoader(ref.watch(contentDbProvider));
 });

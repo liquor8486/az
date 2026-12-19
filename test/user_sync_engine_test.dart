@@ -211,9 +211,9 @@ void main() {
         timestampMs: twoDaysAgoMs,
       );
       await pcDb.logLearningEvent(
-        moduleType: 'blog',
-        targetId: 'why-slow-listening-works',
-        action: 'view',
+        moduleType: 'learn_level',
+        targetId: 'level-01-monophthongs',
+        action: 'complete',
         durationSec: 200,
         timestampMs: fiveDaysAgoMs,
       );

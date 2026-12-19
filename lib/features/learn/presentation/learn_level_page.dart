@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
+import '../../../core/study/study_session_timer.dart';
 import '../../../core/tts/az_tts_service.dart';
+import '../../../data/db/database_providers.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../data/learning_path_catalog.dart';
 import '../models/learn_level.dart';
@@ -33,11 +37,29 @@ class LearnLevelPage extends ConsumerStatefulWidget {
 class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
   late _LevelTab _tab;
   String? _speakingKey;
+  late final ForegroundStudyTimer _studyTimer;
+  late final RecordStudyDurationFn _recordStudyDuration;
 
   @override
   void initState() {
     super.initState();
     _tab = _parseStep(widget.initialStep);
+    _recordStudyDuration = ref.read(recordStudyDurationProvider);
+    _studyTimer = ForegroundStudyTimer(
+      moduleType: 'learn_level',
+      targetId: widget.levelId,
+      onSettle: (sec) => _recordStudyDuration(
+        moduleType: 'learn_level',
+        targetId: widget.levelId,
+        durationSec: sec,
+      ),
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_studyTimer.settle());
+    super.dispose();
   }
 
   @override

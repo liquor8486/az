@@ -33,6 +33,14 @@ class UserLearningStats {
     required this.totalStudySeconds,
     required this.todayStudySeconds,
     this.todayWordCount = 0,
+    this.totalLearnedWordCount = 0,
+    this.todayCheckedIn = false,
+    this.todayListeningCompleted = false,
+    this.currentMonthYear = 0,
+    this.currentMonth = 0,
+    this.currentDayOfMonth = 0,
+    this.currentMonthTotalDays = 0,
+    this.currentMonthCheckedInDays = const <int>{},
     required this.masteredWordCount,
     required this.learningWordCount,
     required this.favoriteWordCount,
@@ -47,6 +55,23 @@ class UserLearningStats {
   final int totalStudySeconds;
   final int todayStudySeconds;
   final int todayWordCount;
+
+  /// 累计学过的去重单词总数（与今日页/个人中心同源）
+  final int totalLearnedWordCount;
+
+  /// 今日是否已自动打卡（完成任意一项今日任务即自动达成）
+  final bool todayCheckedIn;
+
+  /// 今日是否已完成精听/听力任务
+  final bool todayListeningCompleted;
+
+  /// 当月学习日历元数据（只显示当月，不按周拆分）
+  final int currentMonthYear;
+  final int currentMonth;
+  final int currentDayOfMonth;
+  final int currentMonthTotalDays;
+  final Set<int> currentMonthCheckedInDays;
+
   final int masteredWordCount;
   final int learningWordCount;
   final int favoriteWordCount;
@@ -55,12 +80,31 @@ class UserLearningStats {
   final int totalLogCount;
   final List<DailyStudyPoint> last7Days;
 
+  int get currentMonthCheckedInCount => currentMonthCheckedInDays.length;
+
+  /// 本月截至今日未打卡天数（不把未来日期算作未打卡）
+  int get currentMonthMissedCount {
+    if (currentDayOfMonth <= 0) return 0;
+    final checkedUpToToday = currentMonthCheckedInDays
+        .where((d) => d >= 1 && d <= currentDayOfMonth)
+        .length;
+    return (currentDayOfMonth - checkedUpToToday).clamp(0, currentDayOfMonth);
+  }
+
   static const empty = UserLearningStats(
     currentStreakDays: 0,
     totalCheckInDays: 0,
     totalStudySeconds: 0,
     todayStudySeconds: 0,
     todayWordCount: 0,
+    totalLearnedWordCount: 0,
+    todayCheckedIn: false,
+    todayListeningCompleted: false,
+    currentMonthYear: 0,
+    currentMonth: 0,
+    currentDayOfMonth: 0,
+    currentMonthTotalDays: 0,
+    currentMonthCheckedInDays: <int>{},
     masteredWordCount: 0,
     learningWordCount: 0,
     favoriteWordCount: 0,
@@ -352,11 +396,12 @@ class UserDatabase extends _$UserDatabase {
   }
 
   /// 按 FSRS-4.5 默认参数记录一次单词学习/复习并持久化排期与学习日志
+  /// 注：单次作答日志 durationSec 默认为 0，真实学习时长由前台场景计时器退出时统一结算。
   Future<FsrsScheduleResult> recordWordFsrsReview({
     required String wordKey,
     required FsrsRating rating,
     DateTime? nowUtc,
-    int durationSec = 8,
+    int durationSec = 0,
     FsrsScheduler scheduler = const FsrsScheduler(),
   }) async {
     final normalized = wordKey.trim().toLowerCase();
@@ -609,7 +654,22 @@ class UserDatabase extends _$UserDatabase {
     });
   }
 
-  // --- 个人中心学习统计聚合 ---
+  // --- 个人中心与今日页同源学习统计聚合 ---
+  static bool _isQualifyingCheckInLog(UserLearningLog log) {
+    final m = log.moduleType.toLowerCase();
+    final a = log.action.toLowerCase();
+    // 任意一项今日任务完成即自动打卡：新词/复习、过一关、精听一篇（以及兼容历史 checkin）
+    if (a == 'checkin' || a == 'complete') return true;
+    if ((m == 'vocabulary' || m == 'word') && (a == 'learn' || a == 'review')) {
+      return true;
+    }
+    if ((m == 'speeches' || m == 'speech' || m == 'listening') &&
+        (a == 'listen' || a == 'segment_listen' || a == 'speed_drill')) {
+      return true;
+    }
+    return false;
+  }
+
   Future<UserLearningStats> getUserStats({DateTime? nowLocal}) async {
     final now = nowLocal ?? DateTime.now();
     final logs = await (select(
@@ -626,6 +686,8 @@ class UserDatabase extends _$UserDatabase {
     )..where((t) => t.deletedAt.isNull() & t.isBookmarked.equals(true))).get();
 
     final daySecondsMap = <String, int>{};
+    // 按本地日期 YYYY-MM-DD 去重记录打卡日，确保同日多任务或备份导入合并绝不重复算天
+    final checkedInDateKeys = <String>{};
     var totalSeconds = 0;
 
     String dateKeyOf(DateTime dt) {
@@ -635,31 +697,67 @@ class UserDatabase extends _$UserDatabase {
       return '$y-$m-$d';
     }
 
+    final todayDate = DateTime(now.year, now.month, now.day);
+    final todayKey = dateKeyOf(todayDate);
+    var todayListeningDone = false;
+
     for (final log in logs) {
-      totalSeconds += log.durationSec;
       final localDt = DateTime.fromMillisecondsSinceEpoch(
         log.createdAt,
         isUtc: true,
       ).toLocal();
       final key = dateKeyOf(localDt);
-      daySecondsMap[key] = (daySecondsMap[key] ?? 0) + log.durationSec;
+
+      if (log.durationSec > 0) {
+        totalSeconds += log.durationSec;
+        daySecondsMap[key] = (daySecondsMap[key] ?? 0) + log.durationSec;
+      }
+
+      if (_isQualifyingCheckInLog(log)) {
+        checkedInDateKeys.add(key);
+        final m = log.moduleType.toLowerCase();
+        if (key == todayKey &&
+            (m == 'speeches' || m == 'speech' || m == 'listening')) {
+          todayListeningDone = true;
+        }
+      }
     }
 
-    final todayDate = DateTime(now.year, now.month, now.day);
-    final todayKey = dateKeyOf(todayDate);
-    final todaySeconds = daySecondsMap[todayKey] ?? 0;
+    // 单词学习进度表中有实际复习记录的日期也计入打卡日（同样按日去重）
+    for (final w in words) {
+      if (w.reviewCount > 0 && w.lastReviewedAt != null && w.lastReviewedAt! > 0) {
+        final localDt = DateTime.fromMillisecondsSinceEpoch(
+          w.lastReviewedAt!,
+          isUtc: true,
+        ).toLocal();
+        checkedInDateKeys.add(dateKeyOf(localDt));
+      }
+    }
 
-    // 计算连续打卡天数（若今日有学习则从今天倒推；若今日尚未学习则从昨天倒推保持激励）
+    final todaySeconds = daySecondsMap[todayKey] ?? 0;
+    final todayCheckedIn = checkedInDateKeys.contains(todayKey);
+
+    // 计算连续打卡天数（按去重后的自然日倒推）
     var streak = 0;
-    var cursor = daySecondsMap.containsKey(todayKey)
+    var cursor = todayCheckedIn
         ? todayDate
         : todayDate.subtract(const Duration(days: 1));
-    while (daySecondsMap.containsKey(dateKeyOf(cursor))) {
+    while (checkedInDateKeys.contains(dateKeyOf(cursor))) {
       streak++;
       cursor = cursor.subtract(const Duration(days: 1));
     }
 
-    // 近 7 天每日学习时长点
+    // 当月学习日历（仅统计当月 1..daysInMonth，不按周拆）
+    final monthDaysTotal = DateTime(now.year, now.month + 1, 0).day;
+    final currentMonthCheckedDays = <int>{};
+    for (var day = 1; day <= monthDaysTotal; day++) {
+      final k = dateKeyOf(DateTime(now.year, now.month, day));
+      if (checkedInDateKeys.contains(k)) {
+        currentMonthCheckedDays.add(day);
+      }
+    }
+
+    // 近 7 天每日学习时长点（保留兼容字段）
     final last7 = <DailyStudyPoint>[];
     for (var offset = 6; offset >= 0; offset--) {
       final day = todayDate.subtract(Duration(days: offset));
@@ -676,6 +774,9 @@ class UserDatabase extends _$UserDatabase {
 
     final masteredWords = words.where((w) => w.status == 'mastered').length;
     final learningWords = words.where((w) => w.status == 'learning').length;
+    final totalLearnedWords = words
+        .where((w) => w.reviewCount > 0 || w.status != 'new')
+        .length;
     final favoriteWords = words.where((w) => w.isFavorite).length;
 
     // 统计今日学习/复习过的去重单词数（仅统计本地真实记录，无数据时严格为 0）
@@ -693,7 +794,9 @@ class UserDatabase extends _$UserDatabase {
       }
     }
     for (final log in logs) {
-      if (log.moduleType == 'vocabulary' && log.targetId.trim().isNotEmpty) {
+      if ((log.moduleType == 'vocabulary' || log.moduleType == 'word') &&
+          (log.action == 'learn' || log.action == 'review') &&
+          log.targetId.trim().isNotEmpty) {
         final localDt = DateTime.fromMillisecondsSinceEpoch(
           log.createdAt,
           isUtc: true,
@@ -706,10 +809,18 @@ class UserDatabase extends _$UserDatabase {
 
     return UserLearningStats(
       currentStreakDays: streak,
-      totalCheckInDays: daySecondsMap.length,
+      totalCheckInDays: checkedInDateKeys.length,
       totalStudySeconds: totalSeconds,
       todayStudySeconds: todaySeconds,
       todayWordCount: todayWordKeys.length,
+      totalLearnedWordCount: totalLearnedWords,
+      todayCheckedIn: todayCheckedIn,
+      todayListeningCompleted: todayListeningDone,
+      currentMonthYear: now.year,
+      currentMonth: now.month,
+      currentDayOfMonth: now.day,
+      currentMonthTotalDays: monthDaysTotal,
+      currentMonthCheckedInDays: Set<int>.unmodifiable(currentMonthCheckedDays),
       masteredWordCount: masteredWords,
       learningWordCount: learningWords,
       favoriteWordCount: favoriteWords,

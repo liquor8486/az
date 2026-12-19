@@ -4,6 +4,7 @@ import 'package:az/app/theme/az_theme.dart';
 import 'package:az/core/srs/fsrs.dart';
 import 'package:az/core/tts/az_tts_service.dart';
 import 'package:az/data/db/content_db.dart';
+import 'package:az/data/db/database_providers.dart';
 import 'package:az/data/db/user_db.dart';
 import 'package:az/features/profile/providers/profile_providers.dart';
 import 'package:az/features/words/presentation/word_notebook_page.dart';
@@ -250,6 +251,11 @@ void main() {
           ),
           userProfileProvider.overrideWith((_) => Stream.value(profile)),
           azTtsServiceProvider.overrideWithValue(tts),
+          recordStudyDurationProvider.overrideWithValue(({
+            required String moduleType,
+            required String targetId,
+            required int durationSec,
+          }) async {}),
         ];
 
         await tester.binding.setSurfaceSize(const Size(1280, 720));

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
+import '../../../core/study/study_session_timer.dart';
 import '../../../data/db/user_db.dart';
 import '../../learn/providers/learn_path_providers.dart';
 import '../../profile/providers/profile_providers.dart';
@@ -41,7 +42,7 @@ class TodayPage extends ConsumerWidget {
     final learnOverview = ref.watch(learnPathOverviewProvider);
     final currentLearnLevel = learnOverview.currentNode.level;
     final scheme = Theme.of(context).colorScheme;
-    final todayMinutes = stats.todayStudySeconds ~/ 60;
+    final todayDuration = formatStudyDurationParts(stats.todayStudySeconds);
     final now = DateTime.now();
 
     final newWordSubtitle = wordOverview.totalWordsCount == 0
@@ -56,6 +57,9 @@ class TodayPage extends ConsumerWidget {
         learnOverview.completedCount >= learnOverview.playableTotalCount
         ? '前 ${learnOverview.playableTotalCount} 关已通关 · 可随时复习'
         : '当前：第 ${currentLearnLevel.order} 关 · ${currentLearnLevel.title}';
+    final listeningSubtitle = stats.todayListeningCompleted
+        ? '今日已完成精听训练'
+        : '精听训练与缓慢跟读';
 
     final tasks = [
       (
@@ -78,7 +82,7 @@ class TodayPage extends ConsumerWidget {
       ),
       (
         title: '听力',
-        subtitle: '精听训练与缓慢跟读',
+        subtitle: listeningSubtitle,
         icon: Icons.headphones_outlined,
         route: '/listening',
       ),
@@ -140,8 +144,8 @@ class TodayPage extends ConsumerWidget {
                     ),
                     Expanded(
                       child: _QuietMetricItem(
-                        value: '$todayMinutes',
-                        unit: '分钟',
+                        value: todayDuration.value,
+                        unit: todayDuration.unit,
                         label: '今日学习时长',
                       ),
                     ),
@@ -162,8 +166,21 @@ class TodayPage extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 8),
+              // 与「我的」页同源的累计摘要（不加卡片，保持留白克制）
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  '${stats.todayCheckedIn ? "今日已自动打卡" : "完成任意任务自动打卡"} · 累计单词 ${stats.totalLearnedWordCount} 词 · 累计时长 ${formatStudyDurationFull(stats.totalStudySeconds)}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AzTheme.mutedTextColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // 3. 拍照识词大按钮入口（点击提示「二期开放」）
               _CameraWordPrimaryButton(

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
 import '../../../core/audio/az_audio_controller.dart';
 import '../../../core/design/az_kit.dart';
+import '../../../core/study/study_session_timer.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/content_db.dart';
 import '../../../data/db/database_providers.dart';
@@ -20,6 +23,29 @@ class _SpeechesPageState extends ConsumerState<SpeechesPage> {
   int _selectedSpeechIdx = 0;
   int _activeSegId = -1;
   String _readingMode = 'bilingual'; // bilingual | blind_en | recall_cn
+  late final ForegroundStudyTimer _studyTimer;
+  late final RecordStudyDurationFn _recordStudyDuration;
+
+  @override
+  void initState() {
+    super.initState();
+    _recordStudyDuration = ref.read(recordStudyDurationProvider);
+    _studyTimer = ForegroundStudyTimer(
+      moduleType: 'speeches',
+      targetId: 'speeches_studio',
+      onSettle: (sec) => _recordStudyDuration(
+        moduleType: 'speeches',
+        targetId: 'speeches_studio',
+        durationSec: sec,
+      ),
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_studyTimer.settle());
+    super.dispose();
+  }
 
   String _fmtMs(int ms) {
     final sec = ms ~/ 1000;
@@ -59,7 +85,7 @@ class _SpeechesPageState extends ConsumerState<SpeechesPage> {
           moduleType: 'speeches',
           targetId: speech.slug,
           action: 'segment_listen',
-          durationSec: ((seg.endMs - seg.startMs) ~/ 1000).clamp(6, 30),
+          durationSec: 0,
         );
   }
 
@@ -83,6 +109,14 @@ class _SpeechesPageState extends ConsumerState<SpeechesPage> {
           voice: 'en-US-GuyNeural',
           title: '${speech.titleEn} · ${speech.speaker}',
           moduleType: 'speeches_full',
+        );
+    await ref
+        .read(userDbProvider)
+        .logLearningEvent(
+          moduleType: 'speeches',
+          targetId: speech.slug,
+          action: 'complete',
+          durationSec: 0,
         );
   }
 

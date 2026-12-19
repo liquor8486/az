@@ -152,13 +152,14 @@ final completeLearnLevelProvider = Provider<CompleteLearnLevelFn>((ref) {
   };
 });
 
-/// 过关测验通过后写入本地 az_user.db（自动支持跨端备份同步），解锁下一关
+/// 过关测验通过后写入本地 az_user.db（自动支持跨端备份同步），解锁下一关并自动触发当日打卡
+/// 注：真实学习时长由 LearnLevelPage 的前台计时器退出时统一结算，此处 durationSec 默认为 0 避免重复计算。
 Future<void> markLearnLevelCompleted(
   UserDatabase userDb, {
   required LearnLevel level,
   required int correctCount,
   required int totalCount,
-  int durationSec = 120,
+  int durationSec = 0,
 }) async {
   final scoreRatio = totalCount > 0
       ? (correctCount / totalCount).clamp(0.0, 1.0)

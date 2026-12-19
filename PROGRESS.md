@@ -6,8 +6,8 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**AZ 改版第 4 步（「学习」板块闯关路径：48 音标 → 拼读 → 词性 → 句子成分 → 时态前 10 关）已完成，等待确认** ✅
-- **下一阶段**：**待用户确认后进入改版第 5 步** ⏳
+- **当前阶段**：**AZ 改版第 5 步（打卡与统计、前台计时结算、当月学习日历与今日页数据全接真）已完成，等待确认** ✅
+- **下一阶段**：**待用户确认后进入改版第 6 步** ⏳
 - **已发布版本**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；当前已发布最新正式版为 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) / `0.1.1+2`）
 - **本机路径**：`D:\T3code\az`
 
@@ -20,7 +20,8 @@
 | **改版第 1 步（导航与今日页骨架）** | 底部 5 栏导航（今日 / 学习 / 单词 / 真题 / 我的）、「今日」首屏骨架（本地真实打卡/时长/今日词数 + 拍照识词「二期开放」大按钮 + 四行今日任务）、学习/单词/真题占位页、旧博客 UI 下线（保留代码）、演讲与缓慢听力移入「学习」页并标注「精听」、完整保留个人中心/六分组设置/应用内更新/备份导入导出 | ✅ 已完成 |
 | **改版第 2 步（离线核心 2000 词数据层）** | 基于开源 ECDICT (MIT) 按词频 + 四六级标记筛选核心 2000 词并随应用打包（`assets/lexicon/core_2000.json`）、升级 `az_content.db` 至 Schema v2、`CoreLexiconLoader` 独立版本升级机制（严格不触碰 `az_user.db` 用户学习进度）、新增生成/校验脚本与自动化测试 | ✅ 已完成 |
 | **改版第 3 步（单词学习闭环与 FSRS）** | 修复词库释义分段去重（升级至 `2026.12.2`）、接入开源 **FSRS-4.5 官方默认 17 参数**、`az_user.db` 无损升级至 Schema v3（持久化 FSRS 状态与每日新词量，默认 20）、上线「单词」页 / 一屏一词「单词卡」（复用 Edge TTS、例句「例句待补充」占位、忘了/模糊/记得）/「生词本」、设置页新增「每日新词目标量」、今日页「新词/复习」接真实数据直达单词卡 | ✅ 已完成 |
-| **改版第 4 步（学习闯关路径）** | 「学习」页升级为 5 阶段闯关路径（48 音标 → 拼读规则 → 词性 → 句子成分 → 时态），前 10 关完整可用（音标 4 关含 48 音标点读、拼读 2 关、词性 2 关、句子成分 1 关、时态 1 关；每关含讲解 + 选择/填空小练习 + 过关测验解锁下一关），第 11–14 关目录占位标注「待更新」、未解锁关卡灰显、进度持久化至 `az_user.db`、今日页「学习关卡」显示当前关卡并直达、底部保留「精听」演讲与慢听入口 | ✅ 已完成（待确认） |
+| **改版第 4 步（学习闯关路径）** | 「学习」页升级为 5 阶段闯关路径（48 音标 → 拼读规则 → 词性 → 句子成分 → 时态），前 10 关完整可用（音标 4 关含 48 音标点读、拼读 2 关、词性 2 关、句子成分 1 关、时态 1 关；每关含讲解 + 选择/填空小练习 + 过关测验解锁下一关），第 11–14 关目录占位标注「待更新」、未解锁关卡灰显、进度持久化至 `az_user.db`、今日页「学习关卡」显示当前关卡并直达、底部保留「精听」演讲与慢听入口 | ✅ 已完成 |
+| **改版第 5 步（打卡与统计、学习日历）** | 前台场景计时器（单词卡 / 学习关卡 / 精听三场景退出结算，切后台立即暂停不偷计时）、任务完成自动打卡（无手动补卡按钮）、个人中心新增「当月学习日历」（只显示当月日期与本月打卡/未打卡月度汇总，不按周拆）、今日页与个人中心数据 100% 同源一致、纳入 `.azbackup.json` 导出/导入且按日去重合并绝不算重天数 | ✅ 已完成（待确认） |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
@@ -154,7 +155,7 @@
 
 ---
 
-### AZ 改版第 4 步：「学习」板块闯关路径（完成日期：2026-12-19，待确认）
+### AZ 改版第 4 步：「学习」板块闯关路径（完成日期：2026-12-19，已确认并提交 `5afb504`）
 
 1. **5 阶段闯关路径与前 10 关完整课程内容**（`lib/features/learn/models/learn_level.dart`、`lib/features/learn/data/phonetics_levels_data.dart`、`lib/features/learn/data/core_rules_levels_data.dart`、`lib/features/learn/data/learning_path_catalog.dart`）
    - 严格按顺序组织：**48 国际音标（第 1–4 关，完整覆盖 12 单元音 + 8 双元音 + 16 成对清浊辅音 + 12 其余辅音 = 48 音标）→ 拼读规则（第 5–6 关）→ 核心词性（第 7–8 关）→ 句子成分（第 9 关）→ 核心时态前段（第 10 关）**；第 11–14 关列目录占位并标注「待更新」。
@@ -167,7 +168,23 @@
 3. **验收结果**
    - `flutter analyze`：**0 issues**；`flutter test`：**34/34 全部通过**（新增 `test/learn_path_test.dart` 覆盖 48 音标完整性、10 关结构、磁盘 SQLite 重启持久化及组件交互）。
    - **Windows 实机过关强杀重启实测**：在 `az.exe`（`PID 46052`）完成第 1 关过关测验并强杀进程，校验 `az_user.db` 已写入 `learn_level:level-01-monophthongs (is_completed=1)`；重启后路径总览准确显示「已通关 1 / 10 关」「第 1 关 已通关」「第 2 关 当前关卡」，今日页同步更新为「当前：第 2 关 · 8 个双元音」，所有要求截图完整无裁切验收通过。
-   - **当前状态**：已停在改版第 4 步并等待用户确认，不进入第 5 步。
+
+---
+
+### AZ 改版第 5 步：打卡与统计、前台计时结算与当月学习日历（完成日期：2026-12-19，待确认）
+
+1. **前台场景计时与退出结算**（`lib/core/study/study_session_timer.dart`、`lib/data/db/database_providers.dart`、`lib/features/words/presentation/word_study_page.dart`、`lib/features/learn/presentation/learn_level_page.dart`、`lib/features/listening/presentation/speeches_page.dart`、`lib/features/listening/presentation/listening_center_page.dart`）
+   - 新增 `ForegroundStudyTimer`（基于 `WidgetsBindingObserver`）：仅在应用处于 `AppLifecycleState.resumed` 前台时计时，切后台/失焦立即暂停，严禁后台偷偷计时；退出单词卡、学习关卡、精听（演讲/慢听）三场景时一次性结算真实有效秒数至 `user_learning_logs`（`action = 'study_time'`）。
+   - 移除单次作答/点击上的固定假时长，彻底避免重复累计。
+2. **自动打卡、同源统计与当月学习日历**（`lib/data/db/user_db.dart`、`lib/features/profile/presentation/widgets/monthly_checkin_calendar.dart`、`lib/features/profile/presentation/widgets/profile_identity_stats_card.dart`、`lib/features/today/presentation/today_page.dart`）
+   - 当天完成任意一项今日任务（学新词 / 复习 / 过一关 / 精听一篇）即按本地自然日 `YYYY-MM-DD` 自动去重打卡，不设手动补卡按钮。
+   - 「我的」页新增 `MonthlyCheckInCalendar`：仅展示当月 1..月末日期、月度汇总「本月已打卡 X 天 · 未打卡 Y 天」（不按周拆）；顶部统计卡与「今日」页全部读取同一 `userLearningStatsProvider`，保证连续打卡天数、累计单词数、累计时长与今日时长 100% 同源一致。
+   - 「今日」页四行任务全部接真（新词、复习、学习关卡、听力）。
+3. **备份导出/导入不丢不重与验收结果**（`test/checkin_and_stats_test.dart`）
+   - 打卡与学习时长流水依托 `user_learning_logs`（UUID `syncId`）与 `user_word_progress`（小写 `wordKey`）完整纳入既有 `.azbackup.json` 导出/导入；统计端按本地日期集合去重，重导入同端或合并多端同日记录均不会丢数据、也不会把打卡天数算重。
+   - `flutter analyze`：**0 issues**；`flutter test`：**37/37 全部通过**（含前台暂停/恢复计时断言、跨端同日备份合并去重断言、当月学习日历组件测试）。
+   - Windows 实机验收通过：实机退出单词卡结算真实 9 秒 `study_time` 日志，「今日」页与「我的」页同源显示 `连续打卡 3 天 / 今日时长 4 分钟 / 累计单词 5 词 / 累计时长 16 分钟 / 本月已打卡 4 天 · 未打卡 15 天`，两张完整无裁切截图验收通过。
+   - **当前状态**：已停在改版第 5 步并等待用户确认，不进入第 6 步。
 
 ---
 
