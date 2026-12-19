@@ -260,13 +260,13 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 简洁导语
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: AzTheme.cardSurfaceColor(context),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AzTheme.subtleBorderColor(context)),
+            border: Border(
+              top: BorderSide(color: AzTheme.subtleBorderColor(context)),
+              bottom: BorderSide(color: AzTheme.subtleBorderColor(context)),
+            ),
           ),
           child: Text(
             level.intro,
@@ -277,33 +277,29 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
         if (level.hasPhonetics)
           _buildPhoneticsGrid(context, level.phonetics)
         else
           _buildRulePointsList(context, level.rulePoints),
 
-        const SizedBox(height: 22),
-        SizedBox(
-          height: 50,
+        const SizedBox(height: 24),
+        Align(
+          alignment: Alignment.centerLeft,
           child: FilledButton(
             onPressed: () => setState(() => _tab = _LevelTab.practice),
             style: FilledButton.styleFrom(
               backgroundColor: accent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+              foregroundColor: AzTheme.isDark(context)
+                  ? AzTheme.darkFrame
+                  : Colors.white,
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
             ),
-            child: Text(
+            child: const Text(
               '进入小练习',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AzTheme.isDark(context)
-                    ? const Color(0xFF042F2E)
-                    : Colors.white,
-              ),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
         ),

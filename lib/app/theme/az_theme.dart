@@ -5,40 +5,59 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// AZ Editorial Acoustic Studio 设计系统
-/// 三层建筑光学亮度阶梯（Frame -> Stage -> Card）+ 1px 精密切割微边线 + 中英双语精排
+/// AZ 墨蓝编辑风设计系统（Ink Blue & Editorial Paper）
+/// 严格色板：浅色底 #FBFAF7 / 主字 #16181A / 次字 #6E6B63 / 弱字 #9A978F / 分隔线 #EDEAE2
+/// 主色墨蓝 #1D4E89 / 点缀金 #C49A4A；深色模式严格反色（底 #14161A / 字 #F2F0EA / 主色 #6FA3DC）
 class AzTheme {
-  // 品牌单点主色（与桌面图标 #0D9488 严格一致）
-  static const Color primarySeed = Color(0xFF0D9488);
-  static const Color brandTeal = Color(0xFF0D9488);
-  static const Color brandTealSoft = Color(0xFFE6F5F3);
-  static const Color brandTealDark = Color(0xFF2DD4BF);
-  static const Color brandTealDarkSoft = Color(0xFF132D2B);
-  static const Color slowModeAccent = Color(0xFF0D9488);
-  static const Color warmAmber = Color(0xFFD97706);
+  // 品牌主色：墨蓝（浅色 #1D4E89 / 深色 #6FA3DC）+ 点缀金（#C49A4A / #D6AF62）
+  static const Color primarySeed = Color(0xFF1D4E89);
+  static const Color inkBlueLight = Color(0xFF1D4E89);
+  static const Color inkBlueSoftLight = Color(0xFFEAF0F8);
+  static const Color inkBlueDark = Color(0xFF6FA3DC);
+  static const Color inkBlueSoftDark = Color(0xFF1D2B3D);
+  static const Color accentGoldLight = Color(0xFFC49A4A);
+  static const Color accentGoldDark = Color(0xFFD6AF62);
+
+  // 任务行圆点色（新词墨蓝 / 复习金 / 关卡紫 / 精听蓝）
+  static const Color taskDotNewLight = Color(0xFF1D4E89);
+  static const Color taskDotReviewLight = Color(0xFFC49A4A);
+  static const Color taskDotLevelLight = Color(0xFF7A6FB0);
+  static const Color taskDotListeningLight = Color(0xFF4A7FA5);
+  static const Color taskDotNewDark = Color(0xFF6FA3DC);
+  static const Color taskDotReviewDark = Color(0xFFD6AF62);
+  static const Color taskDotLevelDark = Color(0xFFA095D4);
+  static const Color taskDotListeningDark = Color(0xFF74A8CC);
+
+  // 兼容别名（全部指向墨蓝规范，绝不回到旧青绿）
+  static const Color brandTeal = inkBlueLight;
+  static const Color brandTealSoft = inkBlueSoftLight;
+  static const Color brandTealDark = inkBlueDark;
+  static const Color brandTealDarkSoft = inkBlueSoftDark;
+  static const Color slowModeAccent = inkBlueLight;
+  static const Color warmAmber = accentGoldLight;
   static const Color dangerRed = Color(0xFFDC2626);
 
-  // Light Mode: Alabaster Frame -> Paper Stage -> Porcelain Card
-  static const Color lightFrame = Color(0xFFF0F2F5);
-  static const Color lightCanvas = Color(0xFFF8F9FB);
+  // Light Mode: Editorial Cream Paper (#FBFAF7)
+  static const Color lightFrame = Color(0xFFFBFAF7);
+  static const Color lightCanvas = Color(0xFFFBFAF7);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightWell = Color(0xFFF1F3F7);
-  static const Color lightHairline = Color(0xFFE1E6EF);
-  static const Color lightStrongBorder = Color(0xFFCBD3E1);
-  static const Color lightInk = Color(0xFF0F172A);
-  static const Color lightSecondaryInk = Color(0xFF334155);
-  static const Color lightMuted = Color(0xFF64748B);
+  static const Color lightWell = Color(0xFFF4F1EA);
+  static const Color lightHairline = Color(0xFFEDEAE2);
+  static const Color lightStrongBorder = Color(0xFFD9D5CA);
+  static const Color lightInk = Color(0xFF16181A);
+  static const Color lightSecondaryInk = Color(0xFF6E6B63);
+  static const Color lightMuted = Color(0xFF9A978F);
 
-  // Dark Mode: Obsidian Frame -> Graphite Stage -> Slate Card
-  static const Color darkFrame = Color(0xFF0D0F12);
-  static const Color darkCanvas = Color(0xFF13161B);
-  static const Color darkSurface = Color(0xFF1A1E25);
-  static const Color darkWell = Color(0xFF222731);
-  static const Color darkHairline = Color(0xFF262C37);
-  static const Color darkStrongBorder = Color(0xFF384152);
-  static const Color darkInk = Color(0xFFF1F5F9);
-  static const Color darkSecondaryInk = Color(0xFFCBD5E1);
-  static const Color darkMuted = Color(0xFF94A3B8);
+  // Dark Mode: Deep Ink Inverse (#14161A)
+  static const Color darkFrame = Color(0xFF14161A);
+  static const Color darkCanvas = Color(0xFF14161A);
+  static const Color darkSurface = Color(0xFF1B1E24);
+  static const Color darkWell = Color(0xFF21252D);
+  static const Color darkHairline = Color(0xFF262930);
+  static const Color darkStrongBorder = Color(0xFF363B45);
+  static const Color darkInk = Color(0xFFF2F0EA);
+  static const Color darkSecondaryInk = Color(0xFFA8A49B);
+  static const Color darkMuted = Color(0xFF7B7870);
 
   static const String uiFontFamily = 'Microsoft YaHei UI';
 
@@ -119,10 +138,25 @@ class AzTheme {
       isDark(context) ? darkMuted : lightMuted;
 
   static Color brandAccent(BuildContext context) =>
-      isDark(context) ? brandTealDark : brandTeal;
+      isDark(context) ? inkBlueDark : inkBlueLight;
 
   static Color brandSoft(BuildContext context) =>
-      isDark(context) ? brandTealDarkSoft : brandTealSoft;
+      isDark(context) ? inkBlueSoftDark : inkBlueSoftLight;
+
+  static Color accentGold(BuildContext context) =>
+      isDark(context) ? accentGoldDark : accentGoldLight;
+
+  static Color taskDotNew(BuildContext context) =>
+      isDark(context) ? taskDotNewDark : taskDotNewLight;
+
+  static Color taskDotReview(BuildContext context) =>
+      isDark(context) ? taskDotReviewDark : taskDotReviewLight;
+
+  static Color taskDotLevel(BuildContext context) =>
+      isDark(context) ? taskDotLevelDark : taskDotLevelLight;
+
+  static Color taskDotListening(BuildContext context) =>
+      isDark(context) ? taskDotListeningDark : taskDotListeningLight;
 
   static Color slowAccent(BuildContext context) => brandAccent(context);
 
@@ -209,10 +243,10 @@ class AzTheme {
       brightness: Brightness.light,
     );
     final scheme = base.copyWith(
-      primary: brandTeal,
+      primary: inkBlueLight,
       onPrimary: Colors.white,
-      primaryContainer: brandTealSoft,
-      onPrimaryContainer: const Color(0xFF0B4F4A),
+      primaryContainer: inkBlueSoftLight,
+      onPrimaryContainer: const Color(0xFF12345C),
       secondary: lightInk,
       onSecondary: Colors.white,
       secondaryContainer: lightWell,
@@ -221,8 +255,8 @@ class AzTheme {
       surfaceContainerLowest: lightSurface,
       surfaceContainerLow: lightCanvas,
       surfaceContainer: lightWell,
-      surfaceContainerHigh: const Color(0xFFE7EBF2),
-      surfaceContainerHighest: const Color(0xFFDDE3EC),
+      surfaceContainerHigh: const Color(0xFFECE8DF),
+      surfaceContainerHighest: const Color(0xFFE3DED3),
       onSurface: lightInk,
       onSurfaceVariant: lightMuted,
       outline: lightStrongBorder,
@@ -237,10 +271,10 @@ class AzTheme {
       brightness: Brightness.dark,
     );
     final scheme = base.copyWith(
-      primary: brandTealDark,
-      onPrimary: const Color(0xFF042F2E),
-      primaryContainer: brandTealDarkSoft,
-      onPrimaryContainer: const Color(0xFF99F6E4),
+      primary: inkBlueDark,
+      onPrimary: const Color(0xFF14161A),
+      primaryContainer: inkBlueSoftDark,
+      onPrimaryContainer: const Color(0xFFC5DDF7),
       secondary: darkInk,
       onSecondary: darkFrame,
       secondaryContainer: darkWell,
@@ -249,8 +283,8 @@ class AzTheme {
       surfaceContainerLowest: darkFrame,
       surfaceContainerLow: darkCanvas,
       surfaceContainer: darkWell,
-      surfaceContainerHigh: const Color(0xFF282E3A),
-      surfaceContainerHighest: const Color(0xFF323947),
+      surfaceContainerHigh: const Color(0xFF282C35),
+      surfaceContainerHighest: const Color(0xFF323742),
       onSurface: darkInk,
       onSurfaceVariant: darkMuted,
       outline: darkStrongBorder,

@@ -35,16 +35,21 @@ class _AzSurfaceCardState extends State<AzSurfaceCard> {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onTap != null;
+    final accent = AzTheme.brandAccent(context);
+    final borderColor = widget.selected
+        ? accent.withValues(alpha: 0.55)
+        : (interactive && _hovered
+              ? AzTheme.strongBorderColor(context)
+              : AzTheme.subtleBorderColor(context));
+
     final box = AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       curve: Curves.easeOutCubic,
       padding: widget.padding,
-      decoration: AzTheme.surfaceDecoration(
-        context,
-        radius: widget.radius,
-        color: widget.color,
-        hovered: interactive && _hovered,
-        selected: widget.selected,
+      decoration: BoxDecoration(
+        color: widget.color ?? AzTheme.canvasColor(context),
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: widget.child,
     );
@@ -97,41 +102,34 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
     final accent = AzTheme.brandAccent(context);
     final enabled = widget.onPressed != null && !widget.loading;
 
+    final isCapsule =
+        widget.variant == AzButtonVariant.primary ||
+        widget.variant == AzButtonVariant.accent;
+
     final (Color bg, Color fg, Color? border) = switch (widget.variant) {
-      AzButtonVariant.primary => (
-        _hovered && enabled
-            ? scheme.onSurface.withValues(alpha: 0.88)
-            : scheme.onSurface,
+      AzButtonVariant.primary || AzButtonVariant.accent => (
+        _hovered && enabled ? accent.withValues(alpha: 0.90) : accent,
         isDark ? AzTheme.darkFrame : Colors.white,
         null,
       ),
-      AzButtonVariant.accent => (
-        _hovered && enabled ? accent.withValues(alpha: 0.90) : accent,
-        isDark ? const Color(0xFF042F2E) : Colors.white,
-        null,
-      ),
       AzButtonVariant.secondary => (
+        Colors.transparent,
+        _hovered && enabled ? accent : scheme.onSurface,
         _hovered && enabled
-            ? AzTheme.elevatedSurfaceColor(context)
-            : AzTheme.cardSurfaceColor(context),
-        scheme.onSurface,
-        _hovered && enabled
-            ? AzTheme.strongBorderColor(context)
+            ? accent.withValues(alpha: 0.45)
             : AzTheme.subtleBorderColor(context),
       ),
       AzButtonVariant.ghost => (
-        _hovered && enabled
-            ? AzTheme.elevatedSurfaceColor(context)
-            : Colors.transparent,
-        _hovered ? scheme.onSurface : AzTheme.secondaryTextColor(context),
+        Colors.transparent,
+        _hovered && enabled ? accent : AzTheme.secondaryTextColor(context),
         null,
       ),
       AzButtonVariant.danger => (
-        _hovered && enabled
-            ? AzTheme.dangerRed.withValues(alpha: 0.14)
-            : AzTheme.dangerRed.withValues(alpha: 0.08),
+        Colors.transparent,
         AzTheme.dangerRed,
-        AzTheme.dangerRed.withValues(alpha: 0.25),
+        _hovered && enabled
+            ? AzTheme.dangerRed.withValues(alpha: 0.50)
+            : AzTheme.subtleBorderColor(context),
       ),
     };
 
@@ -147,22 +145,17 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             padding: EdgeInsets.symmetric(
-              horizontal: widget.compact ? 10 : 13,
-              vertical: widget.compact ? 6 : 8,
+              horizontal: isCapsule
+                  ? (widget.compact ? 14 : 20)
+                  : (widget.compact ? 10 : 12),
+              vertical: isCapsule
+                  ? (widget.compact ? 7 : 10)
+                  : (widget.compact ? 6 : 8),
             ),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(widget.compact ? 7.5 : 9),
+              borderRadius: BorderRadius.circular(isCapsule ? 999 : 999),
               border: border != null ? Border.all(color: border) : null,
-              boxShadow: widget.variant == AzButtonVariant.secondary && !isDark
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
-                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -549,36 +542,12 @@ class _AzSettingRowState extends State<AzSettingRow> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final tint = widget.iconColor ?? AzTheme.brandAccent(context);
-    final isDark = AzTheme.isDark(context);
+    final accent = AzTheme.brandAccent(context);
 
-    final row = AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: widget.onTap != null && _hovered
-            ? AzTheme.elevatedSurfaceColor(context)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-      ),
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
       child: Row(
         children: [
-          if (widget.icon != null) ...[
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: tint.withValues(alpha: isDark ? 0.18 : 0.10),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: tint.withValues(alpha: isDark ? 0.28 : 0.16),
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Icon(widget.icon, size: 16, color: tint),
-            ),
-            const SizedBox(width: 12),
-          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,19 +555,21 @@ class _AzSettingRowState extends State<AzSettingRow> {
                 Text(
                   widget.title,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
+                    color: widget.onTap != null && _hovered
+                        ? accent
+                        : scheme.onSurface,
                   ),
                 ),
                 if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     widget.subtitle!,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       color: AzTheme.mutedTextColor(context),
-                      height: 1.35,
+                      height: 1.4,
                     ),
                   ),
                 ],
@@ -606,14 +577,16 @@ class _AzSettingRowState extends State<AzSettingRow> {
             ),
           ),
           if (widget.trailing != null) ...[
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             widget.trailing!,
           ] else if (widget.onTap != null) ...[
             const SizedBox(width: 8),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: AzTheme.mutedTextColor(context),
+            Text(
+              '→',
+              style: TextStyle(
+                fontSize: 14,
+                color: _hovered ? accent : AzTheme.mutedTextColor(context),
+              ),
             ),
           ],
         ],
@@ -631,7 +604,7 @@ class _AzSettingRowState extends State<AzSettingRow> {
   }
 }
 
-/// 杂志级大写追踪眉标
+/// 极简分组标题（无装饰性英文眉标）
 class AzEyebrow extends StatelessWidget {
   const AzEyebrow({
     super.key,
@@ -646,7 +619,7 @@ class AzEyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? AzTheme.mutedTextColor(context);
+    final fg = color ?? Theme.of(context).colorScheme.onSurface;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -659,17 +632,17 @@ class AzEyebrow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
         ],
         Flexible(
           child: Text(
-            text.toUpperCase(),
+            text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.25,
+              letterSpacing: 0.1,
               color: fg,
             ),
           ),

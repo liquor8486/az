@@ -3,6 +3,7 @@ import 'package:az/app/theme/az_theme.dart';
 import 'package:az/core/audio/az_audio_controller.dart';
 import 'package:az/core/config/env_config.dart';
 import 'package:az/core/update/app_update_service.dart';
+import 'package:az/data/db/content_db.dart';
 import 'package:az/data/db/database_providers.dart';
 import 'package:az/data/db/user_db.dart';
 import 'package:az/features/photo_words/providers/photo_words_providers.dart';
@@ -26,40 +27,83 @@ class _StubEnvConfigNotifier extends EnvConfigNotifier {
     deepSeekApiKey: '',
     deepSeekBaseUrl: 'https://api.deepseek.com/v1',
     deepSeekModel: 'deepseek-chat',
+    deepSeekVisionModel: 'deepseek-flash',
     defaultVoiceUs: 'en-US-JennyNeural',
     defaultVoiceUk: 'en-GB-SoniaNeural',
   );
 }
 
+WordStudyOverview _sampleWordOverview() {
+  final sampleWord = Word(
+    id: 1,
+    word: 'horizon',
+    phonetic: '/həˈraɪzn/',
+    phoneticUs: '/həˈraɪzn/',
+    phoneticUk: '/həˈraɪzn/',
+    partOfSpeech: 'n.',
+    enDefinition: 'the line at which the earth surface and sky appear to meet',
+    cnDefinition: 'n. 地平线；眼界，视野',
+    posTagsJson: '["n."]',
+    funMnemonic: '',
+    memoryTips: '',
+    exampleEn: '',
+    exampleZh: '',
+    level: 'CET-4',
+    frequencyRank: 1,
+    examTags: 'cet4',
+    lexiconVersion: '2026.12.2',
+    createdAt: DateTime.utc(2026, 12, 19),
+  );
+  final item = WordWithProgress(word: sampleWord);
+  return WordStudyOverview(
+    dailyNewGoal: 20,
+    todayNewLearnedCount: 0,
+    remainingNewCount: 20,
+    dueReviewCount: 0,
+    masteredCount: 0,
+    learningCount: 0,
+    notebookCount: 0,
+    totalWordsCount: 1,
+    todayNewWords: [item],
+    dueReviewWords: const <WordWithProgress>[],
+    notebookWords: const <WordWithProgress>[],
+    allWordsByKey: {'horizon': item},
+  );
+}
+
 void main() {
+  const sampleProfile = UserProfile(
+    syncId: 'default',
+    nickname: 'AZ Learner',
+    avatarType: 'preset',
+    avatarValue: 'owl',
+    bio: '',
+    dailyGoalMinutes: 20,
+    dailyNewWordGoal: 20,
+    themeMode: 'light',
+    defaultTtsVoice: 'en-US-JennyNeural',
+    defaultPlaybackRate: 1.0,
+    slowModeRate: 0.70,
+    updatedAt: 1000,
+    deletedAt: null,
+    deviceId: 'windows-test',
+  );
+
   testWidgets(
-    '5-tab bottom navigation switches cleanly and Today page shows real zero-state + camera hint',
+    'Windows wide screen uses left pure-text sidebar and Ink-Blue Today page with Word of the Day',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
-      const sampleProfile = UserProfile(
-        syncId: 'default',
-        nickname: 'AZ Learner',
-        avatarType: 'preset',
-        avatarValue: 'owl',
-        bio: '',
-        dailyGoalMinutes: 20,
-        dailyNewWordGoal: 20,
-        themeMode: 'light',
-        defaultTtsVoice: 'en-US-JennyNeural',
-        defaultPlaybackRate: 1.0,
-        slowModeRate: 0.70,
-        updatedAt: 1000,
-        deletedAt: null,
-        deviceId: 'windows-test',
-      );
-
       final updateSvc = AppUpdateService(
         client: MockClient((_) async => http.Response('{}', 404)),
-        versionLoader: () async => (version: '0.1.1', buildNumber: '2'),
+        versionLoader: () async => (version: '0.2.1', buildNumber: '4'),
       );
 
-      await tester.binding.setSurfaceSize(const Size(1280, 720));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1280, 720);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
       await tester.pumpWidget(
         ProviderScope(
@@ -69,7 +113,7 @@ void main() {
               (_) => Stream.value(UserLearningStats.empty),
             ),
             wordStudyOverviewProvider.overrideWithValue(
-              const AsyncValue.data(WordStudyOverview.empty),
+              AsyncValue.data(_sampleWordOverview()),
             ),
             allProgressStatesMapProvider.overrideWith(
               (_) => Stream.value(const <String, UserProgressState>{}),
@@ -98,30 +142,30 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // 1. Default opening screen is「今日」with 5 bottom tabs
-      expect(find.text('今日'), findsNWidgets(2)); // Title + Bottom tab
+      // 1. Desktop left pure-text nav items (including 拍照合集) + AZ. mark
+      expect(find.text('AZ.'), findsOneWidget);
+      expect(find.text('今日'), findsOneWidget);
       expect(find.text('学习'), findsOneWidget);
       expect(find.text('单词'), findsOneWidget);
       expect(find.text('真题'), findsOneWidget);
+      expect(find.text('拍照合集'), findsOneWidget);
       expect(find.text('我的'), findsOneWidget);
 
-      // Zero real local metrics (no fake data)
-      expect(find.text('0'), findsNWidgets(3));
-      expect(find.text('连续打卡'), findsOneWidget);
-      expect(find.text('今日学习时长'), findsOneWidget);
-      expect(find.text('今日单词数'), findsOneWidget);
+      // Word of the Day Hero + Ink-Blue capsule button + text arrow action
+      expect(find.text('WORD OF THE DAY'), findsOneWidget);
+      expect(find.text('horizon.'), findsOneWidget);
+      expect(find.text('/həˈraɪzn/'), findsOneWidget);
+      expect(find.text('继续背词 0/20'), findsOneWidget);
+      expect(find.text('拍照识词 →'), findsOneWidget);
 
-      // Four task rows
-      expect(find.text('今日任务'), findsOneWidget);
+      // Four hairline-separated task rows
       expect(find.text('新词'), findsOneWidget);
       expect(find.text('复习'), findsOneWidget);
       expect(find.text('学习关卡'), findsOneWidget);
-      expect(find.text('听力'), findsOneWidget);
+      expect(find.text('精听'), findsOneWidget);
 
-      // Camera word button without AI Key prompts user to configure in Settings
-      expect(find.text('拍照识词'), findsOneWidget);
-      expect(find.text('拍照单词合集'), findsOneWidget);
-      await tester.tap(find.text('拍照识词'));
+      // Camera word action without AI Key prompts user to configure in Settings
+      await tester.tap(find.text('拍照识词 →'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('请先配置 AI Key'), findsOneWidget);
@@ -130,39 +174,101 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // 2. Switch to「学习」: learning path overview + bottom 精听 entry, zero blog entry
+      // 2. Switch to「学习」
       await tester.tap(find.text('学习'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('48 国际音标'), findsOneWidget);
       expect(find.text('第 1 关 · 12 个单元音'), findsOneWidget);
       expect(find.textContaining('博客'), findsNothing);
-      await tester.scrollUntilVisible(
-        find.text('著名英语演讲 · 精听'),
-        350,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('著名英语演讲 · 精听'), findsOneWidget);
 
-      // 3. Switch to「单词」page: real WordsHomePage with「开始学习」and「生词本」
+      // 3. Switch to「单词」
       await tester.tap(find.text('单词'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('开始学习'), findsOneWidget);
       expect(find.text('生词本'), findsOneWidget);
 
-      // 4. Switch to「真题」placeholder
+      // 4. Switch to「真题」
       await tester.tap(find.text('真题'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('历年真题练习与精讲解析模块正在建设中，敬请期待。'), findsOneWidget);
 
-      // 5. Switch to「我的」: existing ProfilePage + Settings entry
+      // 5. Switch to「我的」
       await tester.tap(find.text('我的'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('AZ Learner'), findsOneWidget);
       expect(find.text('设置'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Android narrow screen uses bottom pure-text navigation with zero icons and Ink-Blue Today layout',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final updateSvc = AppUpdateService(
+        client: MockClient((_) async => http.Response('{}', 404)),
+        versionLoader: () async => (version: '0.2.1', buildNumber: '4'),
+      );
+
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            userProfileProvider.overrideWith((_) => Stream.value(sampleProfile)),
+            userLearningStatsProvider.overrideWith(
+              (_) => Stream.value(UserLearningStats.empty),
+            ),
+            wordStudyOverviewProvider.overrideWithValue(
+              AsyncValue.data(_sampleWordOverview()),
+            ),
+            allProgressStatesMapProvider.overrideWith(
+              (_) => Stream.value(const <String, UserProgressState>{}),
+            ),
+            photoWordsListProvider.overrideWith(
+              (_) => Stream.value(const <PhotoWordRecord>[]),
+            ),
+            localSyncMetaProvider.overrideWith(
+              (_) async => const LocalSyncMetaInfo(deviceId: 'android-test'),
+            ),
+            azAudioProvider.overrideWith(_StubAudioController.new),
+            envConfigProvider.overrideWith(_StubEnvConfigNotifier.new),
+            appUpdateServiceProvider.overrideWithValue(updateSvc),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              final router = ref.watch(azRouterProvider);
+              return MaterialApp.router(
+                theme: AzTheme.light(),
+                darkTheme: AzTheme.dark(),
+                themeMode: ThemeMode.dark,
+                routerConfig: router,
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // Top AZ. mark + streak pill + pure-text bottom nav (zero Icons on screen!)
+      expect(find.text('AZ.'), findsOneWidget);
+      expect(find.text('连续打卡 0 天'), findsOneWidget);
+      expect(find.text('WORD OF THE DAY'), findsOneWidget);
+      expect(find.byType(Icon), findsNothing);
+      expect(find.text('今日'), findsOneWidget);
+      expect(find.text('学习'), findsOneWidget);
+      expect(find.text('单词'), findsOneWidget);
+      expect(find.text('真题'), findsOneWidget);
+      expect(find.text('我的'), findsOneWidget);
     },
   );
 }

@@ -16,7 +16,7 @@ import '../../../../data/db/database_providers.dart';
 import '../../../profile/presentation/widgets/profile_identity_stats_card.dart';
 import '../../../profile/providers/profile_providers.dart';
 
-/// 设置分组 4：AI（DeepSeek API Key 本机配置）
+/// 设置分组 4：AI 接口（本机配置，支持火山方舟 / OpenAI 兼容格式）
 class SettingsAiSection extends ConsumerStatefulWidget {
   const SettingsAiSection({super.key});
 
@@ -28,12 +28,14 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
   final _apiKeyCtrl = TextEditingController();
   final _baseUrlCtrl = TextEditingController();
   final _modelCtrl = TextEditingController();
+  final _visionModelCtrl = TextEditingController();
 
   @override
   void dispose() {
     _apiKeyCtrl.dispose();
     _baseUrlCtrl.dispose();
     _modelCtrl.dispose();
+    _visionModelCtrl.dispose();
     super.dispose();
   }
 
@@ -53,7 +55,7 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
             Row(
               children: [
                 const AzEyebrow(
-                  text: '04 · AI (DEEPSEEK LOCAL KEY)',
+                  text: 'AI 接口（本机配置）',
                   accentDot: true,
                 ),
                 const Spacer(),
@@ -69,9 +71,10 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
             ),
             const SizedBox(height: 8),
             Text(
-              '当前模型：${env.deepSeekModel}  ·  '
-              '${Platform.isWindows ? '保存路径：%APPDATA%\\AZ\\.env（用户可写目录，无需修改安装目录）' : '保存方式：本机应用私有存储'}\n'
-              '仅存本机，无论导出 .azbackup.json 备份还是未来云同步，均绝对不包含此 Key。',
+              '当前接口：${env.deepSeekBaseUrl}\n'
+              '文本模型：${env.deepSeekModel}  ·  视觉模型：${env.deepSeekVisionModel}\n'
+              '${Platform.isWindows ? '保存路径：%APPDATA%\\AZ\\.env（用户可写目录，无需修改安装目录）' : '保存方式：本机应用私有存储'}；'
+              '仅存本机，导出备份与同步绝不包含此 Key。',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.5,
@@ -85,9 +88,9 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
               style: const TextStyle(fontSize: 13),
               decoration: InputDecoration(
                 labelText: Platform.isWindows
-                    ? 'DEEPSEEK_API_KEY（写入 %APPDATA%\\AZ\\.env）'
-                    : '本机 DEEPSEEK_API_KEY（仅存本机）',
-                hintText: 'sk-... 或兼容平台接入 Key',
+                    ? 'AI 接口 API Key（写入 %APPDATA%\\AZ\\.env）'
+                    : '本机 AI 接口 API Key（仅存本机）',
+                hintText: '火山方舟或 OpenAI 兼容平台 API Key',
               ),
             ),
             const SizedBox(height: 10),
@@ -98,7 +101,7 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
                     controller: _baseUrlCtrl,
                     style: const TextStyle(fontSize: 12.8),
                     decoration: InputDecoration(
-                      labelText: 'Base URL（可选）',
+                      labelText: 'AI 接口 Base URL（可选）',
                       hintText: env.deepSeekBaseUrl,
                     ),
                   ),
@@ -109,12 +112,22 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
                     controller: _modelCtrl,
                     style: const TextStyle(fontSize: 12.8),
                     decoration: InputDecoration(
-                      labelText: 'Model（可选）',
+                      labelText: '文本模型 ID（可选）',
                       hintText: env.deepSeekModel,
                     ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _visionModelCtrl,
+              style: const TextStyle(fontSize: 12.8),
+              decoration: InputDecoration(
+                labelText:
+                    '视觉模型 ID（拍照识词专用，默认 ${EnvConfig.defaultDeepSeekVisionModel}）',
+                hintText: env.deepSeekVisionModel,
+              ),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -132,8 +145,10 @@ class _SettingsAiSectionState extends ConsumerState<SettingsAiSection> {
                           apiKey: _apiKeyCtrl.text,
                           baseUrl: _baseUrlCtrl.text,
                           model: _modelCtrl.text,
+                          visionModel: _visionModelCtrl.text,
                         );
                     _apiKeyCtrl.clear();
+                    _visionModelCtrl.clear();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -380,7 +395,7 @@ class _SettingsDataSectionState extends ConsumerState<SettingsDataSection> {
           const Row(
             children: [
               AzEyebrow(
-                text: '05 · 数据 (DATA, BACKUP & CACHE)',
+                text: '数据与备份',
                 accentDot: true,
               ),
               Spacer(),

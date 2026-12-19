@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/az_theme.dart';
 import '../../../../data/db/user_db.dart';
 
-/// 当月学习打卡日历（只显示当月 1..月末日期，不按周拆分统计，无手动补卡按钮）
+/// 当月学习打卡日历（墨蓝编辑风）：
+/// 只显示当月 1..月末日期，不按周拆分统计，无手动补卡按钮；打卡日墨蓝高亮（#1D4E89 / #6FA3DC）。
 class MonthlyCheckInCalendar extends StatelessWidget {
   const MonthlyCheckInCalendar({super.key, required this.stats});
 
@@ -36,16 +37,20 @@ class MonthlyCheckInCalendar extends StatelessWidget {
     final totalCells = leadingBlanks + totalDays;
     final rowCount = (totalCells / 7).ceil();
 
-    final accent = AzTheme.brandAccent(context);
+    final inkBlue = AzTheme.brandAccent(context);
+    final accentGold = AzTheme.accentGold(context);
+    final hairline = AzTheme.subtleBorderColor(context);
     final scheme = Theme.of(context).colorScheme;
+    final secondaryText = AzTheme.secondaryTextColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
     final isDark = AzTheme.isDark(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: AzTheme.elevatedSurfaceColor(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
+        color: AzTheme.canvasColor(context),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,13 +75,13 @@ class MonthlyCheckInCalendar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: accent,
+                  color: inkBlue,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           // 星期列头
           Row(
@@ -88,15 +93,15 @@ class MonthlyCheckInCalendar extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AzTheme.mutedTextColor(context),
+                        fontWeight: FontWeight.w500,
+                        color: weakText,
                       ),
                     ),
                   ),
                 )
                 .toList(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
           // 当月日期矩阵（仅 1..totalDays）
           for (var row = 0; row < rowCount; row++) ...[
@@ -118,47 +123,44 @@ class MonthlyCheckInCalendar extends StatelessWidget {
                 Border? border;
 
                 if (isChecked) {
-                  bg = accent;
-                  textColor = isDark ? const Color(0xFF042F2E) : Colors.white;
+                  // 打卡日：墨蓝高亮
+                  bg = inkBlue;
+                  textColor = isDark ? AzTheme.darkFrame : Colors.white;
                   border = isToday
-                      ? Border.all(color: scheme.onSurface, width: 1.5)
+                      ? Border.all(color: accentGold, width: 1.6)
                       : null;
                 } else if (isToday) {
-                  bg = AzTheme.cardSurfaceColor(context);
-                  textColor = accent;
-                  border = Border.all(color: accent, width: 1.5);
+                  bg = Colors.transparent;
+                  textColor = inkBlue;
+                  border = Border.all(color: inkBlue, width: 1.4);
                 } else if (isFuture) {
                   bg = Colors.transparent;
-                  textColor = AzTheme.mutedTextColor(
-                    context,
-                  ).withValues(alpha: 0.45);
+                  textColor = weakText.withValues(alpha: 0.45);
                   border = null;
                 } else {
-                  bg = AzTheme.cardSurfaceColor(context);
-                  textColor = AzTheme.secondaryTextColor(context);
-                  border = Border.all(
-                    color: AzTheme.subtleBorderColor(context),
-                  );
+                  bg = Colors.transparent;
+                  textColor = secondaryText;
+                  border = Border.all(color: hairline);
                 }
 
                 return Expanded(
                   child: Center(
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: 34,
+                      height: 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: bg,
-                        borderRadius: BorderRadius.circular(10),
+                        shape: BoxShape.circle,
                         border: border,
                       ),
                       child: Text(
                         '$day',
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 13,
                           fontWeight: isChecked || isToday
                               ? FontWeight.w700
-                              : FontWeight.w500,
+                              : FontWeight.w400,
                           color: textColor,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -169,7 +171,9 @@ class MonthlyCheckInCalendar extends StatelessWidget {
               }),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
+          Divider(height: 1, thickness: 1, color: hairline),
+          const SizedBox(height: 10),
 
           // 简洁图例（无手动补卡按钮）
           Wrap(
@@ -181,21 +185,18 @@ class MonthlyCheckInCalendar extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _LegendDot(color: accent, label: '已打卡'),
+                  _LegendDot(color: inkBlue, label: '已打卡'),
                   const SizedBox(width: 14),
                   _LegendDot(
-                    color: AzTheme.cardSurfaceColor(context),
-                    borderColor: AzTheme.subtleBorderColor(context),
+                    color: Colors.transparent,
+                    borderColor: hairline,
                     label: '未打卡',
                   ),
                 ],
               ),
               Text(
                 '完成任意今日任务自动打卡',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AzTheme.mutedTextColor(context),
-                ),
+                style: TextStyle(fontSize: 12, color: weakText),
               ),
             ],
           ),
@@ -222,11 +223,11 @@ class _LegendDot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 11,
-          height: 11,
+          width: 10,
+          height: 10,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(3.5),
+            shape: BoxShape.circle,
             border: borderColor != null ? Border.all(color: borderColor!) : null,
           ),
         ),

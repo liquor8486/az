@@ -100,7 +100,7 @@ class SettingsAboutUpdateSection extends ConsumerWidget {
           Row(
             children: [
               const AzEyebrow(
-                text: '06 · 关于与更新 (ABOUT & IN-APP UPDATE)',
+                text: '关于与更新',
                 accentDot: true,
               ),
               const Spacer(),
@@ -113,7 +113,7 @@ class SettingsAboutUpdateSection extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              color: AzTheme.elevatedSurfaceColor(context),
+              color: AzTheme.canvasColor(context),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: AzTheme.subtleBorderColor(context)),
             ),

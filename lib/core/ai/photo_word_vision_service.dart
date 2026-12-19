@@ -1,13 +1,33 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:isolate';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../config/env_config.dart';
+
+class PreparedVisionImage {
+  const PreparedVisionImage({
+    required this.bytes,
+    required this.mimeType,
+    required this.originalByteLength,
+    required this.width,
+    required this.height,
+  });
+
+  final Uint8List bytes;
+  final String mimeType;
+  final int originalByteLength;
+  final int width;
+  final int height;
+}
 
 class PhotoWordCandidate {
   const PhotoWordCandidate({required this.word, required this.meaningZh});
@@ -106,6 +126,8 @@ class PhotoWordVisionService {
     Uint8List bytes, {
     String mimeType = 'image/jpeg',
     Duration timeout = const Duration(seconds: 35),
+    int maxLongSide = 800,
+    int jpegQuality = 82,
   }) async {
     final config = await _loadConfig();
     if (!config.hasDeepSeekApiKey) {
@@ -115,9 +137,27 @@ class PhotoWordVisionService {
       );
     }
 
+    final prepared = await prepareImageForVision(
+      bytes,
+      fallbackMimeType: mimeType,
+      maxLongSide: maxLongSide,
+      jpegQuality: jpegQuality,
+    );
+
     final baseUrl = config.deepSeekBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final visionModel = config.deepSeekVisionModel.trim().isNotEmpty
+        ? config.deepSeekVisionModel.trim()
+        : EnvConfig.defaultDeepSeekVisionModel;
     final uri = Uri.parse('$baseUrl/chat/completions');
-    final dataUrl = 'data:$mimeType;base64,${base64Encode(bytes)}';
+    final dataUrl =
+        'data:${prepared.mimeType};base64,${base64Encode(prepared.bytes)}';
+
+    final requestLog =
+        '[AZ Vision] model=$visionModel url=$uri '
+        'image=${prepared.originalByteLength}B->${prepared.bytes.length}B '
+        '(${prepared.width}x${prepared.height})';
+    debugPrint(requestLog);
+    await _recordVisionDiagnosticLine(requestLog);
 
     final client = _client ?? http.Client();
     final ownsClient = _client == null;
@@ -131,7 +171,7 @@ class PhotoWordVisionService {
               'Authorization': 'Bearer ${config.deepSeekApiKey.trim()}',
             },
             body: jsonEncode({
-              'model': config.deepSeekModel,
+              'model': visionModel,
               'temperature': 0.2,
               'max_tokens': 260,
               'messages': [
@@ -156,7 +196,7 @@ class PhotoWordVisionService {
       if (response.statusCode == 401 || response.statusCode == 403) {
         throw PhotoRecognitionException(
           kind: PhotoRecognitionErrorKind.invalidKey,
-          userMessage: 'AI Key 无效或权限不足，请检查「我的 → 设置 → AI」中的配置。',
+          userMessage: 'AI Key 无效或权限不足，请检查「我的 → 设置 → AI 接口」中的配置。',
           technicalDetail: 'HTTP ${response.statusCode}',
         );
       }
@@ -168,11 +208,13 @@ class PhotoWordVisionService {
             lower.contains('multimodal') ||
             lower.contains('unknown variant') ||
             lower.contains('does not support image') ||
-            lower.contains('invalid type: sequence')) {
+            lower.contains('invalid type: sequence') ||
+            lower.contains('model not exist') ||
+            lower.contains('model_not_found')) {
           throw PhotoRecognitionException(
             kind: PhotoRecognitionErrorKind.unsupportedModel,
             userMessage:
-                '当前配置的模型（${config.deepSeekModel}）暂不支持图片识别，请在「我的 → 设置 → AI」更换支持视觉识图的模型。',
+                '当前配置的视觉模型（$visionModel）暂不可用或不支持图片识别，请在「我的 → 设置 → AI 接口」修改视觉模型 ID。',
             technicalDetail: 'HTTP ${response.statusCode}',
           );
         }
@@ -317,6 +359,96 @@ class PhotoWordVisionService {
       return raw.substring(start, end + 1);
     }
     return '';
+  }
+
+  /// 发送前压缩图片至长边约 800px 并转为 JPEG，显著节省带宽与识别延迟；
+  /// 若输入不是可解码位图（如单测占位字节），则安全透传原始字节。
+  static Future<PreparedVisionImage> prepareImageForVision(
+    Uint8List rawBytes, {
+    String fallbackMimeType = 'image/jpeg',
+    int maxLongSide = 800,
+    int jpegQuality = 82,
+  }) async {
+    return Isolate.run(
+      () => _compressImageSync(
+        rawBytes,
+        fallbackMimeType: fallbackMimeType,
+        maxLongSide: maxLongSide,
+        jpegQuality: jpegQuality,
+      ),
+    );
+  }
+
+  static PreparedVisionImage _compressImageSync(
+    Uint8List rawBytes, {
+    required String fallbackMimeType,
+    required int maxLongSide,
+    required int jpegQuality,
+  }) {
+    try {
+      final decoded = img.decodeImage(rawBytes);
+      if (decoded == null) {
+        return PreparedVisionImage(
+          bytes: rawBytes,
+          mimeType: fallbackMimeType,
+          originalByteLength: rawBytes.length,
+          width: 0,
+          height: 0,
+        );
+      }
+      var working = img.bakeOrientation(decoded);
+      final longSide = math.max(working.width, working.height);
+      if (longSide > maxLongSide) {
+        if (working.width >= working.height) {
+          working = img.copyResize(
+            working,
+            width: maxLongSide,
+            interpolation: img.Interpolation.average,
+          );
+        } else {
+          working = img.copyResize(
+            working,
+            height: maxLongSide,
+            interpolation: img.Interpolation.average,
+          );
+        }
+      }
+      final encoded = Uint8List.fromList(
+        img.encodeJpg(working, quality: jpegQuality),
+      );
+      return PreparedVisionImage(
+        bytes: encoded,
+        mimeType: 'image/jpeg',
+        originalByteLength: rawBytes.length,
+        width: working.width,
+        height: working.height,
+      );
+    } catch (_) {
+      return PreparedVisionImage(
+        bytes: rawBytes,
+        mimeType: fallbackMimeType,
+        originalByteLength: rawBytes.length,
+        width: 0,
+        height: 0,
+      );
+    }
+  }
+
+  static Future<void> _recordVisionDiagnosticLine(String line) async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final logDir = Directory(p.join(dir.path, 'az_logs'));
+      if (!logDir.existsSync()) {
+        await logDir.create(recursive: true);
+      }
+      final logFile = File(p.join(logDir.path, 'vision_last.log'));
+      await logFile.writeAsString(
+        '${DateTime.now().toIso8601String()} $line\n',
+        flush: true,
+      );
+    } catch (_) {
+      // 单测环境无平台通道时静默忽略日志落盘
+    }
   }
 
   static String _detectMimeType(String imagePath, Uint8List bytes) {

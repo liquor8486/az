@@ -34,7 +34,7 @@ class SettingsAppearanceSection extends ConsumerWidget {
         children: [
           const Row(
             children: [
-              AzEyebrow(text: '01 · 外观 (APPEARANCE)', accentDot: true),
+              AzEyebrow(text: '外观', accentDot: true),
               Spacer(),
               AzBadge(label: '随备份跨端互通'),
             ],
@@ -103,7 +103,7 @@ class SettingsAudioSection extends ConsumerWidget {
         children: [
           const Row(
             children: [
-              AzEyebrow(text: '02 · 音频 (AUDIO & VOICE)', accentDot: true),
+              AzEyebrow(text: '音频与音色', accentDot: true),
               Spacer(),
               AzBadge(label: '变速不变调 · 随备份互通'),
             ],
@@ -296,7 +296,7 @@ class SettingsLearningSection extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const AzEyebrow(text: '03 · 学习 (STUDY GOAL)', accentDot: true),
+              const AzEyebrow(text: '学习目标', accentDot: true),
               const Spacer(),
               AzBadge(
                 label: '今日已完成 $todayMin / $goal 分钟',

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/shell/az_adaptive_shell.dart';
 import '../../../app/theme/az_theme.dart';
 import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/database_providers.dart';
@@ -12,9 +13,9 @@ import '../../profile/providers/profile_providers.dart';
 import '../data/photo_word_storage.dart';
 import '../providers/photo_words_providers.dart';
 
-/// 拍照单词详情页：
-/// 大图（导入无原图时显示占位图并标注）、单词、音标、释义、TTS 发音、
-/// 已在生词本/已学状态标注（不重复添加）、加入生词本、删除记录。
+/// 拍照单词详情页（墨蓝编辑风）：
+/// 大图（无原图时展示简洁占位说明）、衬线大字单词、音标、释义、发音、
+/// 防重复生词本状态标注、墨蓝胶囊「加入生词本」、纯文字「删除记录」。
 class PhotoWordDetailPage extends ConsumerStatefulWidget {
   const PhotoWordDetailPage({super.key, required this.recordId});
 
@@ -89,7 +90,9 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AzTheme.dangerRed,
+              foregroundColor: Colors.white,
+              shape: const StadiumBorder(),
             ),
             child: const Text('确认删除'),
           ),
@@ -115,8 +118,14 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
     final progressMap =
         ref.watch(allWordProgressMapProvider).asData?.value ??
         const <String, UserWordProgressData>{};
+    final isWideScreen =
+        MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
     final scheme = Theme.of(context).colorScheme;
-    final accent = AzTheme.brandAccent(context);
+    final inkBlue = AzTheme.brandAccent(context);
+    final accentGold = AzTheme.accentGold(context);
+    final hairline = AzTheme.subtleBorderColor(context);
+    final secondaryText = AzTheme.secondaryTextColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
 
     return listAsync.when(
       loading: () =>
@@ -139,13 +148,20 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                   '未找到该拍照记录',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: scheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => context.go('/photo-words'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: inkBlue,
+                    foregroundColor: AzTheme.isDark(context)
+                        ? AzTheme.darkFrame
+                        : Colors.white,
+                    shape: const StadiumBorder(),
+                  ),
                   child: const Text('返回拍照单词合集'),
                 ),
               ],
@@ -164,53 +180,54 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
             ? null
             : (progress.status == 'mastered' ? '已掌握' : '已学（学习中）');
 
+        final statusLineParts = <String>[
+          if (inNotebook) '已在生词本',
+          ?learnedStatus,
+        ];
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
+          padding: EdgeInsets.fromLTRB(
+            isWideScreen ? 64 : 24,
+            isWideScreen ? 32 : 20,
+            isWideScreen ? 64 : 24,
+            32,
+          ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 780),
+              constraints: const BoxConstraints(maxWidth: 820),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 660;
                   final photoWidget = Container(
                     height: isWide ? 360 : 250,
                     decoration: BoxDecoration(
-                      color: AzTheme.cardSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AzTheme.subtleBorderColor(context),
-                      ),
+                      color: AzTheme.canvasColor(context),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: hairline),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: photoFile != null && photoFile.existsSync()
                         ? Image.file(photoFile, fit: BoxFit.cover)
-                        : Container(
-                            color: AzTheme.elevatedSurfaceColor(context),
+                        : Padding(
                             padding: const EdgeInsets.all(24),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.image_not_supported_outlined,
-                                  size: 42,
-                                  color: AzTheme.mutedTextColor(context),
-                                ),
-                                const SizedBox(height: 10),
                                 Text(
                                   '跨端备份导入（无本地原图）',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
-                                    color: AzTheme.secondaryTextColor(context),
+                                    color: secondaryText,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 6),
                                 Text(
                                   '备份文件仅保留单词与拍摄时间，不含照片本体。',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: AzTheme.mutedTextColor(context),
+                                    fontSize: 13,
+                                    color: weakText,
                                   ),
                                 ),
                               ],
@@ -218,169 +235,166 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                           ),
                   );
 
-                  final infoWidget = Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: AzTheme.cardSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AzTheme.subtleBorderColor(context),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          rec.word,
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
+                  final infoWidget = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
                           children: [
-                            if (rec.phonetic.isNotEmpty) ...[
-                              Text(
-                                rec.phonetic,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  color: AzTheme.secondaryTextColor(context),
-                                ),
+                            TextSpan(
+                              text: rec.word,
+                              style: TextStyle(
+                                fontFamily: 'Georgia',
+                                fontFamilyFallback:
+                                    AzTheme.editorialSerifFallback,
+                                fontSize: 44,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.8,
+                                height: 1.08,
+                                color: scheme.onSurface,
                               ),
-                              const SizedBox(width: 12),
-                            ],
-                            InkWell(
-                              onTap: () => _speak(rec.word),
-                              borderRadius: BorderRadius.circular(10),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AzTheme.brandSoft(context),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      _speaking
-                                          ? Icons.graphic_eq_rounded
-                                          : Icons.volume_up_rounded,
-                                      size: 18,
-                                      color: accent,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _speaking ? '朗读中' : '发音',
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: accent,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            ),
+                            TextSpan(
+                              text: '.',
+                              style: TextStyle(
+                                fontFamily: 'Georgia',
+                                fontFamilyFallback:
+                                    AzTheme.editorialSerifFallback,
+                                fontSize: 44,
+                                fontWeight: FontWeight.w700,
+                                height: 1.08,
+                                color: accentGold,
                               ),
                             ),
                           ],
                         ),
-
-                        // 词库学习 / 生词本状态标注（不重复添加）
-                        if (inNotebook || learnedStatus != null) ...[
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              if (inNotebook)
-                                _StatusChip(label: '已在生词本', color: accent),
-                              if (learnedStatus != null)
-                                _StatusChip(
-                                  label: learnedStatus,
-                                  color: const Color(0xFF0284C7),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (rec.phonetic.isNotEmpty)
+                            Text(
+                              rec.phonetic,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamilyFallback: AzTheme.ipaFontFallback,
+                                color: weakText,
+                              ),
+                            ),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _speak(rec.word),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
                                 ),
-                            ],
+                                child: Text(
+                                  _speaking ? '朗读中…' : '发音 →',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: inkBlue,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
+                      ),
 
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Divider(
-                            height: 1,
-                            color: AzTheme.subtleBorderColor(context),
-                          ),
-                        ),
+                      if (statusLineParts.isNotEmpty) ...[
+                        const SizedBox(height: 10),
                         Text(
-                          rec.meaningZh.isNotEmpty ? rec.meaningZh : '暂无释义',
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            height: 1.6,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          '记录时间：${_formatDateTime(rec.capturedAt)}',
+                          statusLineParts.join(' · '),
                           style: TextStyle(
                             fontSize: 13,
-                            color: AzTheme.mutedTextColor(context),
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontWeight: FontWeight.w600,
+                            color: inkBlue,
                           ),
                         ),
-                        const SizedBox(height: 22),
-
-                        // 操作按钮：加入生词本（已在则禁用防重复） + 删除记录
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 46,
-                                child: FilledButton.icon(
-                                  onPressed: inNotebook || _addingToNotebook
-                                      ? null
-                                      : () => _addToNotebook(rec.word),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: accent,
-                                  ),
-                                  icon: Icon(
-                                    inNotebook
-                                        ? Icons.bookmark_added_rounded
-                                        : Icons.bookmark_add_outlined,
-                                    size: 19,
-                                  ),
-                                  label: Text(
-                                    inNotebook ? '已在生词本' : '加入生词本',
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            SizedBox(
-                              height: 46,
-                              child: OutlinedButton.icon(
-                                onPressed: () => _confirmAndDelete(rec),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFFB91C1C),
-                                  side: const BorderSide(
-                                    color: Color(0xFFFECACA),
-                                  ),
-                                ),
-                                icon: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 19,
-                                ),
-                                label: const Text('删除记录'),
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
-                    ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        child: Divider(height: 1, color: hairline),
+                      ),
+                      Text(
+                        rec.meaningZh.isNotEmpty ? rec.meaningZh : '暂无释义',
+                        style: TextStyle(
+                          fontSize: 16.5,
+                          height: 1.6,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '记录时间：${_formatDateTime(rec.capturedAt)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: weakText,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+
+                      // 墨蓝胶囊主操作 + 纯文字删除次操作
+                      Wrap(
+                        spacing: 20,
+                        runSpacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FilledButton(
+                            onPressed: inNotebook || _addingToNotebook
+                                ? null
+                                : () => _addToNotebook(rec.word),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: inkBlue,
+                              foregroundColor: AzTheme.isDark(context)
+                                  ? AzTheme.darkFrame
+                                  : Colors.white,
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                                vertical: 13,
+                              ),
+                            ),
+                            child: Text(
+                              inNotebook ? '已在生词本' : '加入生词本',
+                              style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _confirmAndDelete(rec),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                  horizontal: 2,
+                                ),
+                                child: Text(
+                                  '删除记录',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: AzTheme.dangerRed,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   );
 
                   if (isWide) {
@@ -388,7 +402,7 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(flex: 48, child: photoWidget),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: 32),
                         Expanded(flex: 52, child: infoWidget),
                       ],
                     );
@@ -398,7 +412,7 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       photoWidget,
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 22),
                       infoWidget,
                     ],
                   );
@@ -408,32 +422,6 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
           ),
         );
       },
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
     );
   }
 }

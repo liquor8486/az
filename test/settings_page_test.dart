@@ -114,7 +114,7 @@ void main() {
       expect(find.text('AZ Learner'), findsOneWidget);
       expect(find.text('学习统计'), findsOneWidget);
       expect(find.textContaining('学习日历'), findsOneWidget);
-      expect(find.textContaining('KNOWLEDGE VAULT'), findsOneWidget);
+      expect(find.text('收藏与学习资产'), findsOneWidget);
       expect(find.text('启动时自动检查更新'), findsNothing);
       expect(find.text('导出学习备份 (.azbackup.json)'), findsNothing);
 
@@ -132,12 +132,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.text('外观'), findsOneWidget);
-      expect(find.text('音频'), findsOneWidget);
-      expect(find.text('学习'), findsOneWidget);
-      expect(find.text('AI'), findsOneWidget);
-      expect(find.text('数据'), findsOneWidget);
-      expect(find.text('关于与更新'), findsOneWidget);
+      expect(find.text('外观'), findsAtLeastNWidgets(1));
+      expect(find.text('音频'), findsAtLeastNWidgets(1));
+      expect(find.text('学习'), findsAtLeastNWidgets(1));
+      expect(find.text('AI 接口'), findsAtLeastNWidgets(1));
+      expect(find.text('数据'), findsAtLeastNWidgets(1));
+      expect(find.text('关于与更新'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('DeepSeek'), findsNothing);
 
       expect(find.text('界面外观主题'), findsOneWidget);
       expect(find.text('默认 Edge Neural TTS 真人音色'), findsOneWidget);

@@ -30,7 +30,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     ('appearance', '外观', Icons.palette_outlined),
     ('audio', '音频', Icons.graphic_eq_rounded),
     ('learning', '学习', Icons.flag_outlined),
-    ('ai', 'AI', Icons.auto_awesome_outlined),
+    ('ai', 'AI 接口', Icons.auto_awesome_outlined),
     ('data', '数据', Icons.sync_alt_rounded),
     ('about', '关于与更新', Icons.system_update_alt_rounded),
   ];
@@ -172,76 +172,68 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Widget _buildGroupNavCard(BuildContext context, bool hasUpdate) {
-    final scheme = Theme.of(context).colorScheme;
     final accent = AzTheme.brandAccent(context);
+    final hairline = AzTheme.subtleBorderColor(context);
 
-    return AzSurfaceCard(
-      padding: const EdgeInsets.all(10),
+    return Container(
+      padding: const EdgeInsets.only(right: 16, top: 6),
+      decoration: BoxDecoration(
+        border: Border(right: BorderSide(color: hairline)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(8, 4, 8, 8),
-            child: AzEyebrow(text: 'SETTINGS · 设置分组'),
-          ),
           for (final g in _groups)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 1.5),
-              child: GestureDetector(
-                onTap: () => _jumpToSection(g.$1),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 120),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _activeGroup == g.$1
-                          ? AzTheme.brandSoft(context)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(8.5),
-                      border: _activeGroup == g.$1
-                          ? Border.all(color: accent.withValues(alpha: 0.35))
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          g.$3,
-                          size: 15.5,
-                          color: _activeGroup == g.$1
-                              ? accent
-                              : AzTheme.mutedTextColor(context),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            g.$2,
-                            style: TextStyle(
-                              fontSize: 12.8,
-                              fontWeight: _activeGroup == g.$1
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: _activeGroup == g.$1
-                                  ? scheme.onSurface
-                                  : AzTheme.secondaryTextColor(context),
-                            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _jumpToSection(g.$1),
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        child: _activeGroup == g.$1
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: accent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                      Expanded(
+                        child: Text(
+                          g.$2,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: _activeGroup == g.$1
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: _activeGroup == g.$1
+                                ? accent
+                                : AzTheme.secondaryTextColor(context),
                           ),
                         ),
-                        if (g.$1 == 'about' && hasUpdate)
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: accent,
-                              shape: BoxShape.circle,
-                            ),
+                      ),
+                      if (g.$1 == 'about' && hasUpdate)
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: AzTheme.accentGold(context),
+                            shape: BoxShape.circle,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),

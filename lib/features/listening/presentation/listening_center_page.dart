@@ -117,9 +117,9 @@ class _ListeningCenterPageState extends ConsumerState<ListeningCenterPage> {
     final accent = AzTheme.brandAccent(context);
 
     final stages = [
-      ('STAGE 01 · 抓细节', '0.70x 缓慢精听', 0.70, true, '保持原声调不变形，辨识连读与弱读尾音'),
-      ('STAGE 02 · 对语感', '1.00x 母语原速', 1.00, false, '将已拆解的声音细节还原为自然语流'),
-      ('STAGE 03 · 拉上限', '1.25x 进阶反应', 1.25, false, '提升大脑即时解码速率，回听原速更从容'),
+      ('第一步 · 抓细节', '0.70x 缓慢精听', 0.70, true, '保持原声调不变形，辨识连读与弱读尾音'),
+      ('第二步 · 对语感', '1.00x 母语原速', 1.00, false, '将已拆解的声音细节还原为自然语流'),
+      ('第三步 · 拉上限', '1.25x 进阶反应', 1.25, false, '提升大脑即时解码速率，回听原速更从容'),
     ];
 
     return SingleChildScrollView(
@@ -139,7 +139,7 @@ class _ListeningCenterPageState extends ConsumerState<ListeningCenterPage> {
                     Row(
                       children: [
                         const AzEyebrow(
-                          text: 'PITCH-PRESERVED ACOUSTIC CONSOLE',
+                          text: '变速不变调精听台',
                           accentDot: true,
                         ),
                         const Spacer(),

@@ -469,38 +469,21 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
                 ),
                 const SizedBox(width: 12),
               ],
-              InkWell(
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: _speakSelectedWord,
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AzTheme.brandSoft(context),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _speaking
-                            ? Icons.graphic_eq_rounded
-                            : Icons.volume_up_rounded,
-                        size: 17,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      _speaking ? '朗读中…' : '发音 →',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: accent,
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        _speaking ? '朗读中' : '发音',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: accent,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -590,36 +573,40 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
 
           const SizedBox(height: 22),
 
-          // 底部「取消」与「保存」
-          Row(
+          // 底部「保存」墨蓝胶囊 + 纯文字「取消」
+          Wrap(
+            spacing: 20,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: SizedBox(
-                  height: 46,
-                  child: OutlinedButton(
-                    onPressed: _saving ? null : () => context.go('/today'),
-                    child: const Text('取消'),
+              FilledButton(
+                onPressed: _saving ? null : _saveToCollection,
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: AzTheme.isDark(context)
+                      ? AzTheme.darkFrame
+                      : Colors.white,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 13,
+                  ),
+                ),
+                child: Text(
+                  _saving ? '保存中…' : '保存到合集',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: SizedBox(
-                  height: 46,
-                  child: FilledButton(
-                    onPressed: _saving ? null : _saveToCollection,
-                    style: FilledButton.styleFrom(backgroundColor: accent),
-                    child: Text(
-                      _saving ? '保存中…' : '保存到合集',
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AzTheme.isDark(context)
-                            ? const Color(0xFF042F2E)
-                            : Colors.white,
-                      ),
-                    ),
+              TextButton(
+                onPressed: _saving ? null : () => context.go('/today'),
+                child: Text(
+                  '取消',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AzTheme.secondaryTextColor(context),
                   ),
                 ),
               ),

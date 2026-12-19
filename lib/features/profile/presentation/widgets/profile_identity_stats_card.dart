@@ -61,7 +61,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AzEyebrow(text: 'AVATAR · 选择跨端同步头像'),
+                  const AzEyebrow(text: '选择头像'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -165,7 +165,6 @@ class ProfileIdentityBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final avatar = resolvePresetAvatar(profile.avatarValue);
     final scheme = Theme.of(context).colorScheme;
-    final isDark = AzTheme.isDark(context);
     final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
 
     return AzSurfaceCard(
@@ -177,17 +176,18 @@ class ProfileIdentityBanner extends ConsumerWidget {
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: Container(
-                width: 50,
-                height: 50,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: avatar.color.withValues(alpha: isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: avatar.color.withValues(alpha: 0.30),
-                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AzTheme.subtleBorderColor(context)),
                 ),
                 alignment: Alignment.center,
-                child: Icon(avatar.icon, size: 24, color: avatar.color),
+                child: Icon(
+                  avatar.icon,
+                  size: 22,
+                  color: AzTheme.brandAccent(context),
+                ),
               ),
             ),
           ),
@@ -197,7 +197,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(
-                  spacing: 8,
+                  spacing: 10,
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -205,15 +205,18 @@ class ProfileIdentityBanner extends ConsumerWidget {
                       profile.nickname,
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                         color: scheme.onSurface,
                       ),
                     ),
-                    AzBadge(label: _platformBadge()),
-                    AzBadge(
-                      label: '目标 ${profile.dailyGoalMinutes} min/天',
-                      tone: AzBadgeTone.accent,
+                    Text(
+                      '${_platformBadge()} · 每日目标 ${profile.dailyGoalMinutes} 分钟',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AzTheme.mutedTextColor(context),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ],
                 ),
@@ -229,8 +232,8 @@ class ProfileIdentityBanner extends ConsumerWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'DEVICE · ${syncMeta?.deviceId ?? '...'}',
-                  style: AzTheme.monoMetricStyle(context, fontSize: 10.8),
+                  '设备标识 · ${syncMeta?.deviceId ?? '...'}',
+                  style: AzTheme.monoMetricStyle(context, fontSize: 11),
                 ),
               ],
             ),
@@ -270,7 +273,6 @@ class ProfileAnalyticsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final accent = AzTheme.brandAccent(context);
     final totalDur = formatStudyDurationParts(stats.totalStudySeconds);
     final todayDur = formatStudyDurationParts(stats.todayStudySeconds);
 
@@ -312,73 +314,72 @@ class ProfileAnalyticsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var i = 0; i < metrics.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                for (var i = 0; i < metrics.length; i++) ...[
+                  if (i > 0)
+                    VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      indent: 4,
+                      endIndent: 4,
+                      color: AzTheme.subtleBorderColor(context),
                     ),
-                    decoration: BoxDecoration(
-                      color: AzTheme.elevatedSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: AzTheme.subtleBorderColor(context),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(metrics[i].$4, size: 13.5, color: accent),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                metrics[i].$1,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            metrics[i].$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AzTheme.mutedTextColor(context),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                metrics[i].$2,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontFamily: 'Georgia',
+                                  fontFamilyFallback:
+                                      AzTheme.editorialSerifFallback,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                metrics[i].$3,
+                                style: TextStyle(
+                                  fontSize: 12,
                                   color: AzTheme.mutedTextColor(context),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              metrics[i].$2,
-                              style: AzTheme.monoMetricStyle(
-                                context,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              metrics[i].$3,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: AzTheme.mutedTextColor(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 14),
           // 当月学习日历（只显示当月、月度汇总，不按周拆）
@@ -435,7 +436,7 @@ class ProfileCollectionsCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AzEyebrow(text: 'KNOWLEDGE VAULT · 收藏与学习资产', accentDot: true),
+          const AzEyebrow(text: '收藏与学习资产', accentDot: true),
           const SizedBox(height: 10),
           AzSettingRow(
             icon: Icons.style_outlined,

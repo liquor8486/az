@@ -166,47 +166,51 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
         ],
         const SizedBox(height: 20),
         if (!widget.isQuiz)
-          SizedBox(
-            height: 50,
+          Align(
+            alignment: Alignment.centerLeft,
             child: FilledButton(
               onPressed: widget.onPracticeFinished,
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                foregroundColor: AzTheme.isDark(context)
+                    ? AzTheme.darkFrame
+                    : Colors.white,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 26,
+                  vertical: 14,
                 ),
               ),
-              child: Text(
+              child: const Text(
                 '进入过关测验',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AzTheme.isDark(context)
-                      ? const Color(0xFF042F2E)
-                      : Colors.white,
-                ),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
             ),
           )
         else if (!_quizSubmitted)
-          SizedBox(
-            height: 50,
+          Align(
+            alignment: Alignment.centerLeft,
             child: FilledButton(
               onPressed: _allAnswered ? _submitQuiz : null,
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                foregroundColor: AzTheme.isDark(context)
+                    ? AzTheme.darkFrame
+                    : Colors.white,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
                 ),
               ),
               child: Text(
                 '提交过关测验（答对 ${widget.passRequiredCount}/${widget.questions.length} 题即过关）',
                 style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
                   color: _allAnswered
                       ? (AzTheme.isDark(context)
-                            ? const Color(0xFF042F2E)
+                            ? AzTheme.darkFrame
                             : Colors.white)
                       : scheme.onSurface.withValues(alpha: 0.45),
                 ),

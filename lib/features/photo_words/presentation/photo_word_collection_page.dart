@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/shell/az_adaptive_shell.dart';
 import '../../../app/theme/az_theme.dart';
 import '../../../data/db/user_db.dart';
 import '../providers/photo_words_providers.dart';
 
-/// 「拍照单词」合集页：网格展示全部拍照记录（照片缩略图 + 单词 + 日期），
-/// 导入无原图的记录显示简洁占位图并标注；点击进入详情页。
+/// 「拍照单词」合集页（墨蓝编辑风）：
+/// 细线描边网格展示照片缩略图 + 衬线英文单词 + 日期；无原图导入显示简洁占位与标注。
 class PhotoWordCollectionPage extends ConsumerWidget {
   const PhotoWordCollectionPage({super.key});
 
@@ -23,8 +24,12 @@ class PhotoWordCollectionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listAsync = ref.watch(photoWordsListProvider);
+    final isWide =
+        MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
     final scheme = Theme.of(context).colorScheme;
-    final accent = AzTheme.brandAccent(context);
+    final inkBlue = AzTheme.brandAccent(context);
+    final hairline = AzTheme.subtleBorderColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
 
     return listAsync.when(
       loading: () =>
@@ -32,7 +37,12 @@ class PhotoWordCollectionPage extends ConsumerWidget {
       error: (e, _) => Center(child: Text('加载拍照单词失败：$e')),
       data: (records) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? 64 : 24,
+            isWide ? 32 : 20,
+            isWide ? 64 : 24,
+            32,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 820),
@@ -45,7 +55,7 @@ class PhotoWordCollectionPage extends ConsumerWidget {
                         '拍照单词',
                         style: TextStyle(
                           fontSize: 30,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.6,
                           color: scheme.onSurface,
                         ),
@@ -53,57 +63,60 @@ class PhotoWordCollectionPage extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         '共 ${records.length} 条记录',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          color: AzTheme.mutedTextColor(context),
-                        ),
+                        style: TextStyle(fontSize: 14, color: weakText),
                       ),
                       const Spacer(),
-                      FilledButton.icon(
+                      FilledButton(
                         onPressed: () => startPhotoWordFlow(context, ref),
-                        style: FilledButton.styleFrom(backgroundColor: accent),
-                        icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                        label: const Text('拍照识词'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: inkBlue,
+                          foregroundColor: AzTheme.isDark(context)
+                              ? AzTheme.darkFrame
+                              : Colors.white,
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 11,
+                          ),
+                        ),
+                        child: const Text(
+                          '拍照识词',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 24),
                   if (records.isEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 48,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 48),
                       decoration: BoxDecoration(
-                        color: AzTheme.cardSurfaceColor(context),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AzTheme.subtleBorderColor(context),
+                        border: Border(
+                          top: BorderSide(color: hairline),
+                          bottom: BorderSide(color: hairline),
                         ),
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.photo_camera_outlined,
-                            size: 40,
-                            color: AzTheme.mutedTextColor(context),
-                          ),
-                          const SizedBox(height: 12),
                           Text(
                             '还没有拍照单词记录',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: scheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           Text(
                             '点击右上角「拍照识词」识别身边物品，保存后就会展示在这里。',
-                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,
-                              color: AzTheme.mutedTextColor(context),
+                              height: 1.5,
+                              color: weakText,
                             ),
                           ),
                         ],
@@ -113,7 +126,7 @@ class PhotoWordCollectionPage extends ConsumerWidget {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final cols = constraints.maxWidth >= 620 ? 3 : 2;
-                        const spacing = 14.0;
+                        const spacing = 18.0;
                         final cardWidth =
                             (constraints.maxWidth - spacing * (cols - 1)) /
                             cols;
@@ -171,6 +184,9 @@ class _PhotoWordGridCardState extends ConsumerState<_PhotoWordGridCard> {
     );
     final File? photoFile = fileAsync.asData?.value;
     final scheme = Theme.of(context).colorScheme;
+    final inkBlue = AzTheme.brandAccent(context);
+    final hairline = AzTheme.subtleBorderColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -181,12 +197,10 @@ class _PhotoWordGridCardState extends ConsumerState<_PhotoWordGridCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           decoration: BoxDecoration(
-            color: AzTheme.cardSurfaceColor(context),
-            borderRadius: BorderRadius.circular(14),
+            color: AzTheme.canvasColor(context),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _hovered
-                  ? AzTheme.brandAccent(context).withValues(alpha: 0.55)
-                  : AzTheme.subtleBorderColor(context),
+              color: _hovered ? inkBlue.withValues(alpha: 0.55) : hairline,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -198,31 +212,24 @@ class _PhotoWordGridCardState extends ConsumerState<_PhotoWordGridCard> {
                 child: photoFile != null && photoFile.existsSync()
                     ? Image.file(photoFile, fit: BoxFit.cover)
                     : Container(
-                        color: AzTheme.elevatedSurfaceColor(context),
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: hairline)),
+                        ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.image_not_supported_outlined,
-                              size: 28,
-                              color: AzTheme.mutedTextColor(context),
-                            ),
-                            const SizedBox(height: 6),
                             Text(
                               '备份导入 · 无原图',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: AzTheme.mutedTextColor(context),
-                              ),
+                              style: TextStyle(fontSize: 12.5, color: weakText),
                             ),
                           ],
                         ),
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -231,17 +238,19 @@ class _PhotoWordGridCardState extends ConsumerState<_PhotoWordGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 17,
+                        fontFamily: 'Georgia',
+                        fontFamilyFallback: AzTheme.editorialSerifFallback,
+                        fontSize: 19,
                         fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
+                        color: _hovered ? inkBlue : scheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       widget.dateLabel,
                       style: TextStyle(
                         fontSize: 12,
-                        color: AzTheme.mutedTextColor(context),
+                        color: weakText,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

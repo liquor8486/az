@@ -2,37 +2,52 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/shell/az_adaptive_shell.dart';
 import '../../../app/theme/az_theme.dart';
 import '../providers/word_study_providers.dart';
 
-/// 「单词」首页：一屏聚焦今日新词、待复习、已掌握数据，一键进入单词卡或生词本
+/// 「单词」首页（墨蓝编辑风）：
+/// 一屏聚焦今日新词、待复习、已掌握数据，墨蓝胶囊「开始学习」+ 细线分隔快捷入口
 class WordsHomePage extends ConsumerWidget {
   const WordsHomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final overviewAsync = ref.watch(wordStudyOverviewProvider);
+    final isWide =
+        MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
     final scheme = Theme.of(context).colorScheme;
+    final inkBlue = AzTheme.brandAccent(context);
+    final accentGold = AzTheme.accentGold(context);
+    final hairline = AzTheme.subtleBorderColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
 
     return overviewAsync.when(
       loading: () =>
           const Center(child: CircularProgressIndicator(strokeWidth: 2)),
       error: (e, _) => Center(child: Text('词库加载失败：$e')),
       data: (overview) {
+        final goal = overview.dailyNewGoal > 0 ? overview.dailyNewGoal : 20;
+        final progress = (overview.todayNewLearnedCount / goal).clamp(0.0, 1.0);
         final hasTodo = overview.totalTodayTodoCount > 0;
         final ctaSubtitle = hasTodo
             ? (overview.dueReviewCount > 0 && overview.remainingNewCount > 0
-                  ? '待复习 ${overview.dueReviewCount} 词 · 新词 ${overview.remainingNewCount} 词'
+                  ? '待复习 ${overview.dueReviewCount} 词 · 今日新词 ${overview.remainingNewCount} 词'
                   : overview.dueReviewCount > 0
                   ? '待复习 ${overview.dueReviewCount} 词'
                   : '今日新词 ${overview.remainingNewCount} 词')
             : '今日目标已完成，可进入生词本巩固';
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 24),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? 64 : 24,
+            isWide ? 32 : 20,
+            isWide ? 64 : 24,
+            32,
+          ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
+              constraints: const BoxConstraints(maxWidth: 680),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -43,26 +58,26 @@ class WordsHomePage extends ConsumerWidget {
                       Text(
                         '单词',
                         style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.6,
                           color: scheme.onSurface,
                         ),
                       ),
                       const SizedBox(width: 14),
-                      Text(
-                        '核心词库 ${overview.totalWordsCount} 词 · 每日目标 ${overview.dailyNewGoal} 词',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w500,
-                          color: AzTheme.mutedTextColor(context),
+                      Expanded(
+                        child: Text(
+                          '核心词库 ${overview.totalWordsCount} 词 · 每日目标 $goal 词',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14, color: weakText),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 28),
 
-                  // 1. 核心三指标条（今日新词、待复习、已掌握）
+                  // 核心三指标条（无卡片底，竖向细线分隔）
                   IntrinsicHeight(
                     child: Row(
                       children: [
@@ -72,30 +87,30 @@ class WordsHomePage extends ConsumerWidget {
                             unit: '词',
                             label: '今日新词',
                             hint:
-                                '已学 ${overview.todayNewLearnedCount}/${overview.dailyNewGoal}',
+                                '已学 ${overview.todayNewLearnedCount}/$goal',
                           ),
                         ),
                         VerticalDivider(
                           width: 1,
                           thickness: 1,
-                          indent: 6,
-                          endIndent: 6,
-                          color: AzTheme.subtleBorderColor(context),
+                          indent: 4,
+                          endIndent: 4,
+                          color: hairline,
                         ),
                         Expanded(
                           child: _WordMetricCell(
                             value: '${overview.dueReviewCount}',
                             unit: '词',
                             label: '待复习',
-                            hint: '按 FSRS 排期',
+                            hint: 'FSRS 排期',
                           ),
                         ),
                         VerticalDivider(
                           width: 1,
                           thickness: 1,
-                          indent: 6,
-                          endIndent: 6,
-                          color: AzTheme.subtleBorderColor(context),
+                          indent: 4,
+                          endIndent: 4,
+                          color: hairline,
                         ),
                         Expanded(
                           child: _WordMetricCell(
@@ -108,70 +123,94 @@ class WordsHomePage extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 26),
-
-                  // 2. 「开始学习」主按钮（进入单词卡）
-                  _StartStudyButton(
-                    title: '开始学习',
-                    subtitle: ctaSubtitle,
-                    onTap: () => context.go('/words/study?mode=mixed'),
-                  ),
                   const SizedBox(height: 28),
 
-                  // 3. 快捷分组入口（生词本 / 今日新词 / 待复习）
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AzTheme.cardSurfaceColor(context),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AzTheme.subtleBorderColor(context),
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        _WordActionRow(
-                          icon: Icons.bookmark_border_rounded,
-                          title: '生词本',
-                          subtitle: overview.notebookCount > 0
-                              ? '已收藏 ${overview.notebookCount} 词，点击查看并复习'
-                              : '收藏难词与重点词，随时卡片复习',
-                          trailingText: '${overview.notebookCount} 词',
-                          onTap: () => context.go('/words/notebook'),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: AzTheme.subtleBorderColor(context),
-                        ),
-                        _WordActionRow(
-                          icon: Icons.auto_stories_outlined,
-                          title: '新词专场',
-                          subtitle: overview.remainingNewCount > 0
-                              ? '剩余 ${overview.remainingNewCount} 个今日新词待学'
-                              : '今日新词目标已完成',
-                          trailingText: '${overview.remainingNewCount} 词',
-                          onTap: () => context.go('/words/study?mode=new'),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: AzTheme.subtleBorderColor(context),
-                        ),
-                        _WordActionRow(
-                          icon: Icons.replay_rounded,
-                          title: '到期复习',
-                          subtitle: overview.dueReviewCount > 0
-                              ? '有 ${overview.dueReviewCount} 个单词已到复习时间'
-                              : '暂无到期复习词汇',
-                          trailingText: '${overview.dueReviewCount} 词',
-                          onTap: () => context.go('/words/study?mode=review'),
-                        ),
-                      ],
+                  Text(
+                    ctaSubtitle,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AzTheme.secondaryTextColor(context),
                     ),
                   ),
+                  const SizedBox(height: 16),
+
+                  // 唯一墨蓝胶囊主按钮 + 纯文字箭头次按钮
+                  Wrap(
+                    spacing: 22,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _WordsCapsuleButton(
+                        label: '开始学习',
+                        onTap: () => context.go('/words/study?mode=mixed'),
+                      ),
+                      _WordsTextArrowAction(
+                        label: '生词本（${overview.notebookCount}） →',
+                        onTap: () => context.go('/words/notebook'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // 墨蓝到金渐变细进度条
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: Container(
+                      height: 3.5,
+                      color: hairline,
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: progress == 0 ? 0.05 : progress,
+                        child: Container(
+                          height: 3.5,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [inkBlue, accentGold],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+
+                  // 细线分隔快捷入口（无彩色底、无图标色块）
+                  Divider(height: 1, thickness: 1, color: hairline),
+                  _WordActionRow(
+                    dotColor: inkBlue,
+                    title: '生词本',
+                    subtitle: overview.notebookCount > 0
+                        ? '已收藏 ${overview.notebookCount} 词，点击查看并复习'
+                        : '收藏难词与重点词，随时卡片复习',
+                    trailingText: '${overview.notebookCount} 词',
+                    onTap: () => context.go('/words/notebook'),
+                  ),
+                  Divider(height: 1, thickness: 1, color: hairline),
+                  _WordActionRow(
+                    dotColor: AzTheme.taskDotNew(context),
+                    title: '新词专场',
+                    subtitle: overview.remainingNewCount > 0
+                        ? '剩余 ${overview.remainingNewCount} 个今日新词待学'
+                        : '今日新词目标已完成',
+                    trailingText: overview.remainingNewCount == 0 &&
+                            overview.totalWordsCount > 0
+                        ? '已完成 ✓'
+                        : '${overview.remainingNewCount} 词',
+                    completed: overview.remainingNewCount == 0 &&
+                        overview.totalWordsCount > 0,
+                    onTap: () => context.go('/words/study?mode=new'),
+                  ),
+                  Divider(height: 1, thickness: 1, color: hairline),
+                  _WordActionRow(
+                    dotColor: accentGold,
+                    title: '到期复习',
+                    subtitle: overview.dueReviewCount > 0
+                        ? '有 ${overview.dueReviewCount} 个单词已到复习时间'
+                        : '暂无到期复习词汇',
+                    trailingText: '${overview.dueReviewCount} 词',
+                    onTap: () => context.go('/words/study?mode=review'),
+                  ),
+                  Divider(height: 1, thickness: 1, color: hairline),
                 ],
               ),
             ),
@@ -199,7 +238,7 @@ class _WordMetricCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -210,10 +249,11 @@ class _WordMetricCell extends StatelessWidget {
               Text(
                 value,
                 style: TextStyle(
+                  fontFamily: 'Georgia',
+                  fontFamilyFallback: AzTheme.editorialSerifFallback,
                   fontSize: 34,
                   fontWeight: FontWeight.w700,
-                  height: 1.1,
-                  letterSpacing: -0.8,
+                  height: 1.05,
                   color: scheme.onSurface,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -222,8 +262,7 @@ class _WordMetricCell extends StatelessWidget {
               Text(
                 unit,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 13.5,
                   color: AzTheme.mutedTextColor(context),
                 ),
               ),
@@ -234,7 +273,7 @@ class _WordMetricCell extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               color: AzTheme.secondaryTextColor(context),
             ),
           ),
@@ -242,7 +281,7 @@ class _WordMetricCell extends StatelessWidget {
           Text(
             hint,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 12,
               color: AzTheme.mutedTextColor(context),
             ),
           ),
@@ -252,29 +291,23 @@ class _WordMetricCell extends StatelessWidget {
   }
 }
 
-class _StartStudyButton extends StatefulWidget {
-  const _StartStudyButton({
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+class _WordsCapsuleButton extends StatefulWidget {
+  const _WordsCapsuleButton({required this.label, required this.onTap});
 
-  final String title;
-  final String subtitle;
+  final String label;
   final VoidCallback onTap;
 
   @override
-  State<_StartStudyButton> createState() => _StartStudyButtonState();
+  State<_WordsCapsuleButton> createState() => _WordsCapsuleButtonState();
 }
 
-class _StartStudyButtonState extends State<_StartStudyButton> {
+class _WordsCapsuleButtonState extends State<_WordsCapsuleButton> {
   bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final accent = AzTheme.brandAccent(context);
-    final isDark = AzTheme.isDark(context);
-    final fg = isDark ? const Color(0xFF042F2E) : Colors.white;
+    final inkBlue = AzTheme.brandAccent(context);
+    final fg = AzTheme.isDark(context) ? AzTheme.darkFrame : Colors.white;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -283,45 +316,60 @@ class _StartStudyButtonState extends State<_StartStudyButton> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          duration: const Duration(milliseconds: 130),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
           decoration: BoxDecoration(
-            color: _hovered ? accent.withValues(alpha: 0.90) : accent,
-            borderRadius: BorderRadius.circular(14),
+            color: _hovered ? inkBlue.withValues(alpha: 0.90) : inkBlue,
+            borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            children: [
-              Icon(Icons.play_arrow_rounded, size: 26, color: fg),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: fg,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: fg.withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 20,
-                color: fg.withValues(alpha: 0.85),
-              ),
-            ],
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: fg,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WordsTextArrowAction extends StatefulWidget {
+  const _WordsTextArrowAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_WordsTextArrowAction> createState() => _WordsTextArrowActionState();
+}
+
+class _WordsTextArrowActionState extends State<_WordsTextArrowAction> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _hovered
+        ? AzTheme.brandAccent(context)
+        : Theme.of(context).colorScheme.onSurface;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
         ),
       ),
@@ -331,18 +379,20 @@ class _StartStudyButtonState extends State<_StartStudyButton> {
 
 class _WordActionRow extends StatefulWidget {
   const _WordActionRow({
-    required this.icon,
+    required this.dotColor,
     required this.title,
     required this.subtitle,
     required this.trailingText,
     required this.onTap,
+    this.completed = false,
   });
 
-  final IconData icon;
+  final Color dotColor;
   final String title;
   final String subtitle;
   final String trailingText;
   final VoidCallback onTap;
+  final bool completed;
 
   @override
   State<_WordActionRow> createState() => _WordActionRowState();
@@ -354,6 +404,10 @@ class _WordActionRowState extends State<_WordActionRow> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final inkBlue = AzTheme.brandAccent(context);
+    final secondaryText = AzTheme.secondaryTextColor(context);
+    final weakText = AzTheme.mutedTextColor(context);
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
@@ -361,16 +415,19 @@ class _WordActionRowState extends State<_WordActionRow> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          color: _hovered
-              ? AzTheme.elevatedSurfaceColor(context)
-              : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 2),
           child: Row(
             children: [
-              Icon(widget.icon, size: 21, color: AzTheme.brandAccent(context)),
-              const SizedBox(width: 16),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: widget.dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,37 +435,43 @@ class _WordActionRowState extends State<_WordActionRow> {
                     Text(
                       widget.title,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w500,
+                        color: _hovered ? inkBlue : scheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       widget.subtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AzTheme.mutedTextColor(context),
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: weakText),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 14),
               Text(
                 widget.trailingText,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AzTheme.secondaryTextColor(context),
+                  fontSize: 13.5,
+                  fontWeight: widget.completed
+                      ? FontWeight.w600
+                      : FontWeight.w400,
+                  color: widget.completed ? inkBlue : secondaryText,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: AzTheme.mutedTextColor(context),
-              ),
+              if (!widget.completed) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '→',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: _hovered ? inkBlue : weakText,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

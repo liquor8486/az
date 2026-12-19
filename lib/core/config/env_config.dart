@@ -11,6 +11,7 @@ class EnvConfig {
     required this.deepSeekApiKey,
     required this.deepSeekBaseUrl,
     required this.deepSeekModel,
+    this.deepSeekVisionModel = defaultDeepSeekVisionModel,
     required this.defaultVoiceUs,
     required this.defaultVoiceUk,
     this.loadedEnvPath,
@@ -18,9 +19,17 @@ class EnvConfig {
     this.usingLocalOverride = false,
   });
 
+  /// 默认 AI 接口配置（火山方舟 OpenAI 兼容接口，支持文本与视觉识词）
+  static const String defaultBaseUrl =
+      'https://ark.cn-beijing.volces.com/api/v3';
+  static const String defaultTextModel = 'doubao-seed-2-1-turbo-260628';
+  static const String defaultDeepSeekVisionModel =
+      'doubao-seed-2-1-turbo-260628';
+
   final String deepSeekApiKey;
   final String deepSeekBaseUrl;
   final String deepSeekModel;
+  final String deepSeekVisionModel;
   final String defaultVoiceUs;
   final String defaultVoiceUk;
 
@@ -36,6 +45,8 @@ class EnvConfig {
   static const String _prefDeepSeekKey = 'az_local_deepseek_api_key';
   static const String _prefDeepSeekBaseUrl = 'az_local_deepseek_base_url';
   static const String _prefDeepSeekModel = 'az_local_deepseek_model';
+  static const String _prefDeepSeekVisionModel =
+      'az_local_deepseek_vision_model';
 
   bool get hasDeepSeekApiKey {
     final trimmed = deepSeekApiKey.trim();
@@ -121,11 +132,14 @@ class EnvConfig {
     String overrideKey = '';
     String overrideBaseUrl = '';
     String overrideModel = '';
+    String overrideVisionModel = '';
     try {
       final prefs = await SharedPreferences.getInstance();
       overrideKey = (prefs.getString(_prefDeepSeekKey) ?? '').trim();
       overrideBaseUrl = (prefs.getString(_prefDeepSeekBaseUrl) ?? '').trim();
       overrideModel = (prefs.getString(_prefDeepSeekModel) ?? '').trim();
+      overrideVisionModel =
+          (prefs.getString(_prefDeepSeekVisionModel) ?? '').trim();
     } catch (_) {}
 
     final envKey = (envMap['DEEPSEEK_API_KEY'] ?? '').trim();
@@ -137,15 +151,21 @@ class EnvConfig {
         p.equals(foundPath, userEnvPath) &&
         envKey.isNotEmpty;
 
+    final envVisionModel = (envMap['DEEPSEEK_VISION_MODEL'] ?? '').trim();
+
     return EnvConfig(
       deepSeekApiKey: effectiveKey,
       deepSeekBaseUrl: overrideBaseUrl.isNotEmpty
           ? overrideBaseUrl
-          : (envMap['DEEPSEEK_BASE_URL'] ?? 'https://api.deepseek.com/v1')
-                .trim(),
+          : (envMap['DEEPSEEK_BASE_URL'] ?? defaultBaseUrl).trim(),
       deepSeekModel: overrideModel.isNotEmpty
           ? overrideModel
-          : (envMap['DEEPSEEK_MODEL'] ?? 'deepseek-chat').trim(),
+          : (envMap['DEEPSEEK_MODEL'] ?? defaultTextModel).trim(),
+      deepSeekVisionModel: overrideVisionModel.isNotEmpty
+          ? overrideVisionModel
+          : (envVisionModel.isNotEmpty
+                ? envVisionModel
+                : defaultDeepSeekVisionModel),
       defaultVoiceUs: (envMap['EDGE_TTS_DEFAULT_VOICE_US'] ?? 'en-US-JennyNeural')
           .trim(),
       defaultVoiceUk: (envMap['EDGE_TTS_DEFAULT_VOICE_UK'] ?? 'en-GB-SoniaNeural')
@@ -163,19 +183,23 @@ class EnvConfig {
     required String apiKey,
     String? baseUrl,
     String? model,
+    String? visionModel,
   }) async {
     final trimmedKey = apiKey.trim();
     final trimmedBaseUrl = (baseUrl ?? '').trim();
     final trimmedModel = (model ?? '').trim();
+    final trimmedVisionModel = (visionModel ?? '').trim();
 
     final userEnvPath = await resolveWritableUserEnvPath();
     if (userEnvPath != null) {
       await upsertDotEnvFile(
         filePath: userEnvPath,
         updates: {
-          'DEEPSEEK_API_KEY': trimmedKey.isEmpty ? null : trimmedKey,
+          if (trimmedKey.isNotEmpty) 'DEEPSEEK_API_KEY': trimmedKey,
           if (trimmedBaseUrl.isNotEmpty) 'DEEPSEEK_BASE_URL': trimmedBaseUrl,
           if (trimmedModel.isNotEmpty) 'DEEPSEEK_MODEL': trimmedModel,
+          if (trimmedVisionModel.isNotEmpty)
+            'DEEPSEEK_VISION_MODEL': trimmedVisionModel,
         },
       );
       // 统一以 %APPDATA%\AZ\.env 为 Windows 端单一可信源，清理可能残留的旧 prefs 覆盖
@@ -184,9 +208,7 @@ class EnvConfig {
     }
 
     final prefs = await SharedPreferences.getInstance();
-    if (trimmedKey.isEmpty) {
-      await prefs.remove(_prefDeepSeekKey);
-    } else {
+    if (trimmedKey.isNotEmpty) {
       await prefs.setString(_prefDeepSeekKey, trimmedKey);
     }
     if (trimmedBaseUrl.isNotEmpty) {
@@ -194,6 +216,9 @@ class EnvConfig {
     }
     if (trimmedModel.isNotEmpty) {
       await prefs.setString(_prefDeepSeekModel, trimmedModel);
+    }
+    if (trimmedVisionModel.isNotEmpty) {
+      await prefs.setString(_prefDeepSeekVisionModel, trimmedVisionModel);
     }
   }
 
@@ -206,6 +231,7 @@ class EnvConfig {
           'DEEPSEEK_API_KEY': null,
           'DEEPSEEK_BASE_URL': null,
           'DEEPSEEK_MODEL': null,
+          'DEEPSEEK_VISION_MODEL': null,
         },
         deleteIfEmpty: true,
       );
@@ -219,6 +245,7 @@ class EnvConfig {
       await prefs.remove(_prefDeepSeekKey);
       await prefs.remove(_prefDeepSeekBaseUrl);
       await prefs.remove(_prefDeepSeekModel);
+      await prefs.remove(_prefDeepSeekVisionModel);
     } catch (_) {}
   }
 
@@ -300,11 +327,13 @@ class EnvConfigNotifier extends AsyncNotifier<EnvConfig> {
     required String apiKey,
     String? baseUrl,
     String? model,
+    String? visionModel,
   }) async {
     await EnvConfig.saveLocalOverride(
       apiKey: apiKey,
       baseUrl: baseUrl,
       model: model,
+      visionModel: visionModel,
     );
     await reload();
   }

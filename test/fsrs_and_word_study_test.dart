@@ -289,15 +289,15 @@ void main() {
           ),
         );
         await tester.pump();
-        expect(find.text('budget'), findsOneWidget);
+        expect(find.text('budget.'), findsOneWidget);
         expect(find.text('/ˈbʌdʒit/'), findsOneWidget);
         expect(find.text('例句待补充'), findsOneWidget);
         expect(find.text('忘了'), findsOneWidget);
         expect(find.text('模糊'), findsOneWidget);
         expect(find.text('记得'), findsOneWidget);
-        expect(find.text('加入生词本'), findsOneWidget);
+        expect(find.textContaining('加入生词本'), findsOneWidget);
 
-        await tester.tap(find.text('发音'));
+        await tester.tap(find.textContaining('发音'));
         await tester.pump();
         expect(tts.spokenTexts, contains('budget'));
 

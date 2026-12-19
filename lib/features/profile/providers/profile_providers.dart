@@ -29,7 +29,7 @@ const List<PresetAvatarOption> azPresetAvatars = [
     id: 'headphones',
     label: '精听达人',
     icon: Icons.headphones_rounded,
-    color: Color(0xFF0D9488),
+    color: Color(0xFF1D4E89),
   ),
   PresetAvatarOption(
     id: 'rocket',

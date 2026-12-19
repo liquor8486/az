@@ -198,7 +198,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
 
         expect(find.text('已通关 0 / 10 关'), findsOneWidget);
-        expect(find.text('当前关卡'), findsOneWidget);
+        expect(find.textContaining('当前关卡'), findsOneWidget);
         expect(find.text('未解锁'), findsWidgets);
 
         // 2. 进入第 1 关讲解页并点击音标点读

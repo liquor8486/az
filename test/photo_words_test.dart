@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 class _StubTtsService implements AzTtsService {
@@ -63,6 +64,63 @@ void main() {
       expect(result.primary.meaningZh, '苹果');
       expect(result.candidates.length, 3);
       expect(result.candidates.map((c) => c.word), ['fruit', 'pear', 'red']);
+    });
+
+    test('uses dedicated DEEPSEEK_VISION_MODEL separately from DEEPSEEK_MODEL and resizes image to 800px long side', () async {
+      // Create a real 1600x1200 image and encode as PNG
+      final bigImage = img.Image(width: 1600, height: 1200);
+      img.fill(bigImage, color: img.ColorRgb8(29, 78, 137));
+      final rawBytes = Uint8List.fromList(img.encodePng(bigImage));
+
+      final prepared = await PhotoWordVisionService.prepareImageForVision(
+        rawBytes,
+        maxLongSide: 800,
+      );
+      expect(prepared.width, 800);
+      expect(prepared.height, 600);
+      expect(prepared.mimeType, 'image/jpeg');
+      expect(prepared.bytes.length, greaterThan(0));
+
+      String? requestedModel;
+      final svc = PhotoWordVisionService(
+        loadConfig: () async => const EnvConfig(
+          deepSeekApiKey: 'sk-test-vision-key',
+          deepSeekBaseUrl: 'https://api.deepseek.com/v1',
+          deepSeekModel: 'deepseek-chat',
+          deepSeekVisionModel: 'deepseek-flash',
+          defaultVoiceUs: 'en-US-JennyNeural',
+          defaultVoiceUk: 'en-GB-SoniaNeural',
+        ),
+        client: MockClient((request) async {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          requestedModel = body['model'] as String?;
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'choices': [
+                  {
+                    'message': {
+                      'content': jsonEncode({
+                        'primary': {'word': 'cup', 'meaning_zh': '杯子'},
+                        'candidates': [
+                          {'word': 'mug', 'meaning_zh': '马克杯'},
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              }),
+            ),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+
+      final result = await svc.recognizeImageBytes(rawBytes);
+      expect(requestedModel, 'deepseek-flash');
+      expect(requestedModel, isNot('deepseek-chat'));
+      expect(result.primary.word, 'cup');
     });
 
     test('maps missing key, 401 invalid key, and unsupported vision model to friendly Chinese errors', () async {
@@ -327,10 +385,10 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
         expect(find.text('跨端备份导入（无本地原图）'), findsOneWidget);
-        expect(find.text('已在生词本'), findsNWidgets(2)); // 状态标签 + 禁用按钮
-        expect(find.text('已学（学习中）'), findsOneWidget);
+        expect(find.textContaining('已在生词本'), findsNWidgets(2)); // 单行状态 + 禁用按钮
+        expect(find.textContaining('已学（学习中）'), findsOneWidget);
 
-        await tester.tap(find.text('发音'));
+        await tester.tap(find.textContaining('发音'));
         await tester.pump();
         expect(tts.spoken, contains('coffee'));
       },
