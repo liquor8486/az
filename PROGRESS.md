@@ -6,9 +6,9 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**AZ 改版第 5 步（打卡与统计、前台计时结算、当月学习日历与今日页数据全接真）已完成，等待确认** ✅
-- **下一阶段**：**待用户确认后进入改版第 6 步** ⏳
-- **已发布版本**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；当前已发布最新正式版为 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) / `0.1.1+2`）
+- **当前阶段**：**`v0.2.0` 一期正式版已验收并发布（五栏架构 + 离线 2000 词 FSRS + 学习闯关前 10 关 + 前台计时与当月打卡日历）** ✅
+- **下一阶段**：**二期规划（拍照识词 / 真题模块 / AI 陪练与例句补充 / 学习路径 11–14 关 / WebDAV 云同步 / Android 正式签名）** ⏳
+- **已发布版本**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；当前最新正式版为 [`v0.2.0`](https://github.com/liquor8486/az/releases/tag/v0.2.0) / `0.2.0+3`）
 - **本机路径**：`D:\T3code\az`
 
 | 阶段 | 模块范围 | 状态 |
@@ -21,7 +21,8 @@
 | **改版第 2 步（离线核心 2000 词数据层）** | 基于开源 ECDICT (MIT) 按词频 + 四六级标记筛选核心 2000 词并随应用打包（`assets/lexicon/core_2000.json`）、升级 `az_content.db` 至 Schema v2、`CoreLexiconLoader` 独立版本升级机制（严格不触碰 `az_user.db` 用户学习进度）、新增生成/校验脚本与自动化测试 | ✅ 已完成 |
 | **改版第 3 步（单词学习闭环与 FSRS）** | 修复词库释义分段去重（升级至 `2026.12.2`）、接入开源 **FSRS-4.5 官方默认 17 参数**、`az_user.db` 无损升级至 Schema v3（持久化 FSRS 状态与每日新词量，默认 20）、上线「单词」页 / 一屏一词「单词卡」（复用 Edge TTS、例句「例句待补充」占位、忘了/模糊/记得）/「生词本」、设置页新增「每日新词目标量」、今日页「新词/复习」接真实数据直达单词卡 | ✅ 已完成 |
 | **改版第 4 步（学习闯关路径）** | 「学习」页升级为 5 阶段闯关路径（48 音标 → 拼读规则 → 词性 → 句子成分 → 时态），前 10 关完整可用（音标 4 关含 48 音标点读、拼读 2 关、词性 2 关、句子成分 1 关、时态 1 关；每关含讲解 + 选择/填空小练习 + 过关测验解锁下一关），第 11–14 关目录占位标注「待更新」、未解锁关卡灰显、进度持久化至 `az_user.db`、今日页「学习关卡」显示当前关卡并直达、底部保留「精听」演讲与慢听入口 | ✅ 已完成 |
-| **改版第 5 步（打卡与统计、学习日历）** | 前台场景计时器（单词卡 / 学习关卡 / 精听三场景退出结算，切后台立即暂停不偷计时）、任务完成自动打卡（无手动补卡按钮）、个人中心新增「当月学习日历」（只显示当月日期与本月打卡/未打卡月度汇总，不按周拆）、今日页与个人中心数据 100% 同源一致、纳入 `.azbackup.json` 导出/导入且按日去重合并绝不算重天数 | ✅ 已完成（待确认） |
+| **改版第 5 步（打卡与统计、学习日历）** | 前台场景计时器（单词卡 / 学习关卡 / 精听三场景退出结算，切后台立即暂停不偷计时）、任务完成自动打卡（无手动补卡按钮）、个人中心新增「当月学习日历」（只显示当月日期与本月打卡/未打卡月度汇总，不按周拆）、今日页与个人中心数据 100% 同源一致、纳入 `.azbackup.json` 导出/导入且按日去重合并绝不算重天数 | ✅ 已完成 |
+| **改版第 6 步（一期验收与 `v0.2.0` 发版）** | 完成 8 项全流程自测、更新 `README.md` 与 `CHANGELOG.md`（明确区分一期已实现与规划中功能、如实标注 Android Debug 签名）、版本升级 `0.2.0+3`、构建并发布 `v0.2.0` 正式 Release 四件套并验证三方 SHA-256 一致性与全部 `latest` 下载直链 | ✅ 已完成 |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
@@ -171,7 +172,7 @@
 
 ---
 
-### AZ 改版第 5 步：打卡与统计、前台计时结算与当月学习日历（完成日期：2026-12-19，待确认）
+### AZ 改版第 5 步：打卡与统计、前台计时结算与当月学习日历（完成日期：2026-12-19，已确认并提交 `f6b6776`）
 
 1. **前台场景计时与退出结算**（`lib/core/study/study_session_timer.dart`、`lib/data/db/database_providers.dart`、`lib/features/words/presentation/word_study_page.dart`、`lib/features/learn/presentation/learn_level_page.dart`、`lib/features/listening/presentation/speeches_page.dart`、`lib/features/listening/presentation/listening_center_page.dart`）
    - 新增 `ForegroundStudyTimer`（基于 `WidgetsBindingObserver`）：仅在应用处于 `AppLifecycleState.resumed` 前台时计时，切后台/失焦立即暂停，严禁后台偷偷计时；退出单词卡、学习关卡、精听（演讲/慢听）三场景时一次性结算真实有效秒数至 `user_learning_logs`（`action = 'study_time'`）。
@@ -184,7 +185,18 @@
    - 打卡与学习时长流水依托 `user_learning_logs`（UUID `syncId`）与 `user_word_progress`（小写 `wordKey`）完整纳入既有 `.azbackup.json` 导出/导入；统计端按本地日期集合去重，重导入同端或合并多端同日记录均不会丢数据、也不会把打卡天数算重。
    - `flutter analyze`：**0 issues**；`flutter test`：**37/37 全部通过**（含前台暂停/恢复计时断言、跨端同日备份合并去重断言、当月学习日历组件测试）。
    - Windows 实机验收通过：实机退出单词卡结算真实 9 秒 `study_time` 日志，「今日」页与「我的」页同源显示 `连续打卡 3 天 / 今日时长 4 分钟 / 累计单词 5 词 / 累计时长 16 分钟 / 本月已打卡 4 天 · 未打卡 15 天`，两张完整无裁切截图验收通过。
-   - **当前状态**：已停在改版第 5 步并等待用户确认，不进入第 6 步。
+
+---
+
+### AZ 改版第 6 步：一期收尾验收与 `v0.2.0` 正式发版（完成日期：2026-12-19）
+
+1. **8 项全流程自测全部通过**：今日任务、学新词、复习排期（FSRS-4.5 + 重启持久化）、学习关卡过关（48 音标点读 + 解锁持久化）、精听（演讲 + 缓慢听力变速不变调）、打卡日历（同源统计 + 月度视图）、备份导出导入（同端重导入与双端同日合并不丢不重）、应用内检查更新（实测 `v0.2.0+3`）。
+2. **文档与版本收口**：
+   - 更新 `README.md` 为全新五栏架构与一期真实能力说明（明确标注拍照识词、真题、AI 陪练与例句、第 11–14 关、云同步为规划中，并如实注明 Android APK 为 Debug 调试签名），替换 `docs/screenshots/` 为 `v0.2.0` 实拍截图。
+   - 更新 `CHANGELOG.md`，版本升至 `0.2.0+3`（`pubspec.yaml`、`windows/installer/az_setup.iss`、`lib/core/sync/user_sync_engine.dart`）。
+3. **构建门禁与正式发版**：
+   - `flutter analyze`：**0 issues**；`flutter test`：**37/37 全部通过**；`tools/validate_lexicon.dart`：**PASS**；`tools/release-package-check.ps1 -ExpectedVersion 0.2.0`：**ALL RELEASE PACKAGE CHECKS PASSED**。
+   - 发布 GitHub 正式 Release [`v0.2.0`](https://github.com/liquor8486/az/releases/tag/v0.2.0)（非预发布，Latest），上传 `AZ-Setup-x64.exe`（16.91 MB）、`AZ-windows-x64.zip`（20.49 MB）、`AZ-android.apk`（79.93 MB，Debug 签名 `CN=Android Debug`）与 `SHA256SUMS.txt` 四件套，并验证三方 SHA-256 一致与 4 条 `latest` 下载直链全部 `200 OK`。
 
 ---
 

@@ -121,7 +121,7 @@ class UserSyncEngine {
 
   static const String backupFormatId = 'az-user-backup';
   static const int currentBackupSchemaVersion = 1;
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '0.2.0';
 
   /// 导出完整可同步备份 JSON（绝不包含任何 API Key、.env 或本机音频缓存）
   Future<String> exportBackupJson({int? exportedAtMs}) async {
