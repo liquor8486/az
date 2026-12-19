@@ -5,6 +5,7 @@ import 'package:az/core/config/env_config.dart';
 import 'package:az/core/update/app_update_service.dart';
 import 'package:az/data/db/database_providers.dart';
 import 'package:az/data/db/user_db.dart';
+import 'package:az/features/photo_words/providers/photo_words_providers.dart';
 import 'package:az/features/profile/providers/profile_providers.dart';
 import 'package:az/features/words/providers/word_study_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,9 @@ void main() {
             allProgressStatesMapProvider.overrideWith(
               (_) => Stream.value(const <String, UserProgressState>{}),
             ),
+            photoWordsListProvider.overrideWith(
+              (_) => Stream.value(const <PhotoWordRecord>[]),
+            ),
             localSyncMetaProvider.overrideWith(
               (_) async => const LocalSyncMetaInfo(deviceId: 'windows-test'),
             ),
@@ -114,11 +118,17 @@ void main() {
       expect(find.text('学习关卡'), findsOneWidget);
       expect(find.text('听力'), findsOneWidget);
 
-      // Camera word button shows「二期开放」
+      // Camera word button without AI Key prompts user to configure in Settings
       expect(find.text('拍照识词'), findsOneWidget);
+      expect(find.text('拍照单词合集'), findsOneWidget);
       await tester.tap(find.text('拍照识词'));
       await tester.pump();
-      expect(find.text('二期开放'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('请先配置 AI Key'), findsOneWidget);
+      expect(find.text('去设置配置'), findsOneWidget);
+      await tester.tap(find.text('暂不配置'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
       // 2. Switch to「学习」: learning path overview + bottom 精听 entry, zero blog entry
       await tester.tap(find.text('学习'));

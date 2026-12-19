@@ -125,6 +125,7 @@ class UserLearningStats {
     UserWordProgress,
     UserLearningLogs,
     UserProgressStates,
+    PhotoWords,
     LocalSyncMeta,
     AudioCacheEntries,
   ],
@@ -140,7 +141,7 @@ class UserDatabase extends _$UserDatabase {
   static int nowUtcMs() => DateTime.now().toUtc().millisecondsSinceEpoch;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -159,17 +160,27 @@ class UserDatabase extends _$UserDatabase {
         await m.createTable(userWordProgress);
         await m.createTable(userLearningLogs);
         await m.createTable(userProgressStates);
+        await m.createTable(photoWords);
         await m.createTable(localSyncMeta);
-      } else if (from < 3) {
-        // v2 -> v3 无损增列：每日新词量配置 + FSRS-4.5 复习排期状态
-        await m.addColumn(userProfiles, userProfiles.dailyNewWordGoal);
-        await m.addColumn(userWordProgress, userWordProgress.firstLearnedAt);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsState);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsStability);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsDifficulty);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsElapsedDays);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsScheduledDays);
-        await m.addColumn(userWordProgress, userWordProgress.fsrsLapses);
+      } else {
+        if (from < 3) {
+          // v2 -> v3 无损增列：每日新词量配置 + FSRS-4.5 复习排期状态
+          await m.addColumn(userProfiles, userProfiles.dailyNewWordGoal);
+          await m.addColumn(userWordProgress, userWordProgress.firstLearnedAt);
+          await m.addColumn(userWordProgress, userWordProgress.fsrsState);
+          await m.addColumn(userWordProgress, userWordProgress.fsrsStability);
+          await m.addColumn(userWordProgress, userWordProgress.fsrsDifficulty);
+          await m.addColumn(userWordProgress, userWordProgress.fsrsElapsedDays);
+          await m.addColumn(
+            userWordProgress,
+            userWordProgress.fsrsScheduledDays,
+          );
+          await m.addColumn(userWordProgress, userWordProgress.fsrsLapses);
+        }
+        if (from < 4) {
+          // v3 -> v4 无损新增拍照单词合集表
+          await m.createTable(photoWords);
+        }
       }
     },
   );
@@ -611,6 +622,63 @@ class UserDatabase extends _$UserDatabase {
         .watch();
   }
 
+  // --- 拍照单词合集记录（照片文件仅存本机，.azbackup.json 仅同步单词与时间） ---
+  Future<String> savePhotoWord({
+    String? syncId,
+    required String word,
+    String phonetic = '',
+    String meaningZh = '',
+    String? localPhotoFileName,
+    int? capturedAtMs,
+    int? timestampMs,
+  }) async {
+    final deviceId = await getOrCreateDeviceId();
+    final now = timestampMs ?? nowUtcMs();
+    final id = syncId ?? _uuid.v4();
+    final normalizedWord = word.trim().toLowerCase();
+
+    await into(photoWords).insertOnConflictUpdate(
+      PhotoWordsCompanion(
+        syncId: Value(id),
+        word: Value(normalizedWord),
+        phonetic: Value(phonetic.trim()),
+        meaningZh: Value(meaningZh.trim()),
+        localPhotoFileName: Value(localPhotoFileName),
+        capturedAt: Value(capturedAtMs ?? now),
+        updatedAt: Value(now),
+        deletedAt: const Value(null),
+        deviceId: Value(deviceId),
+      ),
+    );
+    return id;
+  }
+
+  Future<void> softDeletePhotoWord(String syncId, {int? timestampMs}) async {
+    final deviceId = await getOrCreateDeviceId();
+    final now = timestampMs ?? nowUtcMs();
+    await (update(photoWords)..where((t) => t.syncId.equals(syncId))).write(
+      PhotoWordsCompanion(
+        localPhotoFileName: const Value(null),
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+        deviceId: Value(deviceId),
+      ),
+    );
+  }
+
+  Stream<List<PhotoWordRecord>> watchPhotoWords() {
+    return (select(photoWords)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.capturedAt)]))
+        .watch();
+  }
+
+  Future<PhotoWordRecord?> getPhotoWordById(String syncId) {
+    return (select(photoWords)
+          ..where((t) => t.syncId.equals(syncId) & t.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
   /// 软删除全部学习记录与收藏（用于数据重置；通过软删除标记保证多端互通一致）
   Future<void> softResetAllLearningData({int? timestampMs}) async {
     final deviceId = await getOrCreateDeviceId();
@@ -646,6 +714,16 @@ class UserDatabase extends _$UserDatabase {
         userProgressStates,
       )..where((t) => t.deletedAt.isNull())).write(
         UserProgressStatesCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          deviceId: Value(deviceId),
+        ),
+      );
+      await (update(
+        photoWords,
+      )..where((t) => t.deletedAt.isNull())).write(
+        PhotoWordsCompanion(
+          localPhotoFileName: const Value(null),
           deletedAt: Value(now),
           updatedAt: Value(now),
           deviceId: Value(deviceId),

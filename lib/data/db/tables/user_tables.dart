@@ -163,6 +163,27 @@ class UserProgressStates extends Table {
   Set<Column<Object>> get primaryKey => {syncId};
 }
 
+/// 拍照识词合集记录表（照片文件仅存本机私有目录，.azbackup.json 仅同步单词与时间）
+@DataClassName('PhotoWordRecord')
+class PhotoWords extends Table {
+  TextColumn get syncId => text()();
+  TextColumn get word => text()();
+  TextColumn get phonetic => text().withDefault(const Constant(''))();
+  TextColumn get meaningZh => text().withDefault(const Constant(''))();
+
+  /// 本机图片文件名（仅存本机，不进入 .azbackup.json；导入记录为 null 显示占位图）
+  TextColumn get localPhotoFileName => text().nullable()();
+
+  /// UTC 毫秒时间戳
+  IntColumn get capturedAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+  TextColumn get deviceId => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {syncId};
+}
+
 /// 本机同步元数据（仅存本机，绝不导出、绝不同步）
 class LocalSyncMeta extends Table {
   TextColumn get metaKey => text()();

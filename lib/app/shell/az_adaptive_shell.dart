@@ -85,6 +85,15 @@ class AzAdaptiveShell extends ConsumerWidget {
   }
 
   ({String title, String backPath, String backLabel})? get _subPageHeader {
+    if (location.startsWith('/photo-words/result')) {
+      return (title: '识词结果', backPath: '/today', backLabel: '返回今日');
+    }
+    if (location.startsWith('/photo-words/detail/')) {
+      return (title: '拍照单词详情', backPath: '/photo-words', backLabel: '返回合集');
+    }
+    if (location.startsWith('/photo-words')) {
+      return (title: '拍照单词', backPath: '/today', backLabel: '返回今日');
+    }
     if (location.startsWith('/learn/level/')) {
       return (title: '学习关卡', backPath: '/learn', backLabel: '返回学习');
     }
@@ -127,6 +136,7 @@ class AzAdaptiveShell extends ConsumerWidget {
     final showMiniPlayer =
         !location.startsWith('/words/study') &&
         !location.startsWith('/learn/level/') &&
+        !location.startsWith('/photo-words') &&
         (hasAudioTrack ||
             location.startsWith('/speeches') ||
             location.startsWith('/listening'));

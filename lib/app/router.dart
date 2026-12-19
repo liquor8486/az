@@ -7,6 +7,9 @@ import '../features/learn/presentation/learn_level_page.dart';
 import '../features/learn/presentation/learn_path_page.dart';
 import '../features/listening/presentation/listening_center_page.dart';
 import '../features/listening/presentation/speeches_page.dart';
+import '../features/photo_words/presentation/photo_word_collection_page.dart';
+import '../features/photo_words/presentation/photo_word_detail_page.dart';
+import '../features/photo_words/presentation/photo_word_result_page.dart';
 import '../features/placeholders/tab_placeholder_pages.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/settings/presentation/settings_page.dart';
@@ -81,6 +84,28 @@ final azRouterProvider = Provider<GoRouter>((ref) {
             path: '/profile',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: ProfilePage()),
+          ),
+
+          GoRoute(
+            path: '/photo-words',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: PhotoWordCollectionPage()),
+          ),
+          GoRoute(
+            path: '/photo-words/result',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: PhotoWordResultPage(
+                imagePath: state.uri.queryParameters['image'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/photo-words/detail/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: PhotoWordDetailPage(
+                recordId: state.pathParameters['id'] ?? '',
+              ),
+            ),
           ),
 
           // 已有功能入口（精听演讲、听力中心、独立设置页及兼容路由，全部保持完好可用）

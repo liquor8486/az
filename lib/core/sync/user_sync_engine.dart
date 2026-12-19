@@ -21,6 +21,7 @@ class ParsedBackupPayload {
     required this.sentenceMaps,
     required this.learningLogMaps,
     required this.progressStateMaps,
+    this.photoWordMaps = const <Map<String, dynamic>>[],
   });
 
   final int schemaVersion;
@@ -33,13 +34,15 @@ class ParsedBackupPayload {
   final List<Map<String, dynamic>> sentenceMaps;
   final List<Map<String, dynamic>> learningLogMaps;
   final List<Map<String, dynamic>> progressStateMaps;
+  final List<Map<String, dynamic>> photoWordMaps;
 
   int get totalRecords =>
       (profileMap != null ? 1 : 0) +
       wordProgressMaps.length +
       sentenceMaps.length +
       learningLogMaps.length +
-      progressStateMaps.length;
+      progressStateMaps.length +
+      photoWordMaps.length;
 }
 
 class TableMergeStats {
@@ -68,6 +71,11 @@ class SyncMergeReport {
     required this.sentenceStats,
     required this.learningLogStats,
     required this.progressStateStats,
+    this.photoWordStats = const TableMergeStats(
+      inserted: 0,
+      updated: 0,
+      skipped: 0,
+    ),
   });
 
   final String sourcePlatform;
@@ -79,27 +87,31 @@ class SyncMergeReport {
   final TableMergeStats sentenceStats;
   final TableMergeStats learningLogStats;
   final TableMergeStats progressStateStats;
+  final TableMergeStats photoWordStats;
 
   int get totalInserted =>
       profileStats.inserted +
       wordProgressStats.inserted +
       sentenceStats.inserted +
       learningLogStats.inserted +
-      progressStateStats.inserted;
+      progressStateStats.inserted +
+      photoWordStats.inserted;
 
   int get totalUpdated =>
       profileStats.updated +
       wordProgressStats.updated +
       sentenceStats.updated +
       learningLogStats.updated +
-      progressStateStats.updated;
+      progressStateStats.updated +
+      photoWordStats.updated;
 
   int get totalSkipped =>
       profileStats.skipped +
       wordProgressStats.skipped +
       sentenceStats.skipped +
       learningLogStats.skipped +
-      progressStateStats.skipped;
+      progressStateStats.skipped +
+      photoWordStats.skipped;
 }
 
 class BackupFormatException implements Exception {
@@ -121,9 +133,9 @@ class UserSyncEngine {
 
   static const String backupFormatId = 'az-user-backup';
   static const int currentBackupSchemaVersion = 1;
-  static const String appVersion = '0.2.0';
+  static const String appVersion = '0.2.1';
 
-  /// 导出完整可同步备份 JSON（绝不包含任何 API Key、.env 或本机音频缓存）
+  /// 导出完整可同步备份 JSON（绝不包含任何 API Key、.env、本机音频缓存或照片文件本体）
   Future<String> exportBackupJson({int? exportedAtMs}) async {
     final deviceId = await _userDb.getOrCreateDeviceId();
     final profile = await _userDb.getOrCreateProfile();
@@ -133,6 +145,7 @@ class UserSyncEngine {
     final sentences = await _userDb.select(_userDb.sentences).get();
     final logs = await _userDb.select(_userDb.userLearningLogs).get();
     final states = await _userDb.select(_userDb.userProgressStates).get();
+    final photos = await _userDb.select(_userDb.photoWords).get();
 
     final dataMap = <String, dynamic>{
       'profile': _profileToMap(profile),
@@ -140,6 +153,7 @@ class UserSyncEngine {
       'sentences': sentences.map(_sentenceToMap).toList(),
       'learning_logs': logs.map(_learningLogToMap).toList(),
       'progress_states': states.map(_progressStateToMap).toList(),
+      'photo_words': photos.map(_photoWordToMap).toList(),
     };
 
     final checksum = computeDataChecksum(dataMap);
@@ -237,6 +251,7 @@ class UserSyncEngine {
       sentenceMaps: readList('sentences'),
       learningLogMaps: readList('learning_logs'),
       progressStateMaps: readList('progress_states'),
+      photoWordMaps: readList('photo_words'),
     );
   }
 
@@ -407,6 +422,40 @@ class UserSyncEngine {
       }
     }
 
+    // 6. Photo Words（备份仅含单词与时间，不含照片本体；若本机已有照片则保留）
+    var phInserted = 0, phUpdated = 0, phSkipped = 0;
+    final existingPhotos = {
+      for (final row in await _userDb.select(_userDb.photoWords).get())
+        row.syncId: row,
+    };
+    for (final m in payload.photoWordMaps) {
+      final syncId = m['sync_id'] as String;
+      final incomingUpdatedAt = _readInt(m['updated_at']);
+      final existing = existingPhotos[syncId];
+      if (existing == null) {
+        phInserted++;
+        if (!dryRun) {
+          await _userDb
+              .into(_userDb.photoWords)
+              .insert(_mapToPhotoWord(m, preservedPhotoFileName: null));
+        }
+      } else if (incomingUpdatedAt > existing.updatedAt) {
+        phUpdated++;
+        if (!dryRun) {
+          await _userDb
+              .into(_userDb.photoWords)
+              .insertOnConflictUpdate(
+                _mapToPhotoWord(
+                  m,
+                  preservedPhotoFileName: existing.localPhotoFileName,
+                ),
+              );
+        }
+      } else {
+        phSkipped++;
+      }
+    }
+
     return SyncMergeReport(
       sourcePlatform: payload.sourcePlatform,
       sourceDeviceId: payload.sourceDeviceId,
@@ -436,6 +485,11 @@ class UserSyncEngine {
         inserted: stInserted,
         updated: stUpdated,
         skipped: stSkipped,
+      ),
+      photoWordStats: TableMergeStats(
+        inserted: phInserted,
+        updated: phUpdated,
+        skipped: phSkipped,
       ),
     );
   }
@@ -522,6 +576,18 @@ class UserSyncEngine {
     'updated_at': s.updatedAt,
     'deleted_at': s.deletedAt,
     'device_id': s.deviceId,
+  };
+
+  /// 仅同步单词、音标、释义与时间，严格不导出 localPhotoFileName 与照片本体
+  static Map<String, dynamic> _photoWordToMap(PhotoWordRecord p) => {
+    'sync_id': p.syncId,
+    'word': p.word,
+    'phonetic': p.phonetic,
+    'meaning_zh': p.meaningZh,
+    'captured_at': p.capturedAt,
+    'updated_at': p.updatedAt,
+    'deleted_at': p.deletedAt,
+    'device_id': p.deviceId,
   };
 
   // --- Deserializers ---
@@ -621,6 +687,21 @@ class UserSyncEngine {
     scrollProgress: Value(_readDouble(m['scroll_progress'], fallback: 0.0)),
     isCompleted: Value((m['is_completed'] as bool?) ?? false),
     isBookmarked: Value((m['is_bookmarked'] as bool?) ?? false),
+    updatedAt: Value(_readInt(m['updated_at'])),
+    deletedAt: Value(_readNullableInt(m['deleted_at'])),
+    deviceId: Value((m['device_id'] as String?) ?? ''),
+  );
+
+  static PhotoWordsCompanion _mapToPhotoWord(
+    Map<String, dynamic> m, {
+    String? preservedPhotoFileName,
+  }) => PhotoWordsCompanion(
+    syncId: Value(m['sync_id'] as String),
+    word: Value((m['word'] as String? ?? '').trim().toLowerCase()),
+    phonetic: Value((m['phonetic'] as String?) ?? ''),
+    meaningZh: Value((m['meaning_zh'] as String?) ?? ''),
+    localPhotoFileName: Value(preservedPhotoFileName),
+    capturedAt: Value(_readInt(m['captured_at'])),
     updatedAt: Value(_readInt(m['updated_at'])),
     deletedAt: Value(_readNullableInt(m['deleted_at'])),
     deviceId: Value((m['device_id'] as String?) ?? ''),

@@ -4060,6 +4060,579 @@ class UserProgressStatesCompanion extends UpdateCompanion<UserProgressState> {
   }
 }
 
+class $PhotoWordsTable extends PhotoWords
+    with TableInfo<$PhotoWordsTable, PhotoWordRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhotoWordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordMeta = const VerificationMeta('word');
+  @override
+  late final GeneratedColumn<String> word = GeneratedColumn<String>(
+    'word',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneticMeta = const VerificationMeta(
+    'phonetic',
+  );
+  @override
+  late final GeneratedColumn<String> phonetic = GeneratedColumn<String>(
+    'phonetic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _meaningZhMeta = const VerificationMeta(
+    'meaningZh',
+  );
+  @override
+  late final GeneratedColumn<String> meaningZh = GeneratedColumn<String>(
+    'meaning_zh',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _localPhotoFileNameMeta =
+      const VerificationMeta('localPhotoFileName');
+  @override
+  late final GeneratedColumn<String> localPhotoFileName =
+      GeneratedColumn<String>(
+        'local_photo_file_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _capturedAtMeta = const VerificationMeta(
+    'capturedAt',
+  );
+  @override
+  late final GeneratedColumn<int> capturedAt = GeneratedColumn<int>(
+    'captured_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    syncId,
+    word,
+    phonetic,
+    meaningZh,
+    localPhotoFileName,
+    capturedAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'photo_words';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhotoWordRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncIdMeta);
+    }
+    if (data.containsKey('word')) {
+      context.handle(
+        _wordMeta,
+        word.isAcceptableOrUnknown(data['word']!, _wordMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordMeta);
+    }
+    if (data.containsKey('phonetic')) {
+      context.handle(
+        _phoneticMeta,
+        phonetic.isAcceptableOrUnknown(data['phonetic']!, _phoneticMeta),
+      );
+    }
+    if (data.containsKey('meaning_zh')) {
+      context.handle(
+        _meaningZhMeta,
+        meaningZh.isAcceptableOrUnknown(data['meaning_zh']!, _meaningZhMeta),
+      );
+    }
+    if (data.containsKey('local_photo_file_name')) {
+      context.handle(
+        _localPhotoFileNameMeta,
+        localPhotoFileName.isAcceptableOrUnknown(
+          data['local_photo_file_name']!,
+          _localPhotoFileNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('captured_at')) {
+      context.handle(
+        _capturedAtMeta,
+        capturedAt.isAcceptableOrUnknown(data['captured_at']!, _capturedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_capturedAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {syncId};
+  @override
+  PhotoWordRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhotoWordRecord(
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      )!,
+      word: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word'],
+      )!,
+      phonetic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phonetic'],
+      )!,
+      meaningZh: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning_zh'],
+      )!,
+      localPhotoFileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_photo_file_name'],
+      ),
+      capturedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}captured_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  $PhotoWordsTable createAlias(String alias) {
+    return $PhotoWordsTable(attachedDatabase, alias);
+  }
+}
+
+class PhotoWordRecord extends DataClass implements Insertable<PhotoWordRecord> {
+  final String syncId;
+  final String word;
+  final String phonetic;
+  final String meaningZh;
+
+  /// 本机图片文件名（仅存本机，不进入 .azbackup.json；导入记录为 null 显示占位图）
+  final String? localPhotoFileName;
+
+  /// UTC 毫秒时间戳
+  final int capturedAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String deviceId;
+  const PhotoWordRecord({
+    required this.syncId,
+    required this.word,
+    required this.phonetic,
+    required this.meaningZh,
+    this.localPhotoFileName,
+    required this.capturedAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sync_id'] = Variable<String>(syncId);
+    map['word'] = Variable<String>(word);
+    map['phonetic'] = Variable<String>(phonetic);
+    map['meaning_zh'] = Variable<String>(meaningZh);
+    if (!nullToAbsent || localPhotoFileName != null) {
+      map['local_photo_file_name'] = Variable<String>(localPhotoFileName);
+    }
+    map['captured_at'] = Variable<int>(capturedAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  PhotoWordsCompanion toCompanion(bool nullToAbsent) {
+    return PhotoWordsCompanion(
+      syncId: Value(syncId),
+      word: Value(word),
+      phonetic: Value(phonetic),
+      meaningZh: Value(meaningZh),
+      localPhotoFileName: localPhotoFileName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localPhotoFileName),
+      capturedAt: Value(capturedAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory PhotoWordRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhotoWordRecord(
+      syncId: serializer.fromJson<String>(json['syncId']),
+      word: serializer.fromJson<String>(json['word']),
+      phonetic: serializer.fromJson<String>(json['phonetic']),
+      meaningZh: serializer.fromJson<String>(json['meaningZh']),
+      localPhotoFileName: serializer.fromJson<String?>(
+        json['localPhotoFileName'],
+      ),
+      capturedAt: serializer.fromJson<int>(json['capturedAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'syncId': serializer.toJson<String>(syncId),
+      'word': serializer.toJson<String>(word),
+      'phonetic': serializer.toJson<String>(phonetic),
+      'meaningZh': serializer.toJson<String>(meaningZh),
+      'localPhotoFileName': serializer.toJson<String?>(localPhotoFileName),
+      'capturedAt': serializer.toJson<int>(capturedAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'deviceId': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  PhotoWordRecord copyWith({
+    String? syncId,
+    String? word,
+    String? phonetic,
+    String? meaningZh,
+    Value<String?> localPhotoFileName = const Value.absent(),
+    int? capturedAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? deviceId,
+  }) => PhotoWordRecord(
+    syncId: syncId ?? this.syncId,
+    word: word ?? this.word,
+    phonetic: phonetic ?? this.phonetic,
+    meaningZh: meaningZh ?? this.meaningZh,
+    localPhotoFileName: localPhotoFileName.present
+        ? localPhotoFileName.value
+        : this.localPhotoFileName,
+    capturedAt: capturedAt ?? this.capturedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  PhotoWordRecord copyWithCompanion(PhotoWordsCompanion data) {
+    return PhotoWordRecord(
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      word: data.word.present ? data.word.value : this.word,
+      phonetic: data.phonetic.present ? data.phonetic.value : this.phonetic,
+      meaningZh: data.meaningZh.present ? data.meaningZh.value : this.meaningZh,
+      localPhotoFileName: data.localPhotoFileName.present
+          ? data.localPhotoFileName.value
+          : this.localPhotoFileName,
+      capturedAt: data.capturedAt.present
+          ? data.capturedAt.value
+          : this.capturedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoWordRecord(')
+          ..write('syncId: $syncId, ')
+          ..write('word: $word, ')
+          ..write('phonetic: $phonetic, ')
+          ..write('meaningZh: $meaningZh, ')
+          ..write('localPhotoFileName: $localPhotoFileName, ')
+          ..write('capturedAt: $capturedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    syncId,
+    word,
+    phonetic,
+    meaningZh,
+    localPhotoFileName,
+    capturedAt,
+    updatedAt,
+    deletedAt,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhotoWordRecord &&
+          other.syncId == this.syncId &&
+          other.word == this.word &&
+          other.phonetic == this.phonetic &&
+          other.meaningZh == this.meaningZh &&
+          other.localPhotoFileName == this.localPhotoFileName &&
+          other.capturedAt == this.capturedAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.deviceId == this.deviceId);
+}
+
+class PhotoWordsCompanion extends UpdateCompanion<PhotoWordRecord> {
+  final Value<String> syncId;
+  final Value<String> word;
+  final Value<String> phonetic;
+  final Value<String> meaningZh;
+  final Value<String?> localPhotoFileName;
+  final Value<int> capturedAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const PhotoWordsCompanion({
+    this.syncId = const Value.absent(),
+    this.word = const Value.absent(),
+    this.phonetic = const Value.absent(),
+    this.meaningZh = const Value.absent(),
+    this.localPhotoFileName = const Value.absent(),
+    this.capturedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhotoWordsCompanion.insert({
+    required String syncId,
+    required String word,
+    this.phonetic = const Value.absent(),
+    this.meaningZh = const Value.absent(),
+    this.localPhotoFileName = const Value.absent(),
+    required int capturedAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : syncId = Value(syncId),
+       word = Value(word),
+       capturedAt = Value(capturedAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PhotoWordRecord> custom({
+    Expression<String>? syncId,
+    Expression<String>? word,
+    Expression<String>? phonetic,
+    Expression<String>? meaningZh,
+    Expression<String>? localPhotoFileName,
+    Expression<int>? capturedAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (syncId != null) 'sync_id': syncId,
+      if (word != null) 'word': word,
+      if (phonetic != null) 'phonetic': phonetic,
+      if (meaningZh != null) 'meaning_zh': meaningZh,
+      if (localPhotoFileName != null)
+        'local_photo_file_name': localPhotoFileName,
+      if (capturedAt != null) 'captured_at': capturedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhotoWordsCompanion copyWith({
+    Value<String>? syncId,
+    Value<String>? word,
+    Value<String>? phonetic,
+    Value<String>? meaningZh,
+    Value<String?>? localPhotoFileName,
+    Value<int>? capturedAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return PhotoWordsCompanion(
+      syncId: syncId ?? this.syncId,
+      word: word ?? this.word,
+      phonetic: phonetic ?? this.phonetic,
+      meaningZh: meaningZh ?? this.meaningZh,
+      localPhotoFileName: localPhotoFileName ?? this.localPhotoFileName,
+      capturedAt: capturedAt ?? this.capturedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (word.present) {
+      map['word'] = Variable<String>(word.value);
+    }
+    if (phonetic.present) {
+      map['phonetic'] = Variable<String>(phonetic.value);
+    }
+    if (meaningZh.present) {
+      map['meaning_zh'] = Variable<String>(meaningZh.value);
+    }
+    if (localPhotoFileName.present) {
+      map['local_photo_file_name'] = Variable<String>(localPhotoFileName.value);
+    }
+    if (capturedAt.present) {
+      map['captured_at'] = Variable<int>(capturedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoWordsCompanion(')
+          ..write('syncId: $syncId, ')
+          ..write('word: $word, ')
+          ..write('phonetic: $phonetic, ')
+          ..write('meaningZh: $meaningZh, ')
+          ..write('localPhotoFileName: $localPhotoFileName, ')
+          ..write('capturedAt: $capturedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalSyncMetaTable extends LocalSyncMeta
     with TableInfo<$LocalSyncMetaTable, LocalSyncMetaData> {
   @override
@@ -4725,6 +5298,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   );
   late final $UserProgressStatesTable userProgressStates =
       $UserProgressStatesTable(this);
+  late final $PhotoWordsTable photoWords = $PhotoWordsTable(this);
   late final $LocalSyncMetaTable localSyncMeta = $LocalSyncMetaTable(this);
   late final $AudioCacheEntriesTable audioCacheEntries =
       $AudioCacheEntriesTable(this);
@@ -4738,6 +5312,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
     userWordProgress,
     userLearningLogs,
     userProgressStates,
+    photoWords,
     localSyncMeta,
     audioCacheEntries,
   ];
@@ -6702,6 +7277,293 @@ typedef $$UserProgressStatesTableProcessedTableManager =
       UserProgressState,
       PrefetchHooks Function()
     >;
+typedef $$PhotoWordsTableCreateCompanionBuilder = PhotoWordsCompanion Function({
+  required String syncId,
+  required String word,
+  Value<String> phonetic,
+  Value<String> meaningZh,
+  Value<String?> localPhotoFileName,
+  required int capturedAt,
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<String> deviceId,
+  Value<int> rowid,
+});
+typedef $$PhotoWordsTableUpdateCompanionBuilder = PhotoWordsCompanion Function({
+  Value<String> syncId,
+  Value<String> word,
+  Value<String> phonetic,
+  Value<String> meaningZh,
+  Value<String?> localPhotoFileName,
+  Value<int> capturedAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<String> deviceId,
+  Value<int> rowid,
+});
+
+class $$PhotoWordsTableFilterComposer
+    extends Composer<_$UserDatabase, $PhotoWordsTable> {
+  $$PhotoWordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get word => $composableBuilder(
+    column: $table.word,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phonetic => $composableBuilder(
+    column: $table.phonetic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaningZh => $composableBuilder(
+    column: $table.meaningZh,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localPhotoFileName => $composableBuilder(
+    column: $table.localPhotoFileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PhotoWordsTableOrderingComposer
+    extends Composer<_$UserDatabase, $PhotoWordsTable> {
+  $$PhotoWordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get word => $composableBuilder(
+    column: $table.word,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phonetic => $composableBuilder(
+    column: $table.phonetic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaningZh => $composableBuilder(
+    column: $table.meaningZh,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localPhotoFileName => $composableBuilder(
+    column: $table.localPhotoFileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PhotoWordsTableAnnotationComposer
+    extends Composer<_$UserDatabase, $PhotoWordsTable> {
+  $$PhotoWordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get word =>
+      $composableBuilder(column: $table.word, builder: (column) => column);
+
+  GeneratedColumn<String> get phonetic =>
+      $composableBuilder(column: $table.phonetic, builder: (column) => column);
+
+  GeneratedColumn<String> get meaningZh =>
+      $composableBuilder(column: $table.meaningZh, builder: (column) => column);
+
+  GeneratedColumn<String> get localPhotoFileName => $composableBuilder(
+    column: $table.localPhotoFileName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+}
+
+class $$PhotoWordsTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $PhotoWordsTable,
+          PhotoWordRecord,
+          $$PhotoWordsTableFilterComposer,
+          $$PhotoWordsTableOrderingComposer,
+          $$PhotoWordsTableAnnotationComposer,
+          $$PhotoWordsTableCreateCompanionBuilder,
+          $$PhotoWordsTableUpdateCompanionBuilder,
+          (
+            PhotoWordRecord,
+            BaseReferences<_$UserDatabase, $PhotoWordsTable, PhotoWordRecord>,
+          ),
+          PhotoWordRecord,
+          PrefetchHooks Function()
+        > {
+  $$PhotoWordsTableTableManager(_$UserDatabase db, $PhotoWordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhotoWordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhotoWordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhotoWordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> syncId = const Value.absent(),
+                Value<String> word = const Value.absent(),
+                Value<String> phonetic = const Value.absent(),
+                Value<String> meaningZh = const Value.absent(),
+                Value<String?> localPhotoFileName = const Value.absent(),
+                Value<int> capturedAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhotoWordsCompanion(
+                syncId: syncId,
+                word: word,
+                phonetic: phonetic,
+                meaningZh: meaningZh,
+                localPhotoFileName: localPhotoFileName,
+                capturedAt: capturedAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String syncId,
+                required String word,
+                Value<String> phonetic = const Value.absent(),
+                Value<String> meaningZh = const Value.absent(),
+                Value<String?> localPhotoFileName = const Value.absent(),
+                required int capturedAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhotoWordsCompanion.insert(
+                syncId: syncId,
+                word: word,
+                phonetic: phonetic,
+                meaningZh: meaningZh,
+                localPhotoFileName: localPhotoFileName,
+                capturedAt: capturedAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhotoWordsTable, PhotoWordRecord>(table),
+                  BaseReferences<
+                    _$UserDatabase,
+                    $PhotoWordsTable,
+                    PhotoWordRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PhotoWordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $PhotoWordsTable,
+      PhotoWordRecord,
+      $$PhotoWordsTableFilterComposer,
+      $$PhotoWordsTableOrderingComposer,
+      $$PhotoWordsTableAnnotationComposer,
+      $$PhotoWordsTableCreateCompanionBuilder,
+      $$PhotoWordsTableUpdateCompanionBuilder,
+      (
+        PhotoWordRecord,
+        BaseReferences<_$UserDatabase, $PhotoWordsTable, PhotoWordRecord>,
+      ),
+      PhotoWordRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$LocalSyncMetaTableCreateCompanionBuilder =
     LocalSyncMetaCompanion Function({
       required String metaKey,
@@ -7119,6 +7981,8 @@ class $UserDatabaseManager {
       $$UserLearningLogsTableTableManager(_db, _db.userLearningLogs);
   $$UserProgressStatesTableTableManager get userProgressStates =>
       $$UserProgressStatesTableTableManager(_db, _db.userProgressStates);
+  $$PhotoWordsTableTableManager get photoWords =>
+      $$PhotoWordsTableTableManager(_db, _db.photoWords);
   $$LocalSyncMetaTableTableManager get localSyncMeta =>
       $$LocalSyncMetaTableTableManager(_db, _db.localSyncMeta);
   $$AudioCacheEntriesTableTableManager get audioCacheEntries =>

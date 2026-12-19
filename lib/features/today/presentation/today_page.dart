@@ -6,6 +6,7 @@ import '../../../app/theme/az_theme.dart';
 import '../../../core/study/study_session_timer.dart';
 import '../../../data/db/user_db.dart';
 import '../../learn/providers/learn_path_providers.dart';
+import '../../photo_words/providers/photo_words_providers.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../words/providers/word_study_providers.dart';
 
@@ -20,17 +21,6 @@ class TodayPage extends ConsumerWidget {
     return '${now.month} 月 ${now.day} 日 · $weekday';
   }
 
-  void _showPhaseTwoHint(BuildContext context) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text('二期开放'),
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats =
@@ -40,6 +30,8 @@ class TodayPage extends ConsumerWidget {
         ref.watch(wordStudyOverviewProvider).asData?.value ??
         WordStudyOverview.empty;
     final learnOverview = ref.watch(learnPathOverviewProvider);
+    final photoWordCount =
+        ref.watch(photoWordsListProvider).asData?.value.length ?? 0;
     final currentLearnLevel = learnOverview.currentNode.level;
     final scheme = Theme.of(context).colorScheme;
     final todayDuration = formatStudyDurationParts(stats.todayStudySeconds);
@@ -182,12 +174,17 @@ class TodayPage extends ConsumerWidget {
 
               const SizedBox(height: 16),
 
-              // 3. 拍照识词大按钮入口（点击提示「二期开放」）
+              // 3. 拍照识词大按钮入口 + 拍照单词合集入口
               _CameraWordPrimaryButton(
-                onTap: () => _showPhaseTwoHint(context),
+                onTap: () => startPhotoWordFlow(context, ref),
+              ),
+              const SizedBox(height: 8),
+              _PhotoWordCollectionLink(
+                count: photoWordCount,
+                onTap: () => context.go('/photo-words'),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
 
               // 4. 「今日任务」列表区（四行静态骨架与入口）
               Text(
@@ -343,6 +340,73 @@ class _CameraWordPrimaryButtonState extends State<_CameraWordPrimaryButton> {
                 Icons.arrow_forward_rounded,
                 size: 20,
                 color: fg.withValues(alpha: 0.85),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoWordCollectionLink extends StatefulWidget {
+  const _PhotoWordCollectionLink({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  State<_PhotoWordCollectionLink> createState() =>
+      _PhotoWordCollectionLinkState();
+}
+
+class _PhotoWordCollectionLinkState extends State<_PhotoWordCollectionLink> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AzTheme.brandAccent(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: _hovered
+                ? AzTheme.elevatedSurfaceColor(context)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.collections_outlined, size: 17, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                '拍照单词合集',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                widget.count > 0 ? '已记录 ${widget.count} 张' : '查看已保存的识词照片',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: AzTheme.mutedTextColor(context),
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AzTheme.mutedTextColor(context),
               ),
             ],
           ),
