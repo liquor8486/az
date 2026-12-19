@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String kAzGithubRepo = 'liquor8486/az';
 const String kAzReleasesPageUrl = 'https://github.com/$kAzGithubRepo/releases';
+const String kAzLatestReleaseRedirectUrl = '$kAzReleasesPageUrl/latest';
 const String kAzLatestReleaseApiUrl =
     'https://api.github.com/repos/$kAzGithubRepo/releases/latest';
 
@@ -429,32 +430,98 @@ class AppUpdateService {
     );
   }
 
+  /// 当 GitHub REST API 触发匿名共享 IP 限流 (HTTP 403/429) 时，
+  /// 从零限流的 `/releases/latest` 302 Location 头解析最新正式版标签与标准资产直链
+  static AppUpdateInfo? parseLatestRedirectLocation(
+    String? locationHeader, {
+    required bool isWindows,
+    required bool isAndroid,
+  }) {
+    if (locationHeader == null || locationHeader.trim().isEmpty) return null;
+    final match = RegExp(r'/releases/tag/([^/?#]+)').firstMatch(locationHeader);
+    if (match == null) return null;
+
+    final tagName = Uri.decodeComponent(match.group(1)!).trim();
+    if (tagName.contains('-')) {
+      // 防御性忽略任何带预发布后缀的标签
+      return null;
+    }
+    final version = normalizeVersion(tagName);
+    if (version.isEmpty) return null;
+
+    final assetName = isWindows
+        ? 'AZ-Setup-x64.exe'
+        : (isAndroid ? 'AZ-android.apk' : '');
+    final downloadUrl = assetName.isNotEmpty
+        ? '$kAzReleasesPageUrl/download/$tagName/$assetName'
+        : '';
+
+    return AppUpdateInfo(
+      tagName: tagName,
+      version: version,
+      title: 'AZ $tagName 正式版',
+      notes: '点击「下载更新」将在应用内下载安装包并自动核对 SHA256SUMS.txt 完成安装。',
+      releaseUrl: '$kAzReleasesPageUrl/tag/$tagName',
+      downloadUrl: downloadUrl,
+      assetName: assetName,
+      checksumUrl: '$kAzReleasesPageUrl/download/$tagName/SHA256SUMS.txt',
+    );
+  }
+
   Future<AppUpdateInfo?> fetchLatestRelease({
     String apiUrl = kAzLatestReleaseApiUrl,
+    String redirectUrl = kAzLatestReleaseRedirectUrl,
     String currentVersion = '',
     bool? isWindowsOverride,
     bool? isAndroidOverride,
   }) async {
+    final isWin = isWindowsOverride ?? Platform.isWindows;
+    final isAnd = isAndroidOverride ?? Platform.isAndroid;
     final ownsClient = client == null;
     final activeClient = client ?? http.Client();
     final uaVer = currentVersion.isEmpty ? 'unknown' : currentVersion;
     try {
-      final resp = await activeClient
-          .get(
-            Uri.parse(apiUrl),
-            headers: {
-              'Accept': 'application/vnd.github+json',
-              'User-Agent': 'AZ-English-Learning/$uaVer',
-            },
-          )
-          .timeout(const Duration(seconds: 10));
-      if (resp.statusCode != 200) {
-        throw HttpException('GitHub API HTTP ${resp.statusCode}');
+      try {
+        final resp = await activeClient
+            .get(
+              Uri.parse(apiUrl),
+              headers: {
+                'Accept': 'application/vnd.github+json',
+                'User-Agent': 'AZ-English-Learning/$uaVer',
+              },
+            )
+            .timeout(const Duration(seconds: 8));
+        if (resp.statusCode == 200) {
+          return parseLatestReleaseJson(
+            resp.body,
+            isWindows: isWin,
+            isAndroid: isAnd,
+          );
+        }
+        // 非限流状态（如 404 尚无 Release）若不是 403/429/5xx，仍尝试走一次 Web 302 兜底确认
+      } catch (_) {
+        // API 超时或连接重置时自动降级到零限流的 /releases/latest 302 探测
       }
-      return parseLatestReleaseJson(
-        resp.body,
-        isWindows: isWindowsOverride ?? Platform.isWindows,
-        isAndroid: isAndroidOverride ?? Platform.isAndroid,
+
+      final req = http.Request('GET', Uri.parse(redirectUrl))
+        ..followRedirects = false
+        ..headers['User-Agent'] = 'AZ-English-Learning/$uaVer';
+      final streamed = await activeClient
+          .send(req)
+          .timeout(const Duration(seconds: 10));
+      // Drain stream cleanly
+      await streamed.stream.drain<void>();
+
+      if (streamed.statusCode >= 300 && streamed.statusCode < 400) {
+        final loc = streamed.headers['location'];
+        return parseLatestRedirectLocation(
+          loc,
+          isWindows: isWin,
+          isAndroid: isAnd,
+        );
+      }
+      throw HttpException(
+        'GitHub Releases 查询失败 (HTTP ${streamed.statusCode})',
       );
     } finally {
       if (ownsClient) {

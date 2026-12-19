@@ -6,9 +6,9 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**`v0.1.1` 已完成发布（独立六分组设置页 + 应用内 SHA-256 校验更新 + Editorial Acoustic Studio 全工作区）** ✅
-- **下一阶段**：**按需扩展教材词库 / 第二步云端自动同步（WebDAV）** ⏳
-- **仓库状态**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；已发布 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) Latest 正式版）
+- **当前阶段**：**AZ 改版第 1 步（五栏底部导航 + 「今日」首页骨架）已完成，等待确认** ✅
+- **下一阶段**：**待用户确认后进入改版第 2 步** ⏳
+- **已发布版本**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；当前已发布最新正式版为 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) / `0.1.1+2`）
 - **本机路径**：`D:\T3code\az`
 
 | 阶段 | 模块范围 | 状态 |
@@ -17,6 +17,7 @@
 | **Phase 0.5** | 可同步用户数据库（`az_user.db` v2：`syncId` / UTC `updatedAt` / 软删除 `deletedAt` / `deviceId`）、`UserSyncEngine`（`.azbackup.json` 白名单导出 + SHA-256 校验 + LWW 合并）、`CloudSyncTransport` 预留接口、整合「个人中心」模块（资料/统计/收藏记录/设置/备份互通） | ✅ 已完成 |
 | **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36 + Inno Setup 6，构建 Windows 安装包（`AZ-Setup-x64.exe`）+ 便携版（`AZ-windows-x64.zip`）+ Android（`AZ-android.apk`）+ `SHA256SUMS.txt` 四件套并发布 `v0.1.0` Release，适配 `%APPDATA%\AZ\.env` 用户可写配置，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md`、Issue 模板与 Social Preview | ✅ 已完成 |
 | **v0.1.1 设置拆分 & 应用内更新** | 拆分独立「设置」页六大分组（外观/音频/学习/AI/数据/关于与更新）、个人中心聚焦资料/统计/收藏、`package_info_plus` 动态读取包版本（移除硬编码版本号）、应用内流式下载安装包 + 进度/取消 + `SHA256SUMS.txt` 校验 + 自动拉起安装，构建并发布 `v0.1.1` 双端正式版并修正 `v0.1.0` 说明哈希 | ✅ 已完成 |
+| **改版第 1 步（导航与今日页骨架）** | 底部 5 栏导航（今日 / 学习 / 单词 / 真题 / 我的）、「今日」首屏骨架（本地真实打卡/时长/今日词数 + 拍照识词「二期开放」大按钮 + 四行今日任务）、学习/单词/真题占位页、旧博客 UI 下线（保留代码）、演讲与缓慢听力移入「学习」页并标注「精听」、完整保留个人中心/六分组设置/应用内更新/备份导入导出 | ✅ 已完成（待确认） |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
@@ -87,6 +88,27 @@
      - `flutter analyze` 0 issues，`flutter test` **18/18 全部通过**，重新实拍并审校桌面浅色/深色/个人中心高清截图，重新打包双端 Release 四件套并通过全部自动化门禁。
    - 新增完整文档体系：[`ARCHITECTURE.md`](ARCHITECTURE.md)、[`docs/使用说明.md`](docs/使用说明.md)、[`docs/已知问题.md`](docs/已知问题.md)、[`docs/开发指南.md`](docs/开发指南.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md) 及 `.github/ISSUE_TEMPLATE/`、Social Preview 预览图（`docs/screenshots/social-preview.png`）。
    - 新增 GitHub Actions 流水线：`.github/workflows/ci.yml`（push/PR 自动 analyze + test + `.env` 防泄露）与 `.github/workflows/release.yml`（`v*` tag 自动构建 Windows 安装包/便携 ZIP + Android APK + `SHA256SUMS.txt` 并发布 Release）。
+
+---
+
+### AZ 改版第 1 步：五栏底部导航与「今日」页骨架（完成日期：2026-12-19，待确认）
+
+1. **五栏底部导航壳层与路由重构**（`lib/app/shell/az_adaptive_shell.dart`、`lib/app/router.dart`、`lib/main.dart`）
+   - 应用导航统一切换为底部 5 栏：**今日（`/today`）/ 学习（`/learn`）/ 单词（`/words`）/ 真题（`/exams`）/ 我的（`/profile`）**，打开 App 默认进入「今日」页。
+   - 二级页面（`/speeches`、`/listening`、`/settings` 等）自动提供顶部返回栏；全局音频迷你条仅在播放或进入精听/听力页时浮现，保持五栏主界面安静留白。
+   - 旧博客入口从 UI 彻底下线（`/blog` 重定向至 `/learn`，`lib/features/listening/presentation/blog_page.dart` 代码完整保留在仓库中）。
+2. **「今日」页骨架与本地真实数据**（`lib/features/today/presentation/today_page.dart`、`lib/data/db/user_db.dart`）
+   - 在 `UserLearningStats` 补齐 `todayWordCount` 真实统计（不改表结构，查询本地 `user_word_progress` 与 `user_learning_logs` 当日词汇数，无数据时严格为 `0`）。
+   - 顶部展示「连续打卡 / 今日学习时长 / 今日单词数」安静数据条；中部放置全宽「拍照识词」大按钮（点击提示「二期开放」，不做拍照识别功能）；底部为「今日任务」四行入口（新词、复习、学习关卡、听力）。
+   - 遵循单焦点、大字号、多留白设计，去除装饰性英文小标题与堆叠徽章。
+3. **占位页与既有核心能力保留**（`lib/features/placeholders/tab_placeholder_pages.dart`）
+   - 「单词」「真题」为极简占位页（标题 + 一句说明）；「学习」页在标题与说明下方放置「精听」分区，保留「著名英语演讲 · 精听（`/speeches`）」与「缓慢听力训练 · 精听（`/listening`）」入口。
+   - 「我的」页直接复用既有 `ProfilePage` 及六分组 `SettingsPage`，精听、个人中心、应用内更新（含 GitHub API 403 限流时自动降级 `/releases/latest` 重定向检查）与 `.azbackup.json` 备份导入导出均完整保留。
+4. **验收结果**
+   - `flutter analyze`：**0 issues**。
+   - `flutter test`：**24/24 全部通过**（新增 `test/today_and_navigation_test.dart`，同时覆盖应用内更新检查/校验与备份导入导出测试）。
+   - Windows 桌面端（`build\windows\x64\runner\Release\az.exe`，`0.1.1+2`）实机运行并通过「今日」页、「学习」页、「设置 → 关于与更新」截图验收，确认 1280×720 无裁切、五栏切换正常、实测联网更新检查返回 `v0.1.1 已是最新版`。
+   - **当前状态**：已停在改版第 1 步，等待用户确认后再决定后续步骤。
 
 ---
 

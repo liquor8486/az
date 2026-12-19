@@ -10,7 +10,7 @@ void main(List<String> args) {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
 
-  String initialRoute = '/home';
+  String initialRoute = '/today';
   ThemeMode? themeOverride;
   for (final arg in args) {
     if (arg.startsWith('--route=')) {

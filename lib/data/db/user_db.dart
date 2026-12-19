@@ -31,6 +31,7 @@ class UserLearningStats {
     required this.totalCheckInDays,
     required this.totalStudySeconds,
     required this.todayStudySeconds,
+    this.todayWordCount = 0,
     required this.masteredWordCount,
     required this.learningWordCount,
     required this.favoriteWordCount,
@@ -44,6 +45,7 @@ class UserLearningStats {
   final int totalCheckInDays;
   final int totalStudySeconds;
   final int todayStudySeconds;
+  final int todayWordCount;
   final int masteredWordCount;
   final int learningWordCount;
   final int favoriteWordCount;
@@ -57,6 +59,7 @@ class UserLearningStats {
     totalCheckInDays: 0,
     totalStudySeconds: 0,
     todayStudySeconds: 0,
+    todayWordCount: 0,
     masteredWordCount: 0,
     learningWordCount: 0,
     favoriteWordCount: 0,
@@ -544,11 +547,38 @@ class UserDatabase extends _$UserDatabase {
     final learningWords = words.where((w) => w.status == 'learning').length;
     final favoriteWords = words.where((w) => w.isFavorite).length;
 
+    // 统计今日学习/复习过的去重单词数（仅统计本地真实记录，无数据时严格为 0）
+    final todayWordKeys = <String>{};
+    for (final w in words) {
+      final ts = w.lastReviewedAt ?? (w.status != 'new' ? w.updatedAt : null);
+      if (ts != null && ts > 0) {
+        final localDt = DateTime.fromMillisecondsSinceEpoch(
+          ts,
+          isUtc: true,
+        ).toLocal();
+        if (dateKeyOf(localDt) == todayKey) {
+          todayWordKeys.add(w.wordKey.toLowerCase());
+        }
+      }
+    }
+    for (final log in logs) {
+      if (log.moduleType == 'vocabulary' && log.targetId.trim().isNotEmpty) {
+        final localDt = DateTime.fromMillisecondsSinceEpoch(
+          log.createdAt,
+          isUtc: true,
+        ).toLocal();
+        if (dateKeyOf(localDt) == todayKey) {
+          todayWordKeys.add(log.targetId.trim().toLowerCase());
+        }
+      }
+    }
+
     return UserLearningStats(
       currentStreakDays: streak,
       totalCheckInDays: daySecondsMap.length,
       totalStudySeconds: totalSeconds,
       todayStudySeconds: todaySeconds,
+      todayWordCount: todayWordKeys.length,
       masteredWordCount: masteredWords,
       learningWordCount: learningWords,
       favoriteWordCount: favoriteWords,

@@ -3,16 +3,16 @@ import 'package:go_router/go_router.dart';
 
 import '../features/foundation/presentation/phonetics_page.dart';
 import '../features/foundation/presentation/pos_grammar_page.dart';
-import '../features/home/home_page.dart';
-import '../features/listening/presentation/blog_page.dart';
 import '../features/listening/presentation/listening_center_page.dart';
 import '../features/listening/presentation/speeches_page.dart';
+import '../features/placeholders/tab_placeholder_pages.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/settings/presentation/settings_page.dart';
+import '../features/today/presentation/today_page.dart';
 import '../features/translator/presentation/translator_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
-final initialRouteProvider = Provider<String>((ref) => '/home');
+final initialRouteProvider = Provider<String>((ref) => '/today');
 
 final azRouterProvider = Provider<GoRouter>((ref) {
   final initialLocation = ref.watch(initialRouteProvider);
@@ -24,11 +24,58 @@ final azRouterProvider = Provider<GoRouter>((ref) {
           return AzAdaptiveShell(location: state.uri.path, child: child);
         },
         routes: [
+          // 5 个主导航页：今日 / 学习 / 单词 / 真题 / 我的
           GoRoute(
-            path: '/home',
+            path: '/today',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: TodayPage()),
+          ),
+          GoRoute(
+            path: '/learn',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: LearnPlaceholderPage()),
+          ),
+          GoRoute(
+            path: '/words',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: TabPlaceholderPage(
+                title: '单词',
+                description: '新词记忆与间隔复习模块正在建设中，敬请期待。',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/exams',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: TabPlaceholderPage(
+                title: '真题',
+                description: '历年真题练习与精讲解析模块正在建设中，敬请期待。',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/profile',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ProfilePage()),
+          ),
+
+          // 已有功能入口（精听演讲、听力中心、独立设置页及兼容路由，全部保持完好可用）
+          GoRoute(
+            path: '/speeches',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SpeechesPage()),
+          ),
+          GoRoute(
+            path: '/listening',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ListeningCenterPage()),
+          ),
+          GoRoute(
+            path: '/settings',
             pageBuilder: (context, state) => NoTransitionPage(
-              child: HomePage(
-                initialFocusTts: state.uri.queryParameters['focus'] == 'tts',
+              child: SettingsPage(
+                initialSection: state.uri.queryParameters['section'],
+                autoStartUpdate: state.uri.queryParameters['autoupdate'] == '1',
               ),
             ),
           ),
@@ -52,36 +99,11 @@ final azRouterProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: TranslatorPage()),
           ),
-          GoRoute(path: '/vocabulary', redirect: (_, _) => '/home'),
-          GoRoute(
-            path: '/speeches',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: SpeechesPage()),
-          ),
-          GoRoute(
-            path: '/listening',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: ListeningCenterPage()),
-          ),
-          GoRoute(
-            path: '/blog',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: BlogPage()),
-          ),
-          GoRoute(
-            path: '/profile',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: ProfilePage()),
-          ),
-          GoRoute(
-            path: '/settings',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: SettingsPage(
-                initialSection: state.uri.queryParameters['section'],
-                autoStartUpdate: state.uri.queryParameters['autoupdate'] == '1',
-              ),
-            ),
-          ),
+
+          // 旧路径兼容与博客入口下线（代码保留于 blog_page.dart，界面不再呈现）
+          GoRoute(path: '/home', redirect: (_, _) => '/today'),
+          GoRoute(path: '/vocabulary', redirect: (_, _) => '/words'),
+          GoRoute(path: '/blog', redirect: (_, _) => '/learn'),
         ],
       ),
     ],

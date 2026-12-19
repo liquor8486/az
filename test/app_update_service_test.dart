@@ -97,6 +97,45 @@ void main() {
       );
     });
 
+    test('falls back to /releases/latest 302 redirect when GitHub API returns 403 rate limit', () async {
+      final mockClient = MockClient.streaming((request, _) async {
+        if (request.url.host == 'api.github.com') {
+          return http.StreamedResponse(
+            Stream.value(utf8.encode('{"message":"API rate limit exceeded"}')),
+            403,
+          );
+        }
+        if (request.url.path.endsWith('/releases/latest')) {
+          return http.StreamedResponse(
+            const Stream.empty(),
+            302,
+            headers: const {
+              'location': 'https://github.com/liquor8486/az/releases/tag/v0.1.1',
+            },
+          );
+        }
+        return http.StreamedResponse(const Stream.empty(), 404);
+      });
+
+      final service = AppUpdateService(client: mockClient);
+      final winLatest = await service.fetchLatestRelease(
+        isWindowsOverride: true,
+        isAndroidOverride: false,
+      );
+      expect(winLatest, isNotNull);
+      expect(winLatest!.tagName, 'v0.1.1');
+      expect(winLatest.version, '0.1.1');
+      expect(winLatest.assetName, 'AZ-Setup-x64.exe');
+      expect(
+        winLatest.downloadUrl,
+        'https://github.com/liquor8486/az/releases/download/v0.1.1/AZ-Setup-x64.exe',
+      );
+      expect(
+        winLatest.checksumUrl,
+        'https://github.com/liquor8486/az/releases/download/v0.1.1/SHA256SUMS.txt',
+      );
+    });
+
     test('parses SHA256SUMS.txt entries cleanly', () {
       const sampleSums = '''
 50b8d96fdbb53092175241884738cde49d1941188614d0bab955c8c92dbd0961  AZ-Setup-x64.exe

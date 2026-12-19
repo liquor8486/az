@@ -1,0 +1,397 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/theme/az_theme.dart';
+import '../../../data/db/user_db.dart';
+import '../../profile/providers/profile_providers.dart';
+
+/// 「今日」首页骨架：大字号、多留白、单焦点布局
+/// 顶部展示本地真实统计（无数据时显示 0），中部为「拍照识词」大按钮，底部为四行「今日任务」入口
+class TodayPage extends ConsumerWidget {
+  const TodayPage({super.key});
+
+  String _chineseDateLabel(DateTime now) {
+    const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    final weekday = weekdays[(now.weekday - 1).clamp(0, 6)];
+    return '${now.month} 月 ${now.day} 日 · $weekday';
+  }
+
+  void _showPhaseTwoHint(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('二期开放'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats =
+        ref.watch(userLearningStatsProvider).asData?.value ??
+        UserLearningStats.empty;
+    final scheme = Theme.of(context).colorScheme;
+    final todayMinutes = stats.todayStudySeconds ~/ 60;
+    final now = DateTime.now();
+
+    final tasks = [
+      (
+        title: '新词',
+        subtitle: '开始今日新词记忆',
+        icon: Icons.auto_stories_outlined,
+        route: '/words',
+      ),
+      (
+        title: '复习',
+        subtitle: '巩固已学核心词汇',
+        icon: Icons.replay_rounded,
+        route: '/words',
+      ),
+      (
+        title: '学习关卡',
+        subtitle: '按阶段推进系统学习',
+        icon: Icons.route_outlined,
+        route: '/learn',
+      ),
+      (
+        title: '听力',
+        subtitle: '精听训练与缓慢跟读',
+        icon: Icons.headphones_outlined,
+        route: '/listening',
+      ),
+    ];
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(28, 18, 28, 20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 1. 极简大标题 + 中文日期
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '今日',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    _chineseDateLabel(now),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: AzTheme.mutedTextColor(context),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 18),
+
+              // 2. 本地真实学习数据条（连续打卡、今日时长、今日单词，无数据时严格为 0）
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _QuietMetricItem(
+                        value: '${stats.currentStreakDays}',
+                        unit: '天',
+                        label: '连续打卡',
+                      ),
+                    ),
+                    VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      indent: 6,
+                      endIndent: 6,
+                      color: AzTheme.subtleBorderColor(context),
+                    ),
+                    Expanded(
+                      child: _QuietMetricItem(
+                        value: '$todayMinutes',
+                        unit: '分钟',
+                        label: '今日学习时长',
+                      ),
+                    ),
+                    VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      indent: 6,
+                      endIndent: 6,
+                      color: AzTheme.subtleBorderColor(context),
+                    ),
+                    Expanded(
+                      child: _QuietMetricItem(
+                        value: '${stats.todayWordCount}',
+                        unit: '词',
+                        label: '今日单词数',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // 3. 拍照识词大按钮入口（点击提示「二期开放」）
+              _CameraWordPrimaryButton(
+                onTap: () => _showPhaseTwoHint(context),
+              ),
+
+              const SizedBox(height: 22),
+
+              // 4. 「今日任务」列表区（四行静态骨架与入口）
+              Text(
+                '今日任务',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                decoration: BoxDecoration(
+                  color: AzTheme.cardSurfaceColor(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AzTheme.subtleBorderColor(context)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < tasks.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: AzTheme.subtleBorderColor(context),
+                        ),
+                      _TodayTaskRow(
+                        title: tasks[i].title,
+                        subtitle: tasks[i].subtitle,
+                        icon: tasks[i].icon,
+                        onTap: () => context.go(tasks[i].route),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuietMetricItem extends StatelessWidget {
+  const _QuietMetricItem({
+    required this.value,
+    required this.unit,
+    required this.label,
+  });
+
+  final String value;
+  final String unit;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                  letterSpacing: -0.8,
+                  color: scheme.onSurface,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                unit,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AzTheme.mutedTextColor(context),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: AzTheme.secondaryTextColor(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CameraWordPrimaryButton extends StatefulWidget {
+  const _CameraWordPrimaryButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  State<_CameraWordPrimaryButton> createState() =>
+      _CameraWordPrimaryButtonState();
+}
+
+class _CameraWordPrimaryButtonState extends State<_CameraWordPrimaryButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AzTheme.brandAccent(context);
+    final isDark = AzTheme.isDark(context);
+    final fg = isDark ? const Color(0xFF042F2E) : Colors.white;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          decoration: BoxDecoration(
+            color: _hovered ? accent.withValues(alpha: 0.90) : accent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.photo_camera_outlined, size: 22, color: fg),
+              const SizedBox(width: 12),
+              Text(
+                '拍照识词',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 20,
+                color: fg.withValues(alpha: 0.85),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TodayTaskRow extends StatefulWidget {
+  const _TodayTaskRow({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  State<_TodayTaskRow> createState() => _TodayTaskRowState();
+}
+
+class _TodayTaskRowState extends State<_TodayTaskRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          color: _hovered
+              ? AzTheme.elevatedSurfaceColor(context)
+              : Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          child: Row(
+            children: [
+              Icon(
+                widget.icon,
+                size: 21,
+                color: AzTheme.brandAccent(context),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.subtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AzTheme.mutedTextColor(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AzTheme.mutedTextColor(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
