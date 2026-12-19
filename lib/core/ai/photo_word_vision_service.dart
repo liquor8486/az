@@ -125,7 +125,7 @@ class PhotoWordVisionService {
   Future<PhotoRecognitionResult> recognizeImageBytes(
     Uint8List bytes, {
     String mimeType = 'image/jpeg',
-    Duration timeout = const Duration(seconds: 35),
+    Duration timeout = const Duration(seconds: 45),
     int maxLongSide = 800,
     int jpegQuality = 82,
   }) async {
@@ -161,6 +161,9 @@ class PhotoWordVisionService {
 
     final client = _client ?? http.Client();
     final ownsClient = _client == null;
+    final isVolcengineArk =
+        baseUrl.toLowerCase().contains('volces.com') ||
+        visionModel.toLowerCase().startsWith('doubao-');
 
     try {
       final response = await client
@@ -173,7 +176,8 @@ class PhotoWordVisionService {
             body: jsonEncode({
               'model': visionModel,
               'temperature': 0.2,
-              'max_tokens': 260,
+              'max_tokens': 1024,
+              if (isVolcengineArk) 'thinking': {'type': 'disabled'},
               'messages': [
                 {'role': 'system', 'content': _systemPrompt},
                 {

@@ -4,7 +4,7 @@
 
 <h1>AZ English Learning</h1>
 
-<p>当前版本 v0.2.1 · Windows / Android · MIT 开源</p>
+<p>当前版本 v0.2.2 · Windows / Android · MIT 开源</p>
 
 <p><strong>极简专注的跨平台英语学习应用 —— 五栏清晰架构，打通「今日任务 · 拍照识词 · 闯关路径 · 核心 2000 词 FSRS · 精听 · 当月打卡」闭环</strong></p>
 
@@ -26,7 +26,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-success" alt="Platforms" />
-  <a href="https://github.com/liquor8486/az/releases/latest"><img src="https://img.shields.io/badge/Release-v0.2.1-0d9488" alt="Latest Release" /></a>
+  <a href="https://github.com/liquor8486/az/releases/latest"><img src="https://img.shields.io/badge/Release-v0.2.2-1d4e89" alt="Latest Release" /></a>
 </p>
 
 </div>
@@ -37,9 +37,9 @@
 
 ## 全新五栏架构：今日 · 学习 · 单词 · 真题 · 我的
 
-**AZ v0.2.1** 聚焦「一屏一个焦点、大字号、多留白」的设计原则，采用 **双 SQLite 数据库物理隔离**（`az_content.db` 离线词库与内容库 + `az_user.db` 用户学习进度与打卡库），词库版本升级绝不覆盖你的学习与复习记录。
+**AZ v0.2.2** 采用全新 **墨蓝编辑风** 视觉与纯文字双端导航，聚焦「一屏一个焦点、大字号、多留白」的设计原则，采用 **双 SQLite 数据库物理隔离**（`az_content.db` 离线词库与内容库 + `az_user.db` 用户学习进度与打卡库），词库版本升级绝不覆盖你的学习与复习记录。
 
-### 当前已实现功能（v0.2.1 可用）
+### 当前已实现功能（v0.2.2 可用）
 
 | 模块 | 当前已实现能力 |
 | :--- | :--- |
@@ -61,7 +61,7 @@
 
 ---
 
-## 核心界面一览（v0.2.0 实拍）
+## 核心界面一览（v0.2.2 墨蓝编辑风实拍）
 
 ### 离线 2000 词单词卡与 FSRS 复习闭环
 
