@@ -85,6 +85,9 @@ class AzAdaptiveShell extends ConsumerWidget {
   }
 
   ({String title, String backPath, String backLabel})? get _subPageHeader {
+    if (location.startsWith('/learn/level/')) {
+      return (title: '学习关卡', backPath: '/learn', backLabel: '返回学习');
+    }
     if (location.startsWith('/words/study')) {
       return (title: '单词卡', backPath: '/words', backLabel: '返回单词');
     }
@@ -123,6 +126,7 @@ class AzAdaptiveShell extends ConsumerWidget {
     );
     final showMiniPlayer =
         !location.startsWith('/words/study') &&
+        !location.startsWith('/learn/level/') &&
         (hasAudioTrack ||
             location.startsWith('/speeches') ||
             location.startsWith('/listening'));

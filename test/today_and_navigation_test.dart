@@ -3,6 +3,7 @@ import 'package:az/app/theme/az_theme.dart';
 import 'package:az/core/audio/az_audio_controller.dart';
 import 'package:az/core/config/env_config.dart';
 import 'package:az/core/update/app_update_service.dart';
+import 'package:az/data/db/database_providers.dart';
 import 'package:az/data/db/user_db.dart';
 import 'package:az/features/profile/providers/profile_providers.dart';
 import 'package:az/features/words/providers/word_study_providers.dart';
@@ -69,6 +70,9 @@ void main() {
             wordStudyOverviewProvider.overrideWithValue(
               const AsyncValue.data(WordStudyOverview.empty),
             ),
+            allProgressStatesMapProvider.overrideWith(
+              (_) => Stream.value(const <String, UserProgressState>{}),
+            ),
             localSyncMetaProvider.overrideWith(
               (_) async => const LocalSyncMetaInfo(deviceId: 'windows-test'),
             ),
@@ -116,12 +120,19 @@ void main() {
       await tester.pump();
       expect(find.text('二期开放'), findsOneWidget);
 
-      // 2. Switch to「学习」: placeholder + 精听演讲入口, zero blog entry
+      // 2. Switch to「学习」: learning path overview + bottom 精听 entry, zero blog entry
       await tester.tap(find.text('学习'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('著名英语演讲 · 精听'), findsOneWidget);
+      expect(find.text('48 国际音标'), findsOneWidget);
+      expect(find.text('第 1 关 · 12 个单元音'), findsOneWidget);
       expect(find.textContaining('博客'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('著名英语演讲 · 精听'),
+        350,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('著名英语演讲 · 精听'), findsOneWidget);
 
       // 3. Switch to「单词」page: real WordsHomePage with「开始学习」and「生词本」
       await tester.tap(find.text('单词'));

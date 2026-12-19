@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/foundation/presentation/phonetics_page.dart';
 import '../features/foundation/presentation/pos_grammar_page.dart';
+import '../features/learn/presentation/learn_level_page.dart';
+import '../features/learn/presentation/learn_path_page.dart';
 import '../features/listening/presentation/listening_center_page.dart';
 import '../features/listening/presentation/speeches_page.dart';
 import '../features/placeholders/tab_placeholder_pages.dart';
@@ -36,7 +38,16 @@ final azRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/learn',
             pageBuilder: (context, state) =>
-                const NoTransitionPage(child: LearnPlaceholderPage()),
+                const NoTransitionPage(child: LearnPathPage()),
+          ),
+          GoRoute(
+            path: '/learn/level/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: LearnLevelPage(
+                levelId: state.pathParameters['id'] ?? 'level-01-monophthongs',
+                initialStep: state.uri.queryParameters['step'],
+              ),
+            ),
           ),
           GoRoute(
             path: '/words',

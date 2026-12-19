@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/az_theme.dart';
 import '../../../data/db/user_db.dart';
+import '../../learn/providers/learn_path_providers.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../words/providers/word_study_providers.dart';
 
@@ -37,6 +38,8 @@ class TodayPage extends ConsumerWidget {
     final wordOverview =
         ref.watch(wordStudyOverviewProvider).asData?.value ??
         WordStudyOverview.empty;
+    final learnOverview = ref.watch(learnPathOverviewProvider);
+    final currentLearnLevel = learnOverview.currentNode.level;
     final scheme = Theme.of(context).colorScheme;
     final todayMinutes = stats.todayStudySeconds ~/ 60;
     final now = DateTime.now();
@@ -49,6 +52,10 @@ class TodayPage extends ConsumerWidget {
     final reviewSubtitle = wordOverview.dueReviewCount > 0
         ? '待复习 ${wordOverview.dueReviewCount} 词（按 FSRS 排期）'
         : '暂无到期复习词汇';
+    final learnSubtitle =
+        learnOverview.completedCount >= learnOverview.playableTotalCount
+        ? '前 ${learnOverview.playableTotalCount} 关已通关 · 可随时复习'
+        : '当前：第 ${currentLearnLevel.order} 关 · ${currentLearnLevel.title}';
 
     final tasks = [
       (
@@ -65,9 +72,9 @@ class TodayPage extends ConsumerWidget {
       ),
       (
         title: '学习关卡',
-        subtitle: '按阶段推进系统学习',
+        subtitle: learnSubtitle,
         icon: Icons.route_outlined,
-        route: '/learn',
+        route: '/learn/level/${currentLearnLevel.id}',
       ),
       (
         title: '听力',
