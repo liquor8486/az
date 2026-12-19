@@ -6,8 +6,8 @@
 
 ## 1. 当前总览
 
-- **当前阶段**：**AZ 改版第 2 步（ECDICT 离线核心 2000 词库数据层）已完成，等待确认** ✅
-- **下一阶段**：**待用户确认后进入改版第 3 步（补充例句与记忆法等）** ⏳
+- **当前阶段**：**AZ 改版第 3 步（单词学习闭环 + FSRS 复习排期 + 生词本 + 词库释义去重）已完成，等待确认** ✅
+- **下一阶段**：**待用户确认后进入改版第 4 步** ⏳
 - **已发布版本**：GitHub **Public 公开仓库** `https://github.com/liquor8486/az`（MIT 开源；当前已发布最新正式版为 [`v0.1.1`](https://github.com/liquor8486/az/releases/tag/v0.1.1) / `0.1.1+2`）
 - **本机路径**：`D:\T3code\az`
 
@@ -18,7 +18,8 @@
 | **v0.1.0 发版 & 仓库规范** | 本地配置 JDK 21 + Android SDK 36 + Inno Setup 6，构建 Windows 安装包（`AZ-Setup-x64.exe`）+ 便携版（`AZ-windows-x64.zip`）+ Android（`AZ-android.apk`）+ `SHA256SUMS.txt` 四件套并发布 `v0.1.0` Release，适配 `%APPDATA%\AZ\.env` 用户可写配置，仓库公开并补齐 About/Topics、`CHANGELOG.md`、`CONTRIBUTING.md`、Issue 模板与 Social Preview | ✅ 已完成 |
 | **v0.1.1 设置拆分 & 应用内更新** | 拆分独立「设置」页六大分组（外观/音频/学习/AI/数据/关于与更新）、个人中心聚焦资料/统计/收藏、`package_info_plus` 动态读取包版本（移除硬编码版本号）、应用内流式下载安装包 + 进度/取消 + `SHA256SUMS.txt` 校验 + 自动拉起安装，构建并发布 `v0.1.1` 双端正式版并修正 `v0.1.0` 说明哈希 | ✅ 已完成 |
 | **改版第 1 步（导航与今日页骨架）** | 底部 5 栏导航（今日 / 学习 / 单词 / 真题 / 我的）、「今日」首屏骨架（本地真实打卡/时长/今日词数 + 拍照识词「二期开放」大按钮 + 四行今日任务）、学习/单词/真题占位页、旧博客 UI 下线（保留代码）、演讲与缓慢听力移入「学习」页并标注「精听」、完整保留个人中心/六分组设置/应用内更新/备份导入导出 | ✅ 已完成 |
-| **改版第 2 步（离线核心 2000 词数据层）** | 基于开源 ECDICT (MIT) 按词频 + 四六级标记筛选核心 2000 词并随应用打包（`assets/lexicon/core_2000.json`，版本 `2026.12.1`，`460.18 KB`）、升级 `az_content.db` 至 Schema v2、`CoreLexiconLoader` 独立版本升级机制（严格不触碰 `az_user.db` 用户学习进度）、新增 `tools/build_ecdict_lexicon.dart`、`tools/validate_lexicon.dart` 与 `test/core_lexicon_test.dart` | ✅ 已完成（待确认） |
+| **改版第 2 步（离线核心 2000 词数据层）** | 基于开源 ECDICT (MIT) 按词频 + 四六级标记筛选核心 2000 词并随应用打包（`assets/lexicon/core_2000.json`）、升级 `az_content.db` 至 Schema v2、`CoreLexiconLoader` 独立版本升级机制（严格不触碰 `az_user.db` 用户学习进度）、新增生成/校验脚本与自动化测试 | ✅ 已完成 |
+| **改版第 3 步（单词学习闭环与 FSRS）** | 修复词库释义分段去重（升级至 `2026.12.2`）、接入开源 **FSRS-4.5 官方默认 17 参数**、`az_user.db` 无损升级至 Schema v3（持久化 FSRS 状态与每日新词量，默认 20）、上线「单词」页 / 一屏一词「单词卡」（复用 Edge TTS、例句「例句待补充」占位、忘了/模糊/记得）/「生词本」、设置页新增「每日新词目标量」、今日页「新词/复习」接真实数据直达单词卡 | ✅ 已完成（待确认） |
 | **Phase 1** | 字母与国际音标、词性详解、英语语法章节（完成后补齐应用截图） | ⏳ 下一步 |
 | **Phase 2** | 单词趣味记忆（释义/记忆法/技巧/例句/TTS/生词进度）、句子翻译与 AI 对话（DeepSeek） | ⬜ 待开始 |
 | **Phase 3** | 著名英语演讲（原文/译文/音频逐句同步）、听力中心（缓慢听力专场/AB 复读）、学习博客阅读 | ⬜ 待开始 |
@@ -112,7 +113,7 @@
 
 ---
 
-### AZ 改版第 2 步：ECDICT 离线核心 2000 词库数据层（完成日期：2026-12-19，待确认）
+### AZ 改版第 2 步：ECDICT 离线核心 2000 词库数据层（完成日期：2026-12-19，已确认并提交 `fc1afd9`）
 
 1. **开源词典 ECDICT 筛选与随包离线词库**（`tools/build_ecdict_lexicon.dart`、`assets/lexicon/core_2000.json`、`assets/lexicon/ECDICT-LICENSE.txt`）
    - 以开源 **ECDICT**（MIT License，共 770,612 行）为底座，按 **现代语料词频 `frq` + BNC 词频 + 四六级标记（`cet4` / `cet6`）** 从 5,700 个完整候选词中筛出核心 **2,000 词**（`CET4=235`、`CET4/CET6=1660`、`CET6=105`），并修正西里尔 `ә` 为标准国际音标 `ə`、清理学科重复标签。
@@ -128,7 +129,28 @@
    - **应用体积增量**（Windows Release 实测对比）：
      - 未压缩桌面构建目录：`49,317,269 B` → `49,789,708 B`，**增量 `+472,439 B`（`+461.37 KB` / `+0.45 MB`，约 `+0.96%`）**；
      - `flutter_assets` 目录：`611,981 B` → `1,084,420 B`（其中 `core_2000.json` 占 `471,222 B` / `460.18 KB`，`ECDICT-LICENSE.txt` 占 `1,063 B`）。
-   - **当前状态**：已停在改版第 2 步并等待用户确认，不进入第 3 步。
+
+---
+
+### AZ 改版第 3 步：单词学习闭环、FSRS 复习排期与生词本（完成日期：2026-12-19，待确认）
+
+1. **词库释义分段去重修复**（`tools/build_ecdict_lexicon.dart`、`tools/validate_lexicon.dart`、`assets/lexicon/core_2000.json`）
+   - 合并 `vt.` / `vi.` 为统一 `v.`，并对词条内跨词性与同词性释义分段全局去重（如 `claim` 清洗为 `n. 要求，要求权，断言，权利；v. 认领，主张，提出要求`）。
+   - 词库版本升级至 `2026.12.2`（`456.51 KB`），`validate_lexicon.dart` 新增「释义重复词条 == 0」断言且全部 **PASS**。
+2. **FSRS-4.5 官方默认参数算法与 `az_user.db` Schema v3 无损升级**（`lib/core/srs/fsrs.dart`、`lib/data/db/tables/user_tables.dart`、`lib/data/db/user_db.dart`、`lib/core/sync/user_sync_engine.dart`）
+   - 直接采用开源 **FSRS-4.5** 官方默认 17 权重参数与 `requestRetention = 0.9`（未手工调参），映射三态评价「忘了 / 模糊 / 记得」并实时预览下次复习时间。
+   - `UserDatabase` 无损升级至 Schema v3：`user_profiles` 新增 `daily_new_word_goal`（默认 `20`），`user_word_progress` 新增 `first_learned_at` 与 `fsrs_*` 完整状态列；同步接入 `UserSyncEngine`（`.azbackup.json` 跨端互通兼容旧版备份）。
+3. **单词学习全闭环界面与今日页联动**（`lib/features/words/`、`lib/features/today/presentation/today_page.dart`、`lib/features/settings/presentation/widgets/appearance_audio_learning_sections.dart`、`lib/app/router.dart`、`lib/app/shell/az_adaptive_shell.dart`）
+   - **「单词」页（`/words`）**：展示今日新词、待复习、已掌握指标，点击「开始学习」直达单词卡，提供「生词本 / 新词专场 / 到期复习」入口。
+   - **「单词卡」（`/words/study`）**：一屏一词，大字单词、音标、复用既有 Edge Neural TTS 发音按钮、词性、去重中文释义；例句区严格显示「例句待补充」占位（绝不 AI 现场编例句）；右上角一键「加入/移出生词本」，底部「忘了 / 模糊 / 记得」三按钮按 FSRS 排期落盘并支持桌面快捷键（`1/2/3/Space/S`）。
+   - **「生词本」（`/words/notebook`）**：展示已收藏单词、音标、释义与 FSRS 下次复习时间，支持一键移出与点击直达卡片复习。
+   - **「我的 → 设置 → 学习」**：新增「每日新词目标量」滑块与快捷档位（默认 `20` 词）。
+   - **「今日」页**：任务列表「新词」「复习」两行接入本地真实数据，点击直达对应模式单词卡。
+4. **验收结果**
+   - `dart run tools/validate_lexicon.dart`：**PASS**（2000 词、0 重复词、0 释义重复、0 空音标/释义）。
+   - `flutter analyze`：**0 issues**；`flutter test`：**31/31 全部通过**（新增 [test/fsrs_and_word_study_test.dart](test/fsrs_and_word_study_test.dart) 覆盖 FSRS 官方参数、真实磁盘 SQLite 重启持久化与三页面组件测试）。
+   - **Windows 实机强杀重启持久化实测**：实机 `az.exe`（`PID 14300`）点击学完 5 个词（`state` 忘了+收藏、`might` 模糊+收藏、`part` / `against` / `system` 记得）后强杀进程，校验落盘 `az_user.db` 5 条 FSRS 记录完整无损；重启 `az.exe` 后截取完整无裁切的「单词页（已学 5/20、剩 15、生词本 2 词）」「单词卡」「生词本（含 FSRS 排期）」三张截图验收通过。
+   - **当前状态**：已停在改版第 3 步并等待用户确认，不进入第 4 步。
 
 ---
 

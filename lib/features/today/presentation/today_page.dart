@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/az_theme.dart';
 import '../../../data/db/user_db.dart';
 import '../../profile/providers/profile_providers.dart';
+import '../../words/providers/word_study_providers.dart';
 
 /// 「今日」首页骨架：大字号、多留白、单焦点布局
 /// 顶部展示本地真实统计（无数据时显示 0），中部为「拍照识词」大按钮，底部为四行「今日任务」入口
@@ -33,22 +34,34 @@ class TodayPage extends ConsumerWidget {
     final stats =
         ref.watch(userLearningStatsProvider).asData?.value ??
         UserLearningStats.empty;
+    final wordOverview =
+        ref.watch(wordStudyOverviewProvider).asData?.value ??
+        WordStudyOverview.empty;
     final scheme = Theme.of(context).colorScheme;
     final todayMinutes = stats.todayStudySeconds ~/ 60;
     final now = DateTime.now();
 
+    final newWordSubtitle = wordOverview.totalWordsCount == 0
+        ? '今日目标 ${wordOverview.dailyNewGoal} 词'
+        : (wordOverview.remainingNewCount > 0
+              ? '今日待学 ${wordOverview.remainingNewCount} 词（已学 ${wordOverview.todayNewLearnedCount}/${wordOverview.dailyNewGoal}）'
+              : '今日 ${wordOverview.dailyNewGoal} 词新词目标已完成');
+    final reviewSubtitle = wordOverview.dueReviewCount > 0
+        ? '待复习 ${wordOverview.dueReviewCount} 词（按 FSRS 排期）'
+        : '暂无到期复习词汇';
+
     final tasks = [
       (
         title: '新词',
-        subtitle: '开始今日新词记忆',
+        subtitle: newWordSubtitle,
         icon: Icons.auto_stories_outlined,
-        route: '/words',
+        route: '/words/study?mode=new',
       ),
       (
         title: '复习',
-        subtitle: '巩固已学核心词汇',
+        subtitle: reviewSubtitle,
         icon: Icons.replay_rounded,
-        route: '/words',
+        route: '/words/study?mode=review',
       ),
       (
         title: '学习关卡',

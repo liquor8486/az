@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/srs/fsrs.dart';
 import 'tables/user_tables.dart';
 
 part 'user_db.g.dart';
@@ -95,7 +96,7 @@ class UserDatabase extends _$UserDatabase {
   static int nowUtcMs() => DateTime.now().toUtc().millisecondsSinceEpoch;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +116,16 @@ class UserDatabase extends _$UserDatabase {
         await m.createTable(userLearningLogs);
         await m.createTable(userProgressStates);
         await m.createTable(localSyncMeta);
+      } else if (from < 3) {
+        // v2 -> v3 无损增列：每日新词量配置 + FSRS-4.5 复习排期状态
+        await m.addColumn(userProfiles, userProfiles.dailyNewWordGoal);
+        await m.addColumn(userWordProgress, userWordProgress.firstLearnedAt);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsState);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsStability);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsDifficulty);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsElapsedDays);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsScheduledDays);
+        await m.addColumn(userWordProgress, userWordProgress.fsrsLapses);
       }
     },
   );
@@ -178,6 +189,7 @@ class UserDatabase extends _$UserDatabase {
     String? avatarValue,
     String? bio,
     int? dailyGoalMinutes,
+    int? dailyNewWordGoal,
     String? themeMode,
     String? defaultTtsVoice,
     double? defaultPlaybackRate,
@@ -196,6 +208,7 @@ class UserDatabase extends _$UserDatabase {
         avatarValue: Value(avatarValue ?? current.avatarValue),
         bio: Value(bio ?? current.bio),
         dailyGoalMinutes: Value(dailyGoalMinutes ?? current.dailyGoalMinutes),
+        dailyNewWordGoal: Value(dailyNewWordGoal ?? current.dailyNewWordGoal),
         themeMode: Value(themeMode ?? current.themeMode),
         defaultTtsVoice: Value(defaultTtsVoice ?? current.defaultTtsVoice),
         defaultPlaybackRate: Value(
@@ -273,6 +286,13 @@ class UserDatabase extends _$UserDatabase {
   }
 
   // --- 单词掌握度与生词本（确定性主键 wordKey） ---
+  Future<UserWordProgressData?> getWordProgress(String wordKey) {
+    final normalized = wordKey.trim().toLowerCase();
+    return (select(userWordProgress)
+          ..where((t) => t.syncId.equals(normalized) & t.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
   Future<void> upsertWordProgress({
     required String wordKey,
     String? status,
@@ -281,8 +301,15 @@ class UserDatabase extends _$UserDatabase {
     int? wrongCount,
     bool? isFavorite,
     String? personalNote,
+    int? firstLearnedAt,
     int? lastReviewedAt,
     int? nextReviewAt,
+    int? fsrsState,
+    double? fsrsStability,
+    double? fsrsDifficulty,
+    int? fsrsElapsedDays,
+    int? fsrsScheduledDays,
+    int? fsrsLapses,
     int? timestampMs,
   }) async {
     final normalized = wordKey.trim().toLowerCase();
@@ -302,13 +329,117 @@ class UserDatabase extends _$UserDatabase {
         wrongCount: Value(wrongCount ?? existing?.wrongCount ?? 0),
         isFavorite: Value(isFavorite ?? existing?.isFavorite ?? false),
         personalNote: Value(personalNote ?? existing?.personalNote ?? ''),
+        firstLearnedAt: Value(firstLearnedAt ?? existing?.firstLearnedAt),
         lastReviewedAt: Value(lastReviewedAt ?? existing?.lastReviewedAt),
         nextReviewAt: Value(nextReviewAt ?? existing?.nextReviewAt),
+        fsrsState: Value(fsrsState ?? existing?.fsrsState ?? 0),
+        fsrsStability: Value(fsrsStability ?? existing?.fsrsStability ?? 0.0),
+        fsrsDifficulty: Value(
+          fsrsDifficulty ?? existing?.fsrsDifficulty ?? 0.0,
+        ),
+        fsrsElapsedDays: Value(
+          fsrsElapsedDays ?? existing?.fsrsElapsedDays ?? 0,
+        ),
+        fsrsScheduledDays: Value(
+          fsrsScheduledDays ?? existing?.fsrsScheduledDays ?? 0,
+        ),
+        fsrsLapses: Value(fsrsLapses ?? existing?.fsrsLapses ?? 0),
         updatedAt: Value(now),
         deletedAt: const Value(null),
         deviceId: Value(deviceId),
       ),
     );
+  }
+
+  /// 按 FSRS-4.5 默认参数记录一次单词学习/复习并持久化排期与学习日志
+  Future<FsrsScheduleResult> recordWordFsrsReview({
+    required String wordKey,
+    required FsrsRating rating,
+    DateTime? nowUtc,
+    int durationSec = 8,
+    FsrsScheduler scheduler = const FsrsScheduler(),
+  }) async {
+    final normalized = wordKey.trim().toLowerCase();
+    final now = (nowUtc ?? DateTime.now()).toUtc();
+    final nowMs = now.millisecondsSinceEpoch;
+    final existing = await getWordProgress(normalized);
+
+    final currentCard = existing == null || existing.reviewCount == 0
+        ? FsrsCard(due: now)
+        : FsrsCard(
+            due: existing.nextReviewAt != null
+                ? DateTime.fromMillisecondsSinceEpoch(
+                    existing.nextReviewAt!,
+                    isUtc: true,
+                  )
+                : now,
+            stability: existing.fsrsStability,
+            difficulty: existing.fsrsDifficulty,
+            elapsedDays: existing.fsrsElapsedDays,
+            scheduledDays: existing.fsrsScheduledDays,
+            reps: existing.reviewCount,
+            lapses: existing.fsrsLapses,
+            state: FsrsState.fromCode(existing.fsrsState),
+            lastReview: existing.lastReviewedAt != null
+                ? DateTime.fromMillisecondsSinceEpoch(
+                    existing.lastReviewedAt!,
+                    isUtc: true,
+                  )
+                : null,
+          );
+
+    final result = scheduler.schedule(currentCard, rating, now);
+    final nextCard = result.card;
+
+    // 清晰映射掌握状态：稳定进入复习阶段且排期达到 7 天以上视为已掌握，其余已学词为学习中
+    final nextStatus =
+        nextCard.state == FsrsState.review && nextCard.scheduledDays >= 7
+        ? 'mastered'
+        : 'learning';
+
+    final currentFamiliarity = existing?.familiarity ?? 0;
+    final nextFamiliarity = switch (rating) {
+      FsrsRating.again => 1,
+      FsrsRating.hard => (currentFamiliarity + 1).clamp(1, 4),
+      FsrsRating.good => (currentFamiliarity + 2).clamp(2, 5),
+      FsrsRating.easy => 5,
+    };
+
+    final nextWrongCount =
+        (existing?.wrongCount ?? 0) + (rating == FsrsRating.again ? 1 : 0);
+    final firstLearned = existing?.firstLearnedAt ?? nowMs;
+
+    await transaction(() async {
+      await upsertWordProgress(
+        wordKey: normalized,
+        status: nextStatus,
+        familiarity: nextFamiliarity,
+        reviewCount: nextCard.reps,
+        wrongCount: nextWrongCount,
+        firstLearnedAt: firstLearned,
+        lastReviewedAt: nowMs,
+        nextReviewAt: nextCard.due.toUtc().millisecondsSinceEpoch,
+        fsrsState: nextCard.state.code,
+        fsrsStability: nextCard.stability,
+        fsrsDifficulty: nextCard.difficulty,
+        fsrsElapsedDays: nextCard.elapsedDays,
+        fsrsScheduledDays: nextCard.scheduledDays,
+        fsrsLapses: nextCard.lapses,
+        timestampMs: nowMs,
+      );
+
+      await logLearningEvent(
+        moduleType: 'vocabulary',
+        targetId: normalized,
+        action: existing == null || existing.reviewCount == 0
+            ? 'learn'
+            : 'review',
+        durationSec: durationSec,
+        timestampMs: nowMs,
+      );
+    });
+
+    return result;
   }
 
   Future<void> softDeleteWordProgress(

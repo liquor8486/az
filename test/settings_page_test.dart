@@ -63,6 +63,7 @@ void main() {
         avatarValue: 'owl',
         bio: '从 A 到 Z，每天精听一点点。',
         dailyGoalMinutes: 25,
+        dailyNewWordGoal: 20,
         themeMode: 'light',
         defaultTtsVoice: 'en-US-JennyNeural',
         defaultPlaybackRate: 1.0,

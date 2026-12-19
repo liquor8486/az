@@ -85,6 +85,12 @@ class AzAdaptiveShell extends ConsumerWidget {
   }
 
   ({String title, String backPath, String backLabel})? get _subPageHeader {
+    if (location.startsWith('/words/study')) {
+      return (title: '单词卡', backPath: '/words', backLabel: '返回单词');
+    }
+    if (location.startsWith('/words/notebook')) {
+      return (title: '生词本', backPath: '/words', backLabel: '返回单词');
+    }
     if (location.startsWith('/speeches')) {
       return (title: '著名英语演讲 · 精听', backPath: '/learn', backLabel: '返回学习');
     }
@@ -116,9 +122,10 @@ class AzAdaptiveShell extends ConsumerWidget {
       azAudioProvider.select((state) => state.hasTrack),
     );
     final showMiniPlayer =
-        hasAudioTrack ||
-        location.startsWith('/speeches') ||
-        location.startsWith('/listening');
+        !location.startsWith('/words/study') &&
+        (hasAudioTrack ||
+            location.startsWith('/speeches') ||
+            location.startsWith('/listening'));
     final subHeader = _subPageHeader;
     final activeIdx = _activeTabIndex;
 

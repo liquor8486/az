@@ -18,7 +18,7 @@ Future<void> main(List<String> args) async {
   final inputPath = args[0];
   final outputPath = args.length >= 2 ? args[1] : 'assets/lexicon/core_2000.json';
   const targetCount = 2000;
-  const lexiconVersion = '2026.12.1';
+  const lexiconVersion = '2026.12.2';
 
   final inputFile = File(inputPath);
   if (!inputFile.existsSync()) {
@@ -236,6 +236,32 @@ String _normalizePhonetic(String raw) {
 }
 
 final RegExp _domainBracketLinePattern = RegExp(r'^\[[^\]]+\]\s*');
+final RegExp _senseSeparatorPattern = RegExp(r'[,，、;；]+');
+
+String _normalizeMeaningPosPrefix(String rawPos) {
+  return switch (rawPos.toLowerCase()) {
+    'n' => 'n.',
+    'v' || 'vt' || 'vi' => 'v.',
+    'adj' || 'a' => 'adj.',
+    'adv' || 'ad' => 'adv.',
+    'prep' => 'prep.',
+    'conj' => 'conj.',
+    'pron' => 'pron.',
+    'num' => 'num.',
+    'art' || 'det' => 'art.',
+    'aux' || 'modal' => 'aux.',
+    'int' || 'interj' => 'int.',
+    _ => '${rawPos.toLowerCase()}.',
+  };
+}
+
+String _senseDedupKey(String raw) {
+  return raw
+      .trim()
+      .replaceAll(RegExp(r'\s+'), '')
+      .replaceAll('（', '(')
+      .replaceAll('）', ')');
+}
 
 String _cleanChineseMeaning(String rawTranslation) {
   if (rawTranslation.isEmpty) return '';
@@ -257,11 +283,6 @@ String _cleanChineseMeaning(String rawTranslation) {
             !line.contains('人名)') &&
             !line.contains('地名)'),
       )
-      .map((line) {
-        if (line.startsWith('a. ')) return 'adj. ${line.substring(3)}';
-        if (line.startsWith('ad. ')) return 'adv. ${line.substring(4)}';
-        return line;
-      })
       .toList();
 
   if (rawLines.isEmpty) return '';
@@ -272,7 +293,47 @@ String _cleanChineseMeaning(String rawTranslation) {
       .toList();
   final chosenLines = generalLines.isNotEmpty ? generalLines : rawLines;
 
-  final concise = chosenLines.take(3).join('；');
+  // 按词性分组并对分段释义全局去重（同时合并 vt./vi. 为 v.，彻底消除同义重复项）
+  final groupedSenses = <String, List<String>>{};
+  final groupOrder = <String>[];
+  final seenSenses = <String>{};
+
+  for (final line in chosenLines) {
+    final match = _posLinePrefixPattern.firstMatch(line);
+    final posKey = match != null
+        ? _normalizeMeaningPosPrefix(match.group(1)!)
+        : '';
+    final body = match != null ? line.substring(match.end).trim() : line;
+    if (body.isEmpty) continue;
+
+    final segments = body
+        .split(_senseSeparatorPattern)
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty);
+
+    for (final seg in segments) {
+      final key = _senseDedupKey(seg);
+      if (key.isEmpty || !seenSenses.add(key)) continue;
+      if (!groupedSenses.containsKey(posKey)) {
+        groupedSenses[posKey] = <String>[];
+        groupOrder.add(posKey);
+      }
+      final list = groupedSenses[posKey]!;
+      if (list.length < 6) {
+        list.add(seg);
+      }
+    }
+  }
+
+  final renderedGroups = <String>[];
+  for (final posKey in groupOrder.take(3)) {
+    final senses = groupedSenses[posKey]!;
+    if (senses.isEmpty) continue;
+    final joined = senses.join('，');
+    renderedGroups.add(posKey.isEmpty ? joined : '$posKey $joined');
+  }
+
+  final concise = renderedGroups.join('；');
   if (!_cjkPattern.hasMatch(concise)) return '';
   return concise;
 }

@@ -284,6 +284,7 @@ class SettingsLearningSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final goal = profile.dailyGoalMinutes.clamp(5, 180);
     final sliderGoal = goal.clamp(5, 120);
+    final newWordGoal = profile.dailyNewWordGoal.clamp(5, 100);
     final todayMin = (todayStudySeconds / 60).floor();
     final accent = AzTheme.brandAccent(context);
     final scheme = Theme.of(context).colorScheme;
@@ -366,6 +367,76 @@ class SettingsLearningSection extends ConsumerWidget {
                   await ref
                       .read(userDbProvider)
                       .updateProfile(dailyGoalMinutes: mins);
+                },
+              );
+            }).toList(),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 14),
+            child: Divider(height: 1),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '每日新词目标量',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '控制「今日」与「单词」页每天安排的新词数量（默认 20 词），随备份跨端互通。',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AzTheme.mutedTextColor(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              AzBadge(label: '$newWordGoal 词 / 天', tone: AzBadgeTone.ink),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: accent,
+              thumbColor: accent,
+              trackHeight: 3,
+            ),
+            child: Slider(
+              value: newWordGoal.toDouble(),
+              min: 5,
+              max: 100,
+              divisions: 19,
+              onChanged: (v) async {
+                await ref
+                    .read(userDbProvider)
+                    .updateProfile(dailyNewWordGoal: v.round());
+              },
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [10, 20, 30, 50, 80].map((count) {
+              final selected = newWordGoal == count;
+              return AzKeycapButton(
+                compact: true,
+                variant: selected
+                    ? AzButtonVariant.primary
+                    : AzButtonVariant.secondary,
+                label: '$count 词',
+                onPressed: () async {
+                  await ref
+                      .read(userDbProvider)
+                      .updateProfile(dailyNewWordGoal: count);
                 },
               );
             }).toList(),

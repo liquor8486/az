@@ -19,6 +19,9 @@ class UserProfiles extends Table {
 
   IntColumn get dailyGoalMinutes => integer().withDefault(const Constant(20))();
 
+  /// 每日新词目标量（默认 20，可在「我的 → 设置 → 学习」修改）
+  IntColumn get dailyNewWordGoal => integer().withDefault(const Constant(20))();
+
   /// 'system' | 'light' | 'dark'
   TextColumn get themeMode => text().withDefault(const Constant('system'))();
 
@@ -95,8 +98,18 @@ class UserWordProgress extends Table {
   TextColumn get personalNote => text().withDefault(const Constant(''))();
 
   /// UTC 毫秒时间戳
+  IntColumn get firstLearnedAt => integer().nullable()();
   IntColumn get lastReviewedAt => integer().nullable()();
   IntColumn get nextReviewAt => integer().nullable()();
+
+  /// FSRS-4.5 间隔重复状态（0=new, 1=learning, 2=review, 3=relearning）
+  IntColumn get fsrsState => integer().withDefault(const Constant(0))();
+  RealColumn get fsrsStability => real().withDefault(const Constant(0.0))();
+  RealColumn get fsrsDifficulty => real().withDefault(const Constant(0.0))();
+  IntColumn get fsrsElapsedDays => integer().withDefault(const Constant(0))();
+  IntColumn get fsrsScheduledDays => integer().withDefault(const Constant(0))();
+  IntColumn get fsrsLapses => integer().withDefault(const Constant(0))();
+
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
   TextColumn get deviceId => text().withDefault(const Constant(''))();

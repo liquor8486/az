@@ -56,9 +56,16 @@ Future<void> main(List<String> args) async {
   var emptyExamTagCount = 0;
   var invalidRankCount = 0;
   var nonEmptyReservedCount = 0;
+  var duplicateSenseWordCount = 0;
   var cet4Count = 0;
   var cet6Count = 0;
   var cet46Count = 0;
+
+  final posPrefix = RegExp(
+    r'^(n|v|vt|vi|adj|adv|a|ad|prep|conj|pron|num|art|aux|int|interj|det|abbr|modal)\.\s*',
+    caseSensitive: false,
+  );
+  final senseSep = RegExp(r'[,，、;；]+');
 
   for (final entry in words) {
     final map = entry as Map<String, dynamic>;
@@ -87,6 +94,24 @@ Future<void> main(List<String> args) async {
       nonEmptyReservedCount++;
     }
 
+    // 校验单条释义内无重复分段词义
+    final senseSet = <String>{};
+    var hasDupSense = false;
+    for (final group in meaningZh.split('；')) {
+      final body = group.trim().replaceFirst(posPrefix, '').trim();
+      for (final seg in body.split(senseSep)) {
+        final key = seg
+            .trim()
+            .replaceAll(RegExp(r'\s+'), '')
+            .replaceAll('（', '(')
+            .replaceAll('）', ')');
+        if (key.isNotEmpty && !senseSet.add(key)) {
+          hasDupSense = true;
+        }
+      }
+    }
+    if (hasDupSense) duplicateSenseWordCount++;
+
     if (examTags == 'CET4') cet4Count++;
     if (examTags == 'CET6') cet6Count++;
     if (examTags == 'CET4/CET6') cet46Count++;
@@ -103,7 +128,8 @@ Future<void> main(List<String> args) async {
       emptyPosCount == 0 &&
       emptyExamTagCount == 0 &&
       invalidRankCount == 0 &&
-      nonEmptyReservedCount == 0;
+      nonEmptyReservedCount == 0 &&
+      duplicateSenseWordCount == 0;
 
   stdout.writeln('================ AZ 核心词库校验报告 ================');
   stdout.writeln('文件路径     : $lexiconPath');
@@ -120,6 +146,7 @@ Future<void> main(List<String> args) async {
   stdout.writeln('空词性数     : $emptyPosCount (要求 == 0)');
   stdout.writeln('空四六级标记 : $emptyExamTagCount (要求 == 0)');
   stdout.writeln('无效词频排名 : $invalidRankCount (要求 == 0)');
+  stdout.writeln('释义重复词条 : $duplicateSenseWordCount (要求 == 0)');
   stdout.writeln('例句/记忆法非空: $nonEmptyReservedCount (第 2 步要求 == 0)');
   stdout.writeln(
     '四六级分布   : CET4=$cet4Count | CET4/CET6=$cet46Count | CET6=$cet6Count',

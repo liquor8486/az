@@ -92,8 +92,8 @@ void main() {
         final first = await loader.ensureLoaded(bundle: _DiskAssetBundle());
         expect(first.skipped, isFalse);
         expect(first.wordCount, 2000);
-        expect(first.version, '2026.12.1');
-        expect(await loader.getInstalledVersion(), '2026.12.1');
+        expect(first.version, '2026.12.2');
+        expect(await loader.getInstalledVersion(), '2026.12.2');
         expect(await contentDb.getWordCount(), 2000);
 
         // 重复加载走版本比对跳过
@@ -105,7 +105,7 @@ void main() {
         final top10 = await contentDb.getWordsPage(limit: 10, offset: 0);
         expect(top10.length, 10);
         expect(top10.first.frequencyRank, 1);
-        expect(top10.first.lexiconVersion, '2026.12.1');
+        expect(top10.first.lexiconVersion, '2026.12.2');
 
         final found = await contentDb.findWordByText(top10.first.word);
         expect(found, isNotNull);
@@ -151,9 +151,9 @@ void main() {
           reviewCount: 1,
         );
 
-        // 模拟词库升级到 v2（更新版本号、释义，并补充例句与记忆法）
+        // 模拟词库升级到 v3（更新版本号、释义，并补充例句与记忆法）
         final upgradedPkg = CoreLexiconPackage(
-          version: '2026.12.2',
+          version: '2026.12.3',
           name: 'AZ 核心 2000 词（升级测试版）',
           source: 'ECDICT',
           license: 'MIT',
@@ -189,13 +189,13 @@ void main() {
         );
 
         final upgradeResult = await loader.applyLexiconPackage(upgradedPkg);
-        expect(upgradeResult.version, '2026.12.2');
-        expect(await loader.getInstalledVersion(), '2026.12.2');
+        expect(upgradeResult.version, '2026.12.3');
+        expect(await loader.getInstalledVersion(), '2026.12.3');
 
         // 内容库已更新为新版本词条
         final refreshedW0 = await contentDb.findWordByText(w0.word);
         expect(refreshedW0, isNotNull);
-        expect(refreshedW0!.lexiconVersion, '2026.12.2');
+        expect(refreshedW0!.lexiconVersion, '2026.12.3');
         expect(refreshedW0.cnDefinition, contains('v2 精修'));
         expect(refreshedW0.exampleEn, 'Sample v2 sentence.');
 

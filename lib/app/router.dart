@@ -10,6 +10,9 @@ import '../features/profile/presentation/profile_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/today/presentation/today_page.dart';
 import '../features/translator/presentation/translator_page.dart';
+import '../features/words/presentation/word_notebook_page.dart';
+import '../features/words/presentation/word_study_page.dart';
+import '../features/words/presentation/words_home_page.dart';
 import 'shell/az_adaptive_shell.dart';
 
 final initialRouteProvider = Provider<String>((ref) => '/today');
@@ -37,12 +40,22 @@ final azRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/words',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: TabPlaceholderPage(
-                title: '单词',
-                description: '新词记忆与间隔复习模块正在建设中，敬请期待。',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: WordsHomePage()),
+          ),
+          GoRoute(
+            path: '/words/study',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: WordStudyPage(
+                mode: state.uri.queryParameters['mode'] ?? 'mixed',
+                startWord: state.uri.queryParameters['word'],
               ),
             ),
+          ),
+          GoRoute(
+            path: '/words/notebook',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: WordNotebookPage()),
           ),
           GoRoute(
             path: '/exams',

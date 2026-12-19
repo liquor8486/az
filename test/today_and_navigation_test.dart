@@ -5,6 +5,7 @@ import 'package:az/core/config/env_config.dart';
 import 'package:az/core/update/app_update_service.dart';
 import 'package:az/data/db/user_db.dart';
 import 'package:az/features/profile/providers/profile_providers.dart';
+import 'package:az/features/words/providers/word_study_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -40,6 +41,7 @@ void main() {
         avatarValue: 'owl',
         bio: '',
         dailyGoalMinutes: 20,
+        dailyNewWordGoal: 20,
         themeMode: 'light',
         defaultTtsVoice: 'en-US-JennyNeural',
         defaultPlaybackRate: 1.0,
@@ -63,6 +65,9 @@ void main() {
             userProfileProvider.overrideWith((_) => Stream.value(sampleProfile)),
             userLearningStatsProvider.overrideWith(
               (_) => Stream.value(UserLearningStats.empty),
+            ),
+            wordStudyOverviewProvider.overrideWithValue(
+              const AsyncValue.data(WordStudyOverview.empty),
             ),
             localSyncMetaProvider.overrideWith(
               (_) async => const LocalSyncMetaInfo(deviceId: 'windows-test'),
@@ -118,11 +123,12 @@ void main() {
       expect(find.text('著名英语演讲 · 精听'), findsOneWidget);
       expect(find.textContaining('博客'), findsNothing);
 
-      // 3. Switch to「单词」placeholder
+      // 3. Switch to「单词」page: real WordsHomePage with「开始学习」and「生词本」
       await tester.tap(find.text('单词'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('新词记忆与间隔复习模块正在建设中，敬请期待。'), findsOneWidget);
+      expect(find.text('开始学习'), findsOneWidget);
+      expect(find.text('生词本'), findsOneWidget);
 
       // 4. Switch to「真题」placeholder
       await tester.tap(find.text('真题'));

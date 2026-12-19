@@ -76,6 +76,18 @@ class $UserProfilesTable extends UserProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant(20),
   );
+  static const VerificationMeta _dailyNewWordGoalMeta = const VerificationMeta(
+    'dailyNewWordGoal',
+  );
+  @override
+  late final GeneratedColumn<int> dailyNewWordGoal = GeneratedColumn<int>(
+    'daily_new_word_goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20),
+  );
   static const VerificationMeta _themeModeMeta = const VerificationMeta(
     'themeMode',
   );
@@ -166,6 +178,7 @@ class $UserProfilesTable extends UserProfiles
     avatarValue,
     bio,
     dailyGoalMinutes,
+    dailyNewWordGoal,
     themeMode,
     defaultTtsVoice,
     defaultPlaybackRate,
@@ -227,6 +240,15 @@ class $UserProfilesTable extends UserProfiles
         dailyGoalMinutes.isAcceptableOrUnknown(
           data['daily_goal_minutes']!,
           _dailyGoalMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('daily_new_word_goal')) {
+      context.handle(
+        _dailyNewWordGoalMeta,
+        dailyNewWordGoal.isAcceptableOrUnknown(
+          data['daily_new_word_goal']!,
+          _dailyNewWordGoalMeta,
         ),
       );
     }
@@ -316,6 +338,10 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.int,
         data['${effectivePrefix}daily_goal_minutes'],
       )!,
+      dailyNewWordGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_new_word_goal'],
+      )!,
       themeMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}theme_mode'],
@@ -366,6 +392,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final String bio;
   final int dailyGoalMinutes;
 
+  /// 每日新词目标量（默认 20，可在「我的 → 设置 → 学习」修改）
+  final int dailyNewWordGoal;
+
   /// 'system' | 'light' | 'dark'
   final String themeMode;
 
@@ -393,6 +422,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.avatarValue,
     required this.bio,
     required this.dailyGoalMinutes,
+    required this.dailyNewWordGoal,
     required this.themeMode,
     required this.defaultTtsVoice,
     required this.defaultPlaybackRate,
@@ -410,6 +440,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['avatar_value'] = Variable<String>(avatarValue);
     map['bio'] = Variable<String>(bio);
     map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes);
+    map['daily_new_word_goal'] = Variable<int>(dailyNewWordGoal);
     map['theme_mode'] = Variable<String>(themeMode);
     map['default_tts_voice'] = Variable<String>(defaultTtsVoice);
     map['default_playback_rate'] = Variable<double>(defaultPlaybackRate);
@@ -430,6 +461,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       avatarValue: Value(avatarValue),
       bio: Value(bio),
       dailyGoalMinutes: Value(dailyGoalMinutes),
+      dailyNewWordGoal: Value(dailyNewWordGoal),
       themeMode: Value(themeMode),
       defaultTtsVoice: Value(defaultTtsVoice),
       defaultPlaybackRate: Value(defaultPlaybackRate),
@@ -454,6 +486,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       avatarValue: serializer.fromJson<String>(json['avatarValue']),
       bio: serializer.fromJson<String>(json['bio']),
       dailyGoalMinutes: serializer.fromJson<int>(json['dailyGoalMinutes']),
+      dailyNewWordGoal: serializer.fromJson<int>(json['dailyNewWordGoal']),
       themeMode: serializer.fromJson<String>(json['themeMode']),
       defaultTtsVoice: serializer.fromJson<String>(json['defaultTtsVoice']),
       defaultPlaybackRate: serializer.fromJson<double>(
@@ -475,6 +508,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'avatarValue': serializer.toJson<String>(avatarValue),
       'bio': serializer.toJson<String>(bio),
       'dailyGoalMinutes': serializer.toJson<int>(dailyGoalMinutes),
+      'dailyNewWordGoal': serializer.toJson<int>(dailyNewWordGoal),
       'themeMode': serializer.toJson<String>(themeMode),
       'defaultTtsVoice': serializer.toJson<String>(defaultTtsVoice),
       'defaultPlaybackRate': serializer.toJson<double>(defaultPlaybackRate),
@@ -492,6 +526,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     String? avatarValue,
     String? bio,
     int? dailyGoalMinutes,
+    int? dailyNewWordGoal,
     String? themeMode,
     String? defaultTtsVoice,
     double? defaultPlaybackRate,
@@ -506,6 +541,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     avatarValue: avatarValue ?? this.avatarValue,
     bio: bio ?? this.bio,
     dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+    dailyNewWordGoal: dailyNewWordGoal ?? this.dailyNewWordGoal,
     themeMode: themeMode ?? this.themeMode,
     defaultTtsVoice: defaultTtsVoice ?? this.defaultTtsVoice,
     defaultPlaybackRate: defaultPlaybackRate ?? this.defaultPlaybackRate,
@@ -528,6 +564,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       dailyGoalMinutes: data.dailyGoalMinutes.present
           ? data.dailyGoalMinutes.value
           : this.dailyGoalMinutes,
+      dailyNewWordGoal: data.dailyNewWordGoal.present
+          ? data.dailyNewWordGoal.value
+          : this.dailyNewWordGoal,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
       defaultTtsVoice: data.defaultTtsVoice.present
           ? data.defaultTtsVoice.value
@@ -553,6 +592,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('avatarValue: $avatarValue, ')
           ..write('bio: $bio, ')
           ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
+          ..write('dailyNewWordGoal: $dailyNewWordGoal, ')
           ..write('themeMode: $themeMode, ')
           ..write('defaultTtsVoice: $defaultTtsVoice, ')
           ..write('defaultPlaybackRate: $defaultPlaybackRate, ')
@@ -572,6 +612,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     avatarValue,
     bio,
     dailyGoalMinutes,
+    dailyNewWordGoal,
     themeMode,
     defaultTtsVoice,
     defaultPlaybackRate,
@@ -590,6 +631,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.avatarValue == this.avatarValue &&
           other.bio == this.bio &&
           other.dailyGoalMinutes == this.dailyGoalMinutes &&
+          other.dailyNewWordGoal == this.dailyNewWordGoal &&
           other.themeMode == this.themeMode &&
           other.defaultTtsVoice == this.defaultTtsVoice &&
           other.defaultPlaybackRate == this.defaultPlaybackRate &&
@@ -606,6 +648,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<String> avatarValue;
   final Value<String> bio;
   final Value<int> dailyGoalMinutes;
+  final Value<int> dailyNewWordGoal;
   final Value<String> themeMode;
   final Value<String> defaultTtsVoice;
   final Value<double> defaultPlaybackRate;
@@ -621,6 +664,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.avatarValue = const Value.absent(),
     this.bio = const Value.absent(),
     this.dailyGoalMinutes = const Value.absent(),
+    this.dailyNewWordGoal = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.defaultTtsVoice = const Value.absent(),
     this.defaultPlaybackRate = const Value.absent(),
@@ -637,6 +681,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.avatarValue = const Value.absent(),
     this.bio = const Value.absent(),
     this.dailyGoalMinutes = const Value.absent(),
+    this.dailyNewWordGoal = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.defaultTtsVoice = const Value.absent(),
     this.defaultPlaybackRate = const Value.absent(),
@@ -654,6 +699,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? avatarValue,
     Expression<String>? bio,
     Expression<int>? dailyGoalMinutes,
+    Expression<int>? dailyNewWordGoal,
     Expression<String>? themeMode,
     Expression<String>? defaultTtsVoice,
     Expression<double>? defaultPlaybackRate,
@@ -670,6 +716,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (avatarValue != null) 'avatar_value': avatarValue,
       if (bio != null) 'bio': bio,
       if (dailyGoalMinutes != null) 'daily_goal_minutes': dailyGoalMinutes,
+      if (dailyNewWordGoal != null) 'daily_new_word_goal': dailyNewWordGoal,
       if (themeMode != null) 'theme_mode': themeMode,
       if (defaultTtsVoice != null) 'default_tts_voice': defaultTtsVoice,
       if (defaultPlaybackRate != null)
@@ -689,6 +736,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<String>? avatarValue,
     Value<String>? bio,
     Value<int>? dailyGoalMinutes,
+    Value<int>? dailyNewWordGoal,
     Value<String>? themeMode,
     Value<String>? defaultTtsVoice,
     Value<double>? defaultPlaybackRate,
@@ -705,6 +753,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       avatarValue: avatarValue ?? this.avatarValue,
       bio: bio ?? this.bio,
       dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
+      dailyNewWordGoal: dailyNewWordGoal ?? this.dailyNewWordGoal,
       themeMode: themeMode ?? this.themeMode,
       defaultTtsVoice: defaultTtsVoice ?? this.defaultTtsVoice,
       defaultPlaybackRate: defaultPlaybackRate ?? this.defaultPlaybackRate,
@@ -736,6 +785,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     }
     if (dailyGoalMinutes.present) {
       map['daily_goal_minutes'] = Variable<int>(dailyGoalMinutes.value);
+    }
+    if (dailyNewWordGoal.present) {
+      map['daily_new_word_goal'] = Variable<int>(dailyNewWordGoal.value);
     }
     if (themeMode.present) {
       map['theme_mode'] = Variable<String>(themeMode.value);
@@ -775,6 +827,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('avatarValue: $avatarValue, ')
           ..write('bio: $bio, ')
           ..write('dailyGoalMinutes: $dailyGoalMinutes, ')
+          ..write('dailyNewWordGoal: $dailyNewWordGoal, ')
           ..write('themeMode: $themeMode, ')
           ..write('defaultTtsVoice: $defaultTtsVoice, ')
           ..write('defaultPlaybackRate: $defaultPlaybackRate, ')
@@ -1660,6 +1713,17 @@ class $UserWordProgressTable extends UserWordProgress
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _firstLearnedAtMeta = const VerificationMeta(
+    'firstLearnedAt',
+  );
+  @override
+  late final GeneratedColumn<int> firstLearnedAt = GeneratedColumn<int>(
+    'first_learned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _lastReviewedAtMeta = const VerificationMeta(
     'lastReviewedAt',
   );
@@ -1681,6 +1745,78 @@ class $UserWordProgressTable extends UserWordProgress
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fsrsStateMeta = const VerificationMeta(
+    'fsrsState',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsState = GeneratedColumn<int>(
+    'fsrs_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fsrsStabilityMeta = const VerificationMeta(
+    'fsrsStability',
+  );
+  @override
+  late final GeneratedColumn<double> fsrsStability = GeneratedColumn<double>(
+    'fsrs_stability',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _fsrsDifficultyMeta = const VerificationMeta(
+    'fsrsDifficulty',
+  );
+  @override
+  late final GeneratedColumn<double> fsrsDifficulty = GeneratedColumn<double>(
+    'fsrs_difficulty',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _fsrsElapsedDaysMeta = const VerificationMeta(
+    'fsrsElapsedDays',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsElapsedDays = GeneratedColumn<int>(
+    'fsrs_elapsed_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fsrsScheduledDaysMeta = const VerificationMeta(
+    'fsrsScheduledDays',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsScheduledDays = GeneratedColumn<int>(
+    'fsrs_scheduled_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fsrsLapsesMeta = const VerificationMeta(
+    'fsrsLapses',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsLapses = GeneratedColumn<int>(
+    'fsrs_lapses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -1726,8 +1862,15 @@ class $UserWordProgressTable extends UserWordProgress
     wrongCount,
     isFavorite,
     personalNote,
+    firstLearnedAt,
     lastReviewedAt,
     nextReviewAt,
+    fsrsState,
+    fsrsStability,
+    fsrsDifficulty,
+    fsrsElapsedDays,
+    fsrsScheduledDays,
+    fsrsLapses,
     updatedAt,
     deletedAt,
     deviceId,
@@ -1805,6 +1948,15 @@ class $UserWordProgressTable extends UserWordProgress
         ),
       );
     }
+    if (data.containsKey('first_learned_at')) {
+      context.handle(
+        _firstLearnedAtMeta,
+        firstLearnedAt.isAcceptableOrUnknown(
+          data['first_learned_at']!,
+          _firstLearnedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('last_reviewed_at')) {
       context.handle(
         _lastReviewedAtMeta,
@@ -1821,6 +1973,54 @@ class $UserWordProgressTable extends UserWordProgress
           data['next_review_at']!,
           _nextReviewAtMeta,
         ),
+      );
+    }
+    if (data.containsKey('fsrs_state')) {
+      context.handle(
+        _fsrsStateMeta,
+        fsrsState.isAcceptableOrUnknown(data['fsrs_state']!, _fsrsStateMeta),
+      );
+    }
+    if (data.containsKey('fsrs_stability')) {
+      context.handle(
+        _fsrsStabilityMeta,
+        fsrsStability.isAcceptableOrUnknown(
+          data['fsrs_stability']!,
+          _fsrsStabilityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_difficulty')) {
+      context.handle(
+        _fsrsDifficultyMeta,
+        fsrsDifficulty.isAcceptableOrUnknown(
+          data['fsrs_difficulty']!,
+          _fsrsDifficultyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_elapsed_days')) {
+      context.handle(
+        _fsrsElapsedDaysMeta,
+        fsrsElapsedDays.isAcceptableOrUnknown(
+          data['fsrs_elapsed_days']!,
+          _fsrsElapsedDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_scheduled_days')) {
+      context.handle(
+        _fsrsScheduledDaysMeta,
+        fsrsScheduledDays.isAcceptableOrUnknown(
+          data['fsrs_scheduled_days']!,
+          _fsrsScheduledDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_lapses')) {
+      context.handle(
+        _fsrsLapsesMeta,
+        fsrsLapses.isAcceptableOrUnknown(data['fsrs_lapses']!, _fsrsLapsesMeta),
       );
     }
     if (data.containsKey('updated_at')) {
@@ -1884,6 +2084,10 @@ class $UserWordProgressTable extends UserWordProgress
         DriftSqlType.string,
         data['${effectivePrefix}personal_note'],
       )!,
+      firstLearnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}first_learned_at'],
+      ),
       lastReviewedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}last_reviewed_at'],
@@ -1892,6 +2096,30 @@ class $UserWordProgressTable extends UserWordProgress
         DriftSqlType.int,
         data['${effectivePrefix}next_review_at'],
       ),
+      fsrsState: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_state'],
+      )!,
+      fsrsStability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fsrs_stability'],
+      )!,
+      fsrsDifficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fsrs_difficulty'],
+      )!,
+      fsrsElapsedDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_elapsed_days'],
+      )!,
+      fsrsScheduledDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_scheduled_days'],
+      )!,
+      fsrsLapses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_lapses'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
@@ -1930,8 +2158,17 @@ class UserWordProgressData extends DataClass
   final String personalNote;
 
   /// UTC 毫秒时间戳
+  final int? firstLearnedAt;
   final int? lastReviewedAt;
   final int? nextReviewAt;
+
+  /// FSRS-4.5 间隔重复状态（0=new, 1=learning, 2=review, 3=relearning）
+  final int fsrsState;
+  final double fsrsStability;
+  final double fsrsDifficulty;
+  final int fsrsElapsedDays;
+  final int fsrsScheduledDays;
+  final int fsrsLapses;
   final int updatedAt;
   final int? deletedAt;
   final String deviceId;
@@ -1944,8 +2181,15 @@ class UserWordProgressData extends DataClass
     required this.wrongCount,
     required this.isFavorite,
     required this.personalNote,
+    this.firstLearnedAt,
     this.lastReviewedAt,
     this.nextReviewAt,
+    required this.fsrsState,
+    required this.fsrsStability,
+    required this.fsrsDifficulty,
+    required this.fsrsElapsedDays,
+    required this.fsrsScheduledDays,
+    required this.fsrsLapses,
     required this.updatedAt,
     this.deletedAt,
     required this.deviceId,
@@ -1961,12 +2205,21 @@ class UserWordProgressData extends DataClass
     map['wrong_count'] = Variable<int>(wrongCount);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['personal_note'] = Variable<String>(personalNote);
+    if (!nullToAbsent || firstLearnedAt != null) {
+      map['first_learned_at'] = Variable<int>(firstLearnedAt);
+    }
     if (!nullToAbsent || lastReviewedAt != null) {
       map['last_reviewed_at'] = Variable<int>(lastReviewedAt);
     }
     if (!nullToAbsent || nextReviewAt != null) {
       map['next_review_at'] = Variable<int>(nextReviewAt);
     }
+    map['fsrs_state'] = Variable<int>(fsrsState);
+    map['fsrs_stability'] = Variable<double>(fsrsStability);
+    map['fsrs_difficulty'] = Variable<double>(fsrsDifficulty);
+    map['fsrs_elapsed_days'] = Variable<int>(fsrsElapsedDays);
+    map['fsrs_scheduled_days'] = Variable<int>(fsrsScheduledDays);
+    map['fsrs_lapses'] = Variable<int>(fsrsLapses);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<int>(deletedAt);
@@ -1985,12 +2238,21 @@ class UserWordProgressData extends DataClass
       wrongCount: Value(wrongCount),
       isFavorite: Value(isFavorite),
       personalNote: Value(personalNote),
+      firstLearnedAt: firstLearnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstLearnedAt),
       lastReviewedAt: lastReviewedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastReviewedAt),
       nextReviewAt: nextReviewAt == null && nullToAbsent
           ? const Value.absent()
           : Value(nextReviewAt),
+      fsrsState: Value(fsrsState),
+      fsrsStability: Value(fsrsStability),
+      fsrsDifficulty: Value(fsrsDifficulty),
+      fsrsElapsedDays: Value(fsrsElapsedDays),
+      fsrsScheduledDays: Value(fsrsScheduledDays),
+      fsrsLapses: Value(fsrsLapses),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2013,8 +2275,15 @@ class UserWordProgressData extends DataClass
       wrongCount: serializer.fromJson<int>(json['wrongCount']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       personalNote: serializer.fromJson<String>(json['personalNote']),
+      firstLearnedAt: serializer.fromJson<int?>(json['firstLearnedAt']),
       lastReviewedAt: serializer.fromJson<int?>(json['lastReviewedAt']),
       nextReviewAt: serializer.fromJson<int?>(json['nextReviewAt']),
+      fsrsState: serializer.fromJson<int>(json['fsrsState']),
+      fsrsStability: serializer.fromJson<double>(json['fsrsStability']),
+      fsrsDifficulty: serializer.fromJson<double>(json['fsrsDifficulty']),
+      fsrsElapsedDays: serializer.fromJson<int>(json['fsrsElapsedDays']),
+      fsrsScheduledDays: serializer.fromJson<int>(json['fsrsScheduledDays']),
+      fsrsLapses: serializer.fromJson<int>(json['fsrsLapses']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       deviceId: serializer.fromJson<String>(json['deviceId']),
@@ -2032,8 +2301,15 @@ class UserWordProgressData extends DataClass
       'wrongCount': serializer.toJson<int>(wrongCount),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'personalNote': serializer.toJson<String>(personalNote),
+      'firstLearnedAt': serializer.toJson<int?>(firstLearnedAt),
       'lastReviewedAt': serializer.toJson<int?>(lastReviewedAt),
       'nextReviewAt': serializer.toJson<int?>(nextReviewAt),
+      'fsrsState': serializer.toJson<int>(fsrsState),
+      'fsrsStability': serializer.toJson<double>(fsrsStability),
+      'fsrsDifficulty': serializer.toJson<double>(fsrsDifficulty),
+      'fsrsElapsedDays': serializer.toJson<int>(fsrsElapsedDays),
+      'fsrsScheduledDays': serializer.toJson<int>(fsrsScheduledDays),
+      'fsrsLapses': serializer.toJson<int>(fsrsLapses),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'deviceId': serializer.toJson<String>(deviceId),
@@ -2049,8 +2325,15 @@ class UserWordProgressData extends DataClass
     int? wrongCount,
     bool? isFavorite,
     String? personalNote,
+    Value<int?> firstLearnedAt = const Value.absent(),
     Value<int?> lastReviewedAt = const Value.absent(),
     Value<int?> nextReviewAt = const Value.absent(),
+    int? fsrsState,
+    double? fsrsStability,
+    double? fsrsDifficulty,
+    int? fsrsElapsedDays,
+    int? fsrsScheduledDays,
+    int? fsrsLapses,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
     String? deviceId,
@@ -2063,10 +2346,19 @@ class UserWordProgressData extends DataClass
     wrongCount: wrongCount ?? this.wrongCount,
     isFavorite: isFavorite ?? this.isFavorite,
     personalNote: personalNote ?? this.personalNote,
+    firstLearnedAt: firstLearnedAt.present
+        ? firstLearnedAt.value
+        : this.firstLearnedAt,
     lastReviewedAt: lastReviewedAt.present
         ? lastReviewedAt.value
         : this.lastReviewedAt,
     nextReviewAt: nextReviewAt.present ? nextReviewAt.value : this.nextReviewAt,
+    fsrsState: fsrsState ?? this.fsrsState,
+    fsrsStability: fsrsStability ?? this.fsrsStability,
+    fsrsDifficulty: fsrsDifficulty ?? this.fsrsDifficulty,
+    fsrsElapsedDays: fsrsElapsedDays ?? this.fsrsElapsedDays,
+    fsrsScheduledDays: fsrsScheduledDays ?? this.fsrsScheduledDays,
+    fsrsLapses: fsrsLapses ?? this.fsrsLapses,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     deviceId: deviceId ?? this.deviceId,
@@ -2091,12 +2383,31 @@ class UserWordProgressData extends DataClass
       personalNote: data.personalNote.present
           ? data.personalNote.value
           : this.personalNote,
+      firstLearnedAt: data.firstLearnedAt.present
+          ? data.firstLearnedAt.value
+          : this.firstLearnedAt,
       lastReviewedAt: data.lastReviewedAt.present
           ? data.lastReviewedAt.value
           : this.lastReviewedAt,
       nextReviewAt: data.nextReviewAt.present
           ? data.nextReviewAt.value
           : this.nextReviewAt,
+      fsrsState: data.fsrsState.present ? data.fsrsState.value : this.fsrsState,
+      fsrsStability: data.fsrsStability.present
+          ? data.fsrsStability.value
+          : this.fsrsStability,
+      fsrsDifficulty: data.fsrsDifficulty.present
+          ? data.fsrsDifficulty.value
+          : this.fsrsDifficulty,
+      fsrsElapsedDays: data.fsrsElapsedDays.present
+          ? data.fsrsElapsedDays.value
+          : this.fsrsElapsedDays,
+      fsrsScheduledDays: data.fsrsScheduledDays.present
+          ? data.fsrsScheduledDays.value
+          : this.fsrsScheduledDays,
+      fsrsLapses: data.fsrsLapses.present
+          ? data.fsrsLapses.value
+          : this.fsrsLapses,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
@@ -2114,8 +2425,15 @@ class UserWordProgressData extends DataClass
           ..write('wrongCount: $wrongCount, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('personalNote: $personalNote, ')
+          ..write('firstLearnedAt: $firstLearnedAt, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
           ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('fsrsStability: $fsrsStability, ')
+          ..write('fsrsDifficulty: $fsrsDifficulty, ')
+          ..write('fsrsElapsedDays: $fsrsElapsedDays, ')
+          ..write('fsrsScheduledDays: $fsrsScheduledDays, ')
+          ..write('fsrsLapses: $fsrsLapses, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('deviceId: $deviceId')
@@ -2133,8 +2451,15 @@ class UserWordProgressData extends DataClass
     wrongCount,
     isFavorite,
     personalNote,
+    firstLearnedAt,
     lastReviewedAt,
     nextReviewAt,
+    fsrsState,
+    fsrsStability,
+    fsrsDifficulty,
+    fsrsElapsedDays,
+    fsrsScheduledDays,
+    fsrsLapses,
     updatedAt,
     deletedAt,
     deviceId,
@@ -2151,8 +2476,15 @@ class UserWordProgressData extends DataClass
           other.wrongCount == this.wrongCount &&
           other.isFavorite == this.isFavorite &&
           other.personalNote == this.personalNote &&
+          other.firstLearnedAt == this.firstLearnedAt &&
           other.lastReviewedAt == this.lastReviewedAt &&
           other.nextReviewAt == this.nextReviewAt &&
+          other.fsrsState == this.fsrsState &&
+          other.fsrsStability == this.fsrsStability &&
+          other.fsrsDifficulty == this.fsrsDifficulty &&
+          other.fsrsElapsedDays == this.fsrsElapsedDays &&
+          other.fsrsScheduledDays == this.fsrsScheduledDays &&
+          other.fsrsLapses == this.fsrsLapses &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.deviceId == this.deviceId);
@@ -2167,8 +2499,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
   final Value<int> wrongCount;
   final Value<bool> isFavorite;
   final Value<String> personalNote;
+  final Value<int?> firstLearnedAt;
   final Value<int?> lastReviewedAt;
   final Value<int?> nextReviewAt;
+  final Value<int> fsrsState;
+  final Value<double> fsrsStability;
+  final Value<double> fsrsDifficulty;
+  final Value<int> fsrsElapsedDays;
+  final Value<int> fsrsScheduledDays;
+  final Value<int> fsrsLapses;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
   final Value<String> deviceId;
@@ -2182,8 +2521,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     this.wrongCount = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.personalNote = const Value.absent(),
+    this.firstLearnedAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.fsrsStability = const Value.absent(),
+    this.fsrsDifficulty = const Value.absent(),
+    this.fsrsElapsedDays = const Value.absent(),
+    this.fsrsScheduledDays = const Value.absent(),
+    this.fsrsLapses = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.deviceId = const Value.absent(),
@@ -2198,8 +2544,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     this.wrongCount = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.personalNote = const Value.absent(),
+    this.firstLearnedAt = const Value.absent(),
     this.lastReviewedAt = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.fsrsStability = const Value.absent(),
+    this.fsrsDifficulty = const Value.absent(),
+    this.fsrsElapsedDays = const Value.absent(),
+    this.fsrsScheduledDays = const Value.absent(),
+    this.fsrsLapses = const Value.absent(),
     required int updatedAt,
     this.deletedAt = const Value.absent(),
     this.deviceId = const Value.absent(),
@@ -2216,8 +2569,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     Expression<int>? wrongCount,
     Expression<bool>? isFavorite,
     Expression<String>? personalNote,
+    Expression<int>? firstLearnedAt,
     Expression<int>? lastReviewedAt,
     Expression<int>? nextReviewAt,
+    Expression<int>? fsrsState,
+    Expression<double>? fsrsStability,
+    Expression<double>? fsrsDifficulty,
+    Expression<int>? fsrsElapsedDays,
+    Expression<int>? fsrsScheduledDays,
+    Expression<int>? fsrsLapses,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
     Expression<String>? deviceId,
@@ -2232,8 +2592,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
       if (wrongCount != null) 'wrong_count': wrongCount,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (personalNote != null) 'personal_note': personalNote,
+      if (firstLearnedAt != null) 'first_learned_at': firstLearnedAt,
       if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
       if (nextReviewAt != null) 'next_review_at': nextReviewAt,
+      if (fsrsState != null) 'fsrs_state': fsrsState,
+      if (fsrsStability != null) 'fsrs_stability': fsrsStability,
+      if (fsrsDifficulty != null) 'fsrs_difficulty': fsrsDifficulty,
+      if (fsrsElapsedDays != null) 'fsrs_elapsed_days': fsrsElapsedDays,
+      if (fsrsScheduledDays != null) 'fsrs_scheduled_days': fsrsScheduledDays,
+      if (fsrsLapses != null) 'fsrs_lapses': fsrsLapses,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (deviceId != null) 'device_id': deviceId,
@@ -2250,8 +2617,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     Value<int>? wrongCount,
     Value<bool>? isFavorite,
     Value<String>? personalNote,
+    Value<int?>? firstLearnedAt,
     Value<int?>? lastReviewedAt,
     Value<int?>? nextReviewAt,
+    Value<int>? fsrsState,
+    Value<double>? fsrsStability,
+    Value<double>? fsrsDifficulty,
+    Value<int>? fsrsElapsedDays,
+    Value<int>? fsrsScheduledDays,
+    Value<int>? fsrsLapses,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
     Value<String>? deviceId,
@@ -2266,8 +2640,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
       wrongCount: wrongCount ?? this.wrongCount,
       isFavorite: isFavorite ?? this.isFavorite,
       personalNote: personalNote ?? this.personalNote,
+      firstLearnedAt: firstLearnedAt ?? this.firstLearnedAt,
       lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
+      fsrsState: fsrsState ?? this.fsrsState,
+      fsrsStability: fsrsStability ?? this.fsrsStability,
+      fsrsDifficulty: fsrsDifficulty ?? this.fsrsDifficulty,
+      fsrsElapsedDays: fsrsElapsedDays ?? this.fsrsElapsedDays,
+      fsrsScheduledDays: fsrsScheduledDays ?? this.fsrsScheduledDays,
+      fsrsLapses: fsrsLapses ?? this.fsrsLapses,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
       deviceId: deviceId ?? this.deviceId,
@@ -2302,11 +2683,32 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
     if (personalNote.present) {
       map['personal_note'] = Variable<String>(personalNote.value);
     }
+    if (firstLearnedAt.present) {
+      map['first_learned_at'] = Variable<int>(firstLearnedAt.value);
+    }
     if (lastReviewedAt.present) {
       map['last_reviewed_at'] = Variable<int>(lastReviewedAt.value);
     }
     if (nextReviewAt.present) {
       map['next_review_at'] = Variable<int>(nextReviewAt.value);
+    }
+    if (fsrsState.present) {
+      map['fsrs_state'] = Variable<int>(fsrsState.value);
+    }
+    if (fsrsStability.present) {
+      map['fsrs_stability'] = Variable<double>(fsrsStability.value);
+    }
+    if (fsrsDifficulty.present) {
+      map['fsrs_difficulty'] = Variable<double>(fsrsDifficulty.value);
+    }
+    if (fsrsElapsedDays.present) {
+      map['fsrs_elapsed_days'] = Variable<int>(fsrsElapsedDays.value);
+    }
+    if (fsrsScheduledDays.present) {
+      map['fsrs_scheduled_days'] = Variable<int>(fsrsScheduledDays.value);
+    }
+    if (fsrsLapses.present) {
+      map['fsrs_lapses'] = Variable<int>(fsrsLapses.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
@@ -2334,8 +2736,15 @@ class UserWordProgressCompanion extends UpdateCompanion<UserWordProgressData> {
           ..write('wrongCount: $wrongCount, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('personalNote: $personalNote, ')
+          ..write('firstLearnedAt: $firstLearnedAt, ')
           ..write('lastReviewedAt: $lastReviewedAt, ')
           ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('fsrsStability: $fsrsStability, ')
+          ..write('fsrsDifficulty: $fsrsDifficulty, ')
+          ..write('fsrsElapsedDays: $fsrsElapsedDays, ')
+          ..write('fsrsScheduledDays: $fsrsScheduledDays, ')
+          ..write('fsrsLapses: $fsrsLapses, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('deviceId: $deviceId, ')
@@ -4342,6 +4751,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<String> avatarValue,
       Value<String> bio,
       Value<int> dailyGoalMinutes,
+      Value<int> dailyNewWordGoal,
       Value<String> themeMode,
       Value<String> defaultTtsVoice,
       Value<double> defaultPlaybackRate,
@@ -4359,6 +4769,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<String> avatarValue,
       Value<String> bio,
       Value<int> dailyGoalMinutes,
+      Value<int> dailyNewWordGoal,
       Value<String> themeMode,
       Value<String> defaultTtsVoice,
       Value<double> defaultPlaybackRate,
@@ -4405,6 +4816,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<int> get dailyGoalMinutes => $composableBuilder(
     column: $table.dailyGoalMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyNewWordGoal => $composableBuilder(
+    column: $table.dailyNewWordGoal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4483,6 +4899,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dailyNewWordGoal => $composableBuilder(
+    column: $table.dailyNewWordGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get themeMode => $composableBuilder(
     column: $table.themeMode,
     builder: (column) => ColumnOrderings(column),
@@ -4552,6 +4973,11 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get dailyNewWordGoal => $composableBuilder(
+    column: $table.dailyNewWordGoal,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
@@ -4617,6 +5043,7 @@ class $$UserProfilesTableTableManager
                 Value<String> avatarValue = const Value.absent(),
                 Value<String> bio = const Value.absent(),
                 Value<int> dailyGoalMinutes = const Value.absent(),
+                Value<int> dailyNewWordGoal = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> defaultTtsVoice = const Value.absent(),
                 Value<double> defaultPlaybackRate = const Value.absent(),
@@ -4632,6 +5059,7 @@ class $$UserProfilesTableTableManager
                 avatarValue: avatarValue,
                 bio: bio,
                 dailyGoalMinutes: dailyGoalMinutes,
+                dailyNewWordGoal: dailyNewWordGoal,
                 themeMode: themeMode,
                 defaultTtsVoice: defaultTtsVoice,
                 defaultPlaybackRate: defaultPlaybackRate,
@@ -4649,6 +5077,7 @@ class $$UserProfilesTableTableManager
                 Value<String> avatarValue = const Value.absent(),
                 Value<String> bio = const Value.absent(),
                 Value<int> dailyGoalMinutes = const Value.absent(),
+                Value<int> dailyNewWordGoal = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> defaultTtsVoice = const Value.absent(),
                 Value<double> defaultPlaybackRate = const Value.absent(),
@@ -4664,6 +5093,7 @@ class $$UserProfilesTableTableManager
                 avatarValue: avatarValue,
                 bio: bio,
                 dailyGoalMinutes: dailyGoalMinutes,
+                dailyNewWordGoal: dailyNewWordGoal,
                 themeMode: themeMode,
                 defaultTtsVoice: defaultTtsVoice,
                 defaultPlaybackRate: defaultPlaybackRate,
@@ -5084,8 +5514,15 @@ typedef $$UserWordProgressTableCreateCompanionBuilder =
       Value<int> wrongCount,
       Value<bool> isFavorite,
       Value<String> personalNote,
+      Value<int?> firstLearnedAt,
       Value<int?> lastReviewedAt,
       Value<int?> nextReviewAt,
+      Value<int> fsrsState,
+      Value<double> fsrsStability,
+      Value<double> fsrsDifficulty,
+      Value<int> fsrsElapsedDays,
+      Value<int> fsrsScheduledDays,
+      Value<int> fsrsLapses,
       required int updatedAt,
       Value<int?> deletedAt,
       Value<String> deviceId,
@@ -5101,8 +5538,15 @@ typedef $$UserWordProgressTableUpdateCompanionBuilder =
       Value<int> wrongCount,
       Value<bool> isFavorite,
       Value<String> personalNote,
+      Value<int?> firstLearnedAt,
       Value<int?> lastReviewedAt,
       Value<int?> nextReviewAt,
+      Value<int> fsrsState,
+      Value<double> fsrsStability,
+      Value<double> fsrsDifficulty,
+      Value<int> fsrsElapsedDays,
+      Value<int> fsrsScheduledDays,
+      Value<int> fsrsLapses,
       Value<int> updatedAt,
       Value<int?> deletedAt,
       Value<String> deviceId,
@@ -5158,6 +5602,11 @@ class $$UserWordProgressTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get firstLearnedAt => $composableBuilder(
+    column: $table.firstLearnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => ColumnFilters(column),
@@ -5165,6 +5614,36 @@ class $$UserWordProgressTableFilterComposer
 
   ColumnFilters<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsElapsedDays => $composableBuilder(
+    column: $table.fsrsElapsedDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsScheduledDays => $composableBuilder(
+    column: $table.fsrsScheduledDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsLapses => $composableBuilder(
+    column: $table.fsrsLapses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5233,6 +5712,11 @@ class $$UserWordProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get firstLearnedAt => $composableBuilder(
+    column: $table.firstLearnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5240,6 +5724,36 @@ class $$UserWordProgressTableOrderingComposer
 
   ColumnOrderings<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsElapsedDays => $composableBuilder(
+    column: $table.fsrsElapsedDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsScheduledDays => $composableBuilder(
+    column: $table.fsrsScheduledDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsLapses => $composableBuilder(
+    column: $table.fsrsLapses,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5302,6 +5816,11 @@ class $$UserWordProgressTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get firstLearnedAt => $composableBuilder(
+    column: $table.firstLearnedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get lastReviewedAt => $composableBuilder(
     column: $table.lastReviewedAt,
     builder: (column) => column,
@@ -5309,6 +5828,34 @@ class $$UserWordProgressTableAnnotationComposer
 
   GeneratedColumn<int> get nextReviewAt => $composableBuilder(
     column: $table.nextReviewAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fsrsState =>
+      $composableBuilder(column: $table.fsrsState, builder: (column) => column);
+
+  GeneratedColumn<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fsrsElapsedDays => $composableBuilder(
+    column: $table.fsrsElapsedDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fsrsScheduledDays => $composableBuilder(
+    column: $table.fsrsScheduledDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fsrsLapses => $composableBuilder(
+    column: $table.fsrsLapses,
     builder: (column) => column,
   );
 
@@ -5367,8 +5914,15 @@ class $$UserWordProgressTableTableManager
                 Value<int> wrongCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> personalNote = const Value.absent(),
+                Value<int?> firstLearnedAt = const Value.absent(),
                 Value<int?> lastReviewedAt = const Value.absent(),
                 Value<int?> nextReviewAt = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<double> fsrsStability = const Value.absent(),
+                Value<double> fsrsDifficulty = const Value.absent(),
+                Value<int> fsrsElapsedDays = const Value.absent(),
+                Value<int> fsrsScheduledDays = const Value.absent(),
+                Value<int> fsrsLapses = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
@@ -5382,8 +5936,15 @@ class $$UserWordProgressTableTableManager
                 wrongCount: wrongCount,
                 isFavorite: isFavorite,
                 personalNote: personalNote,
+                firstLearnedAt: firstLearnedAt,
                 lastReviewedAt: lastReviewedAt,
                 nextReviewAt: nextReviewAt,
+                fsrsState: fsrsState,
+                fsrsStability: fsrsStability,
+                fsrsDifficulty: fsrsDifficulty,
+                fsrsElapsedDays: fsrsElapsedDays,
+                fsrsScheduledDays: fsrsScheduledDays,
+                fsrsLapses: fsrsLapses,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 deviceId: deviceId,
@@ -5399,8 +5960,15 @@ class $$UserWordProgressTableTableManager
                 Value<int> wrongCount = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String> personalNote = const Value.absent(),
+                Value<int?> firstLearnedAt = const Value.absent(),
                 Value<int?> lastReviewedAt = const Value.absent(),
                 Value<int?> nextReviewAt = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<double> fsrsStability = const Value.absent(),
+                Value<double> fsrsDifficulty = const Value.absent(),
+                Value<int> fsrsElapsedDays = const Value.absent(),
+                Value<int> fsrsScheduledDays = const Value.absent(),
+                Value<int> fsrsLapses = const Value.absent(),
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
@@ -5414,8 +5982,15 @@ class $$UserWordProgressTableTableManager
                 wrongCount: wrongCount,
                 isFavorite: isFavorite,
                 personalNote: personalNote,
+                firstLearnedAt: firstLearnedAt,
                 lastReviewedAt: lastReviewedAt,
                 nextReviewAt: nextReviewAt,
+                fsrsState: fsrsState,
+                fsrsStability: fsrsStability,
+                fsrsDifficulty: fsrsDifficulty,
+                fsrsElapsedDays: fsrsElapsedDays,
+                fsrsScheduledDays: fsrsScheduledDays,
+                fsrsLapses: fsrsLapses,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 deviceId: deviceId,
