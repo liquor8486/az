@@ -50,9 +50,9 @@ class SettingsAppearanceSection extends ConsumerWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '切换浅色宣纸、深色曜石或跟随系统，Windows 11 原生标题栏将同步联动。',
+            '切换浅色、深色或跟随系统，Windows 11 原生标题栏将同步联动。',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 12.5,
               color: AzTheme.mutedTextColor(context),
             ),
           ),
@@ -62,8 +62,8 @@ class SettingsAppearanceSection extends ConsumerWidget {
             selected: selectedTheme,
             segments: const [
               (ThemeMode.system, '跟随系统', Icons.brightness_auto_rounded),
-              (ThemeMode.light, '浅色宣纸', Icons.wb_sunny_outlined),
-              (ThemeMode.dark, '深色曜石', Icons.dark_mode_outlined),
+              (ThemeMode.light, '浅色模式', Icons.wb_sunny_outlined),
+              (ThemeMode.dark, '深色模式', Icons.dark_mode_outlined),
             ],
             onChanged: (next) async {
               await ref.read(themeModeProvider.notifier).setThemeMode(next);

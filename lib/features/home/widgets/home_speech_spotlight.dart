@@ -82,7 +82,7 @@ class _HomeSpeechSpotlightCardState
             children: [
               Row(
                 children: [
-                  const AzEyebrow(text: 'SPEECH SPOTLIGHT', accentDot: true),
+                  const AzEyebrow(text: '演讲精选', accentDot: true),
                   const SizedBox(width: 8),
                   AzBadge(label: sp.difficulty, tone: AzBadgeTone.accent),
                   const Spacer(),
@@ -163,12 +163,9 @@ class _HomeSpeechSpotlightCardState
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Georgia',
-                                fontFamilyFallback:
-                                    AzTheme.editorialSerifFallback,
-                                fontSize: 13.4,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
-                                height: 1.38,
+                                height: 1.4,
                                 color: scheme.onSurface,
                               ),
                             ),

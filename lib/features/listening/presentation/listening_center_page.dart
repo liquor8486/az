@@ -290,7 +290,7 @@ class _ListeningCenterPageState extends ConsumerState<ListeningCenterPage> {
                               Row(
                                 children: [
                                   AzBadge(
-                                    label: 'DRILL 0${i + 1}',
+                                    label: '练习 0${i + 1}',
                                     tone: i == _activeDrill
                                         ? AzBadgeTone.accent
                                         : AzBadgeTone.neutral,

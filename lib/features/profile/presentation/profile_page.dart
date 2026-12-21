@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/shell/az_adaptive_shell.dart';
+import '../../../app/theme/az_theme.dart';
 import '../../../data/db/user_db.dart';
 import '../providers/profile_providers.dart';
 import 'widgets/profile_identity_stats_card.dart';
 
-/// 个人中心（专注个人资料、学习统计看板与收藏学习资产；全部系统与偏好设置已拆入独立 /settings 页面）
+/// 「我的」个人中心（苹果式）：浅灰底 + 大标题 + 纯白圆角 22 轻阴影分组卡片
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
@@ -16,6 +18,8 @@ class ProfilePage extends ConsumerWidget {
         ref.watch(userLearningStatsProvider).asData?.value ??
         UserLearningStats.empty;
     final syncMeta = ref.watch(localSyncMetaProvider).asData?.value;
+    final isWide =
+        MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
 
     return profileAsync.when(
       loading: () =>
@@ -23,18 +27,33 @@ class ProfilePage extends ConsumerWidget {
       error: (e, _) => Center(child: Text('加载个人中心失败：$e')),
       data: (profile) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? 48 : 20,
+            isWide ? 34 : 20,
+            isWide ? 48 : 20,
+            36,
+          ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1140),
+              constraints: const BoxConstraints(maxWidth: 960),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text('个人中心与学习记录', style: AzTheme.pageKickerStyle(context)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '我的',
+                    style: AzTheme.pageTitleStyle(
+                      context,
+                      fontSize: isWide ? 34 : 32,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   ProfileIdentityBanner(profile: profile, syncMeta: syncMeta),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      if (constraints.maxWidth >= 820) {
+                      if (constraints.maxWidth >= 780) {
                         return IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,7 +65,7 @@ class ProfilePage extends ConsumerWidget {
                                   dailyGoalMinutes: profile.dailyGoalMinutes,
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 16),
                               Expanded(
                                 flex: 42,
                                 child: ProfileCollectionsCard(stats: stats),
@@ -63,7 +82,7 @@ class ProfilePage extends ConsumerWidget {
                             stats: stats,
                             dailyGoalMinutes: profile.dailyGoalMinutes,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
                           ProfileCollectionsCard(stats: stats),
                         ],
                       );

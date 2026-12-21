@@ -355,9 +355,6 @@ class _SpeechesPageState extends ConsumerState<SpeechesPage> {
                                                 Text(
                                                   seg.enText,
                                                   style: TextStyle(
-                                                    fontFamily: 'Georgia',
-                                                    fontFamilyFallback: AzTheme
-                                                        .editorialSerifFallback,
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1.45,

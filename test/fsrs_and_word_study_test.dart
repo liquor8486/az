@@ -289,7 +289,7 @@ void main() {
           ),
         );
         await tester.pump();
-        expect(find.text('budget.'), findsOneWidget);
+        expect(find.text('budget'), findsOneWidget);
         expect(find.text('/ˈbʌdʒit/'), findsOneWidget);
         expect(find.text('例句待补充'), findsOneWidget);
         expect(find.text('忘了'), findsOneWidget);

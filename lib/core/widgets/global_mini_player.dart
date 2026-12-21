@@ -105,8 +105,8 @@ class GlobalMiniPlayer extends ConsumerWidget {
                   children: [
                     AzBadge(
                       label: audio.hasTrack
-                          ? (audio.isSlowMode ? 'SLOW' : 'NEURAL')
-                          : '24kHz READY',
+                          ? (audio.isSlowMode ? '慢听' : '朗读')
+                          : '就绪',
                       tone: audio.isSlowMode
                           ? AzBadgeTone.accent
                           : AzBadgeTone.neutral,

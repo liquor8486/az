@@ -14,8 +14,8 @@ import '../../../data/db/database_providers.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../providers/word_study_providers.dart';
 
-/// 单词卡学习页（一屏一词）：
-/// 大字单词、音标、Edge TTS 发音、词性、释义、例句占位（「例句待补充」）、
+/// 单词卡学习页（苹果式一屏一词白卡）：
+/// 无衬线大词、音标、Edge TTS 发音、词性、释义、例句占位（「例句待补充」）、
 /// 一键生词本收藏、FSRS 三个评价按钮（忘了 / 模糊 / 记得）与快捷键。
 class WordStudyPage extends ConsumerStatefulWidget {
   const WordStudyPage({
@@ -202,10 +202,10 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
             focusNode: _focusNode,
             autofocus: true,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(28, 16, 28, 20),
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
+                  constraints: const BoxConstraints(maxWidth: 660),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -215,8 +215,8 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
                           Text(
                             '${_modeLabel()}  ${_currentIndex + 1} / ${keys.length}',
                             style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
                               color: AzTheme.secondaryTextColor(context),
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
@@ -232,7 +232,7 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
                       ),
                       const SizedBox(height: 14),
 
-                      // 核心单词卡（一屏一词）
+                      // 核心单词白卡（圆角 22、轻阴影）
                       _WordCardBody(
                         item: currentItem,
                         speaking: _speaking,
@@ -281,7 +281,7 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
                         ],
                       ),
                       if (_lastFeedback != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Text(
                           _lastFeedback!,
                           textAlign: TextAlign.center,
@@ -305,6 +305,7 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
   Widget _buildCompletedOrEmptyState(BuildContext context, bool wasEmpty) {
     final scheme = Theme.of(context).colorScheme;
     final accent = AzTheme.brandAccent(context);
+    final success = AzTheme.successColor(context);
 
     final title = wasEmpty
         ? (widget.mode == 'review'
@@ -321,63 +322,63 @@ class _WordStudyPageState extends ConsumerState<WordStudyPage> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                wasEmpty
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.verified_outlined,
-                size: 48,
-                color: accent,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: AzTheme.appleCardDecoration(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 46,
+                  color: success,
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.6,
-                  color: AzTheme.secondaryTextColor(context),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: () => context.go('/today'),
-                    child: const Text('返回今日 →'),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurface,
                   ),
-                  const SizedBox(width: 16),
-                  FilledButton(
-                    onPressed: () => context.go('/words'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: AzTheme.isDark(context)
-                          ? AzTheme.darkFrame
-                          : Colors.white,
-                      shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 12,
-                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    height: 1.6,
+                    color: AzTheme.secondaryTextColor(context),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.go('/today'),
+                      child: const Text('返回今日'),
                     ),
-                    child: const Text('返回单词页'),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(width: 12),
+                    FilledButton(
+                      onPressed: () => context.go('/words'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Text('返回单词页'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -400,21 +401,15 @@ class _WordCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final word = item.word;
     final scheme = Theme.of(context).colorScheme;
-    final inkBlue = AzTheme.brandAccent(context);
-    final accentGold = AzTheme.accentGold(context);
+    final accent = AzTheme.brandAccent(context);
     final hairline = AzTheme.subtleBorderColor(context);
     final secondaryText = AzTheme.secondaryTextColor(context);
     final weakText = AzTheme.mutedTextColor(context);
     final hasExample = word.exampleEn.trim().isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(4, 24, 4, 24),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: hairline, width: 1),
-          bottom: BorderSide(color: hairline, width: 1),
-        ),
-      ),
+      padding: const EdgeInsets.all(28),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -422,60 +417,30 @@ class _WordCardBody extends StatelessWidget {
             Text(
               word.examTags.toUpperCase(),
               style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-                color: accentGold,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: weakText,
               ),
             ),
             const SizedBox(height: 10),
           ],
 
-          // 衬线大字单词（带金色句点）
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: word.word,
-                  style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontFamilyFallback: AzTheme.editorialSerifFallback,
-                    fontSize: 52,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.0,
-                    height: 1.08,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                TextSpan(
-                  text: '.',
-                  style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontFamilyFallback: AzTheme.editorialSerifFallback,
-                    fontSize: 52,
-                    fontWeight: FontWeight.w700,
-                    height: 1.08,
-                    color: accentGold,
-                  ),
-                ),
-              ],
-            ),
+          // 无衬线粗黑大字单词
+          Text(
+            word.word,
+            style: AzTheme.displayWordStyle(context, fontSize: 50),
           ),
           const SizedBox(height: 12),
 
-          // 音标 + 纯文字发音按钮
+          // 音标 + 纯文字蓝字发音按钮
           Wrap(
-            spacing: 18,
+            spacing: 16,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 word.phonetic.isNotEmpty ? word.phonetic : word.phoneticUs,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontFamilyFallback: AzTheme.ipaFontFallback,
-                  color: weakText,
-                ),
+                style: AzTheme.ipaTextStyle(context, fontSize: 16.5),
               ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -485,11 +450,11 @@ class _WordCardBody extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      speaking ? '朗读中…' : '发音 →',
+                      speaking ? '朗读中…' : '发音',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
-                        color: inkBlue,
+                        color: accent,
                       ),
                     ),
                   ),
@@ -499,7 +464,7 @@ class _WordCardBody extends StatelessWidget {
           ),
 
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 22),
+            padding: const EdgeInsets.symmetric(vertical: 20),
             child: Divider(height: 1, color: hairline),
           ),
 
@@ -509,23 +474,23 @@ class _WordCardBody extends StatelessWidget {
               word.partOfSpeech,
               style: TextStyle(
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: inkBlue,
+                fontWeight: FontWeight.w600,
+                color: accent,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
           ],
           Text(
             word.cnDefinition,
             style: TextStyle(
-              fontSize: 18,
-              height: 1.65,
+              fontSize: 17.5,
+              height: 1.6,
               fontWeight: FontWeight.w400,
               color: scheme.onSurface,
             ),
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
 
           // 例句区（细线左竖边，无彩色填充框）
           Container(
@@ -550,7 +515,10 @@ class _WordCardBody extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           word.exampleZh,
-                          style: TextStyle(fontSize: 13.5, color: secondaryText),
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: secondaryText,
+                          ),
                         ),
                       ],
                     ],
@@ -574,7 +542,7 @@ class _NotebookToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inkBlue = AzTheme.brandAccent(context);
+    final accent = AzTheme.brandAccent(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -583,11 +551,11 @@ class _NotebookToggleButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Text(
-            isFavorite ? '移出生词本' : '加入生词本 →',
+            isFavorite ? '移出生词本' : '加入生词本',
             style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-              color: isFavorite ? inkBlue : AzTheme.secondaryTextColor(context),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: accent,
             ),
           ),
         ),
@@ -622,24 +590,19 @@ class _RatingButtonState extends State<_RatingButton> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AzTheme.isDark(context);
-    final inkBlue = AzTheme.brandAccent(context);
+    final accent = AzTheme.brandAccent(context);
     final scheme = Theme.of(context).colorScheme;
-    final hairline = AzTheme.subtleBorderColor(context);
 
     final isPrimary = widget.tone == _RatingTone.good;
     final bg = isPrimary
-        ? (_hovered ? inkBlue.withValues(alpha: 0.90) : inkBlue)
-        : Colors.transparent;
+        ? (_hovered ? accent.withValues(alpha: 0.88) : accent)
+        : AzTheme.cardSurfaceColor(context);
     final fg = isPrimary
-        ? (isDark ? AzTheme.darkFrame : Colors.white)
-        : (_hovered ? inkBlue : scheme.onSurface);
+        ? Colors.white
+        : (_hovered ? accent : scheme.onSurface);
     final subFg = isPrimary
-        ? fg.withValues(alpha: 0.82)
+        ? Colors.white.withValues(alpha: 0.85)
         : AzTheme.mutedTextColor(context);
-    final border = isPrimary
-        ? inkBlue
-        : (_hovered ? inkBlue.withValues(alpha: 0.45) : hairline);
 
     return MouseRegion(
       cursor: widget.disabled
@@ -655,7 +618,17 @@ class _RatingButtonState extends State<_RatingButton> {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: border),
+            boxShadow: isPrimary
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: AzTheme.isDark(context) ? 0.24 : 0.05,
+                      ),
+                      blurRadius: 12,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -663,7 +636,7 @@ class _RatingButtonState extends State<_RatingButton> {
               Text(
                 widget.label,
                 style: TextStyle(
-                  fontSize: 15.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: fg,
                 ),

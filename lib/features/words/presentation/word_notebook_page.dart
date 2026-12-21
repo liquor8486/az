@@ -7,7 +7,7 @@ import '../../../app/theme/az_theme.dart';
 import '../../../data/db/database_providers.dart';
 import '../providers/word_study_providers.dart';
 
-/// 生词本列表页（墨蓝编辑风）：细线分隔列表 + 衬线英文单词 + 墨蓝胶囊「卡片复习」
+/// 生词本列表页（苹果式）：白卡圆角 22 轻阴影分组 + 无衬线单词 + 苹果蓝胶囊「卡片复习」
 class WordNotebookPage extends ConsumerWidget {
   const WordNotebookPage({super.key});
 
@@ -40,7 +40,7 @@ class WordNotebookPage extends ConsumerWidget {
     final isWide =
         MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
     final scheme = Theme.of(context).colorScheme;
-    final inkBlue = AzTheme.brandAccent(context);
+    final accent = AzTheme.brandAccent(context);
     final hairline = AzTheme.subtleBorderColor(context);
     final weakText = AzTheme.mutedTextColor(context);
 
@@ -53,44 +53,46 @@ class WordNotebookPage extends ConsumerWidget {
 
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            isWide ? 64 : 24,
-            isWide ? 32 : 20,
-            isWide ? 64 : 24,
-            32,
+            isWide ? 48 : 20,
+            isWide ? 34 : 20,
+            isWide ? 48 : 20,
+            36,
           ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
+              constraints: const BoxConstraints(maxWidth: 700),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        '生词本',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.6,
-                          color: scheme.onSurface,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '共 ${items.length} 词',
+                              style: AzTheme.pageKickerStyle(context),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '生词本',
+                              style: AzTheme.pageTitleStyle(
+                                context,
+                                fontSize: isWide ? 34 : 32,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '共 ${items.length} 词',
-                        style: TextStyle(fontSize: 14, color: weakText),
-                      ),
-                      const Spacer(),
                       if (items.isNotEmpty)
                         FilledButton(
                           onPressed: () =>
                               context.go('/words/study?mode=notebook'),
                           style: FilledButton.styleFrom(
-                            backgroundColor: inkBlue,
-                            foregroundColor: AzTheme.isDark(context)
-                                ? AzTheme.darkFrame
-                                : Colors.white,
+                            backgroundColor: accent,
+                            foregroundColor: Colors.white,
                             shape: const StadiumBorder(),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
@@ -101,16 +103,11 @@ class WordNotebookPage extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   if (items.isEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 42),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          top: BorderSide(color: hairline),
-                          bottom: BorderSide(color: hairline),
-                        ),
-                      ),
+                      padding: const EdgeInsets.all(28),
+                      decoration: AzTheme.appleCardDecoration(context),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -134,27 +131,40 @@ class WordNotebookPage extends ConsumerWidget {
                         ],
                       ),
                     )
-                  else ...[
-                    Divider(height: 1, thickness: 1, color: hairline),
-                    for (var i = 0; i < items.length; i++) ...[
-                      _NotebookWordRow(
-                        item: items[i],
-                        scheduleText: _nextReviewSummary(items[i]),
-                        onTap: () => context.go(
-                          '/words/study?mode=notebook&word=${Uri.encodeQueryComponent(items[i].word.word)}',
-                        ),
-                        onRemove: () async {
-                          await ref
-                              .read(userDbProvider)
-                              .upsertWordProgress(
-                                wordKey: items[i].word.word,
-                                isFavorite: false,
-                              );
-                        },
+                  else
+                    Container(
+                      decoration: AzTheme.appleCardDecoration(context),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < items.length; i++) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 1,
+                                thickness: 1,
+                                indent: 22,
+                                endIndent: 22,
+                                color: hairline,
+                              ),
+                            _NotebookWordRow(
+                              item: items[i],
+                              scheduleText: _nextReviewSummary(items[i]),
+                              onTap: () => context.go(
+                                '/words/study?mode=notebook&word=${Uri.encodeQueryComponent(items[i].word.word)}',
+                              ),
+                              onRemove: () async {
+                                await ref
+                                    .read(userDbProvider)
+                                    .upsertWordProgress(
+                                      wordKey: items[i].word.word,
+                                      isFavorite: false,
+                                    );
+                              },
+                            ),
+                          ],
+                        ],
                       ),
-                      Divider(height: 1, thickness: 1, color: hairline),
-                    ],
-                  ],
+                    ),
                 ],
               ),
             ),
@@ -189,7 +199,7 @@ class _NotebookWordRowState extends State<_NotebookWordRow> {
   Widget build(BuildContext context) {
     final w = widget.item.word;
     final scheme = Theme.of(context).colorScheme;
-    final inkBlue = AzTheme.brandAccent(context);
+    final accent = AzTheme.brandAccent(context);
     final weakText = AzTheme.mutedTextColor(context);
 
     return MouseRegion(
@@ -199,8 +209,14 @@ class _NotebookWordRowState extends State<_NotebookWordRow> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 2),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          color: _hovered
+              ? (AzTheme.isDark(context)
+                    ? Colors.white.withValues(alpha: 0.04)
+                    : Colors.black.withValues(alpha: 0.02))
+              : Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -216,27 +232,22 @@ class _NotebookWordRowState extends State<_NotebookWordRow> {
                         Text(
                           w.word,
                           style: TextStyle(
-                            fontFamily: 'Georgia',
-                            fontFamilyFallback: AzTheme.editorialSerifFallback,
-                            fontSize: 21,
+                            fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: _hovered ? inkBlue : scheme.onSurface,
+                            letterSpacing: -0.3,
+                            color: scheme.onSurface,
                           ),
                         ),
                         Text(
                           w.phonetic.isNotEmpty ? w.phonetic : w.phoneticUs,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontFamilyFallback: AzTheme.ipaFontFallback,
-                            color: weakText,
-                          ),
+                          style: AzTheme.ipaTextStyle(context, fontSize: 13.5),
                         ),
                         Text(
                           widget.scheduleText,
                           style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: inkBlue,
+                            fontWeight: FontWeight.w500,
+                            color: accent,
                           ),
                         ),
                       ],
@@ -269,15 +280,12 @@ class _NotebookWordRowState extends State<_NotebookWordRow> {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  '→',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _hovered ? inkBlue : weakText,
-                  ),
+                  '›',
+                  style: TextStyle(fontSize: 18, height: 1, color: weakText),
                 ),
               ),
             ],

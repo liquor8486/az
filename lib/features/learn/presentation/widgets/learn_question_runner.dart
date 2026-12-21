@@ -172,13 +172,11 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
               onPressed: widget.onPracticeFinished,
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
-                foregroundColor: AzTheme.isDark(context)
-                    ? AzTheme.darkFrame
-                    : Colors.white,
+                foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 26,
-                  vertical: 14,
+                  vertical: 13,
                 ),
               ),
               child: const Text(
@@ -194,13 +192,11 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
               onPressed: _allAnswered ? _submitQuiz : null,
               style: FilledButton.styleFrom(
                 backgroundColor: accent,
-                foregroundColor: AzTheme.isDark(context)
-                    ? AzTheme.darkFrame
-                    : Colors.white,
+                foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
-                  vertical: 14,
+                  vertical: 13,
                 ),
               ),
               child: Text(
@@ -209,9 +205,7 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   color: _allAnswered
-                      ? (AzTheme.isDark(context)
-                            ? AzTheme.darkFrame
-                            : Colors.white)
+                      ? Colors.white
                       : scheme.onSurface.withValues(alpha: 0.45),
                 ),
               ),
@@ -222,22 +216,13 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
   }
 
   Widget _buildQuizResultBanner(BuildContext context) {
-    final isDark = AzTheme.isDark(context);
-    final accent = AzTheme.brandAccent(context);
-    final bg = _quizPassed
-        ? AzTheme.brandSoft(context)
-        : (isDark ? const Color(0xFF2B1B1D) : const Color(0xFFFEF2F2));
     final fg = _quizPassed
-        ? accent
-        : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C));
+        ? AzTheme.successColor(context)
+        : AzTheme.dangerRed;
 
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: fg.withValues(alpha: 0.35)),
-      ),
+      padding: const EdgeInsets.all(22),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -314,12 +299,8 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
     final isCorrect = showFeedback && q.isCorrectAnswer(currentAnswer);
 
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AzTheme.cardSurfaceColor(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
-      ),
+      padding: const EdgeInsets.all(22),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -439,14 +420,10 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: isCorrect
-                    ? AzTheme.brandSoft(context)
-                    : (AzTheme.isDark(context)
-                          ? const Color(0xFF2B1B1D)
-                          : const Color(0xFFFEF2F2)),
-                borderRadius: BorderRadius.circular(10),
+                color: AzTheme.elevatedSurfaceColor(context),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 isCorrect
@@ -455,7 +432,9 @@ class _LearnQuestionRunnerState extends State<LearnQuestionRunner> {
                 style: TextStyle(
                   fontSize: 13.5,
                   height: 1.45,
-                  color: scheme.onSurface,
+                  color: isCorrect
+                      ? AzTheme.successColor(context)
+                      : AzTheme.dangerRed,
                 ),
               ),
             ),

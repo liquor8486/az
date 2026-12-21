@@ -111,11 +111,10 @@ class SettingsAboutUpdateSection extends ConsumerWidget {
 
           // 2. 当前版本 / 最新版本 / 上次检查时间 三栏信息带
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AzTheme.canvasColor(context),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AzTheme.subtleBorderColor(context)),
+              color: AzTheme.elevatedSurfaceColor(context),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Wrap(
               spacing: 24,
@@ -369,7 +368,7 @@ class SettingsAboutUpdateSection extends ConsumerWidget {
           // 8. 关于 AZ 软件与开源信息
           AzSettingRow(
             icon: Icons.info_outline_rounded,
-            title: 'AZ 英语学习 (AZ English Learning Studio)',
+            title: 'AZ 英语学习',
             subtitle:
                 '一套代码原生支持 Windows 与 Android · 双 SQLite 物理隔离架构 · MIT 开源许可',
             trailing: AzKeycapButton(

@@ -194,27 +194,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 14,
-                        child: _activeGroup == g.$1
-                            ? Align(
-                                alignment: Alignment.centerLeft,
-                                child: Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    color: accent,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              )
-                            : null,
-                      ),
                       Expanded(
                         child: Text(
                           g.$2,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 14.5,
                             fontWeight: _activeGroup == g.$1
                                 ? FontWeight.w700
                                 : FontWeight.w400,
@@ -225,12 +209,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         ),
                       ),
                       if (g.$1 == 'about' && hasUpdate)
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: AzTheme.accentGold(context),
-                            shape: BoxShape.circle,
+                        Text(
+                          '有新版',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: accent,
                           ),
                         ),
                     ],

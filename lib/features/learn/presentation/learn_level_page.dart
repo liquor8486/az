@@ -184,30 +184,16 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 标题行
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    '第 ${level.order} 关 · ${level.title}',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    level.stage.title,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: AzTheme.mutedTextColor(context),
-                    ),
-                  ),
-                ],
+              Text(
+                level.stage.title,
+                style: AzTheme.pageKickerStyle(context),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 4),
+              Text(
+                '第 ${level.order} 关 · ${level.title}',
+                style: AzTheme.pageTitleStyle(context, fontSize: 30),
+              ),
+              const SizedBox(height: 16),
 
               // 三步切换条：讲解 / 小练习 / 过关测验
               _StepSwitcher(
@@ -261,17 +247,12 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: AzTheme.subtleBorderColor(context)),
-              bottom: BorderSide(color: AzTheme.subtleBorderColor(context)),
-            ),
-          ),
+          padding: const EdgeInsets.all(20),
+          decoration: AzTheme.appleCardDecoration(context),
           child: Text(
             level.intro,
             style: TextStyle(
-              fontSize: 15.5,
+              fontSize: 15,
               height: 1.65,
               color: scheme.onSurface,
             ),
@@ -291,11 +272,9 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
             onPressed: () => setState(() => _tab = _LevelTab.practice),
             style: FilledButton.styleFrom(
               backgroundColor: accent,
-              foregroundColor: AzTheme.isDark(context)
-                  ? AzTheme.darkFrame
-                  : Colors.white,
+              foregroundColor: Colors.white,
               shape: const StadiumBorder(),
-              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 13),
             ),
             child: const Text(
               '进入小练习',
@@ -349,12 +328,8 @@ class _LearnLevelPageState extends ConsumerState<LearnLevelPage> {
           if (i > 0) const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AzTheme.cardSurfaceColor(context),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AzTheme.subtleBorderColor(context)),
-            ),
+            padding: const EdgeInsets.all(22),
+            decoration: AzTheme.appleCardDecoration(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -447,12 +422,12 @@ class _StepSwitcher extends StatelessWidget {
       (_LevelTab.quiz, '3. 过关测验'),
     ];
 
+    final isDark = AzTheme.isDark(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AzTheme.cardSurfaceColor(context),
+        color: isDark ? AzTheme.darkWell : AzTheme.lightProgressTrack,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
       ),
       child: Row(
         children: items.map((item) {
@@ -463,17 +438,30 @@ class _StepSwitcher extends StatelessWidget {
               onTap: () => onChanged(item.$1),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: selected ? AzTheme.brandSoft(context) : null,
+                  color: selected
+                      ? (isDark ? const Color(0xFF3A3A3C) : Colors.white)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.28 : 0.06,
+                            ),
+                            blurRadius: 6,
+                            offset: const Offset(0, 1),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Text(
                   item.$2,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected
                         ? accent
                         : AzTheme.secondaryTextColor(context),
@@ -519,19 +507,12 @@ class _PhoneticTapCardState extends State<_PhoneticTapCard> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: widget.isPlaying
-                ? AzTheme.brandSoft(context)
-                : (_hovered
-                      ? AzTheme.elevatedSurfaceColor(context)
-                      : AzTheme.cardSurfaceColor(context)),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: widget.isPlaying
-                  ? accent
-                  : AzTheme.subtleBorderColor(context),
-            ),
+          padding: const EdgeInsets.all(16),
+          decoration: AzTheme.appleCardDecoration(
+            context,
+            radius: 18,
+            selected: widget.isPlaying,
+            hovered: _hovered,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,13 +6,13 @@ enum AzButtonVariant { primary, accent, secondary, ghost, danger }
 
 enum AzBadgeTone { neutral, accent, amber, ink }
 
-/// 1px 精密切割面板卡片（支持悬停微高亮边框与选中态）
+/// 苹果式纯白卡片（圆角 22、轻阴影 黑 5% 透明 模糊 12 偏移 y=2）
 class AzSurfaceCard extends StatefulWidget {
   const AzSurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
-    this.radius = 14,
+    this.padding = const EdgeInsets.all(22),
+    this.radius = AzTheme.cardRadius,
     this.color,
     this.selected = false,
     this.onTap,
@@ -35,21 +35,17 @@ class _AzSurfaceCardState extends State<AzSurfaceCard> {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onTap != null;
-    final accent = AzTheme.brandAccent(context);
-    final borderColor = widget.selected
-        ? accent.withValues(alpha: 0.55)
-        : (interactive && _hovered
-              ? AzTheme.strongBorderColor(context)
-              : AzTheme.subtleBorderColor(context));
 
     final box = AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       curve: Curves.easeOutCubic,
       padding: widget.padding,
-      decoration: BoxDecoration(
-        color: widget.color ?? AzTheme.canvasColor(context),
-        borderRadius: BorderRadius.circular(widget.radius),
-        border: Border.all(color: borderColor, width: 1),
+      decoration: AzTheme.appleCardDecoration(
+        context,
+        radius: widget.radius,
+        color: widget.color,
+        hovered: interactive && _hovered,
+        selected: widget.selected,
       ),
       child: widget.child,
     );
@@ -65,7 +61,7 @@ class _AzSurfaceCardState extends State<AzSurfaceCard> {
   }
 }
 
-/// 机械键帽质感交互按钮（全面取代臃肿原生 Material 大胶囊按钮）
+/// 苹果式按钮：主按钮苹果蓝胶囊白字半粗，次要操作纯文字蓝字
 class AzKeycapButton extends StatefulWidget {
   const AzKeycapButton({
     super.key,
@@ -97,8 +93,6 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AzTheme.isDark(context);
-    final scheme = Theme.of(context).colorScheme;
     final accent = AzTheme.brandAccent(context);
     final enabled = widget.onPressed != null && !widget.loading;
 
@@ -108,16 +102,14 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
 
     final (Color bg, Color fg, Color? border) = switch (widget.variant) {
       AzButtonVariant.primary || AzButtonVariant.accent => (
-        _hovered && enabled ? accent.withValues(alpha: 0.90) : accent,
-        isDark ? AzTheme.darkFrame : Colors.white,
+        _hovered && enabled ? accent.withValues(alpha: 0.88) : accent,
+        Colors.white,
         null,
       ),
       AzButtonVariant.secondary => (
         Colors.transparent,
-        _hovered && enabled ? accent : scheme.onSurface,
-        _hovered && enabled
-            ? accent.withValues(alpha: 0.45)
-            : AzTheme.subtleBorderColor(context),
+        _hovered && enabled ? accent.withValues(alpha: 0.80) : accent,
+        null,
       ),
       AzButtonVariant.ghost => (
         Colors.transparent,
@@ -127,9 +119,7 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
       AzButtonVariant.danger => (
         Colors.transparent,
         AzTheme.dangerRed,
-        _hovered && enabled
-            ? AzTheme.dangerRed.withValues(alpha: 0.50)
-            : AzTheme.subtleBorderColor(context),
+        null,
       ),
     };
 
@@ -138,23 +128,24 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: enabled ? widget.onPressed : null,
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 120),
-          opacity: enabled ? 1.0 : 0.48,
+          opacity: enabled ? 1.0 : 0.45,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             padding: EdgeInsets.symmetric(
               horizontal: isCapsule
                   ? (widget.compact ? 14 : 20)
-                  : (widget.compact ? 10 : 12),
+                  : (widget.compact ? 8 : 10),
               vertical: isCapsule
                   ? (widget.compact ? 7 : 10)
-                  : (widget.compact ? 6 : 8),
+                  : (widget.compact ? 5 : 7),
             ),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(isCapsule ? 999 : 999),
+              borderRadius: BorderRadius.circular(999),
               border: border != null ? Border.all(color: border) : null,
             ),
             child: Row(
@@ -176,24 +167,24 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
                     size: widget.compact ? 14 : 15.5,
                     color: fg,
                   ),
-                  if (widget.label.isNotEmpty) const SizedBox(width: 6),
+                  if (widget.label.isNotEmpty) const SizedBox(width: 5),
                 ],
                 if (widget.label.isNotEmpty)
                   Text(
                     widget.label,
                     style: TextStyle(
-                      fontSize: widget.compact ? 12 : 12.8,
+                      fontSize: widget.compact ? 12.5 : 13.5,
                       fontWeight: FontWeight.w600,
                       color: fg,
                       height: 1.15,
                     ),
                   ),
                 if (widget.trailingIcon != null) ...[
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   Icon(
                     widget.trailingIcon,
                     size: widget.compact ? 13 : 14.5,
-                    color: fg.withValues(alpha: 0.75),
+                    color: fg.withValues(alpha: 0.85),
                   ),
                 ],
               ],
@@ -210,7 +201,7 @@ class _AzKeycapButtonState extends State<AzKeycapButton> {
   }
 }
 
-/// 精密标签徽章（6px 工业切角 + Tabular 数字对齐）
+/// 克制状态标签（无堆叠徽章视觉噪音，使用纯文字或轻灰胶囊）
 class AzBadge extends StatelessWidget {
   const AzBadge({
     super.key,
@@ -225,53 +216,46 @@ class AzBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AzTheme.isDark(context);
     final accent = AzTheme.brandAccent(context);
     final scheme = Theme.of(context).colorScheme;
 
-    final (Color bg, Color fg, Color? border) = switch (tone) {
+    final (Color bg, Color fg) = switch (tone) {
       AzBadgeTone.neutral => (
         AzTheme.elevatedSurfaceColor(context),
         AzTheme.secondaryTextColor(context),
-        AzTheme.subtleBorderColor(context),
       ),
       AzBadgeTone.accent => (
         AzTheme.brandSoft(context),
         accent,
-        accent.withValues(alpha: isDark ? 0.35 : 0.25),
       ),
       AzBadgeTone.amber => (
-        AzTheme.warmAmber.withValues(alpha: isDark ? 0.18 : 0.10),
-        isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
-        AzTheme.warmAmber.withValues(alpha: 0.26),
+        AzTheme.elevatedSurfaceColor(context),
+        AzTheme.secondaryTextColor(context),
       ),
       AzBadgeTone.ink => (
+        AzTheme.elevatedSurfaceColor(context),
         scheme.onSurface,
-        isDark ? AzTheme.darkFrame : Colors.white,
-        null,
       ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
-        border: border != null ? Border.all(color: border, width: 0.8) : null,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 11.5, color: fg),
+            Icon(icon, size: 12, color: fg),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
               color: fg,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -282,7 +266,7 @@ class AzBadge extends StatelessWidget {
   }
 }
 
-/// 定制分段切换器（取代带大勾号的原生 Material SegmentedButton）
+/// 苹果式分段切换器（浅灰槽 + 纯白浮起选中块）
 class AzSegmentedControl<T> extends StatelessWidget {
   const AzSegmentedControl({
     super.key,
@@ -305,9 +289,8 @@ class AzSegmentedControl<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AzTheme.elevatedSurfaceColor(context),
-        borderRadius: BorderRadius.circular(9.5),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
+        color: isDark ? AzTheme.darkWell : AzTheme.lightProgressTrack,
+        borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -329,6 +312,7 @@ class AzSegmentedControl<T> extends StatelessWidget {
     ColorScheme scheme,
   ) {
     final isSel = seg.$1 == selected;
+    final accent = AzTheme.brandAccent(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -336,20 +320,19 @@ class AzSegmentedControl<T> extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5.5),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6.5),
           decoration: BoxDecoration(
-            color: isSel ? AzTheme.cardSurfaceColor(context) : Colors.transparent,
-            borderRadius: BorderRadius.circular(7),
-            border: isSel
-                ? Border.all(color: AzTheme.subtleBorderColor(context))
-                : null,
+            color: isSel
+                ? (isDark ? const Color(0xFF3A3A3C) : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8.5),
             boxShadow: isSel
                 ? [
                     BoxShadow(
                       color: Colors.black.withValues(
-                        alpha: isDark ? 0.28 : 0.05,
+                        alpha: isDark ? 0.30 : 0.06,
                       ),
-                      blurRadius: 4,
+                      blurRadius: 6,
                       offset: const Offset(0, 1),
                     ),
                   ]
@@ -364,9 +347,7 @@ class AzSegmentedControl<T> extends StatelessWidget {
                 Icon(
                   seg.$3,
                   size: 13.5,
-                  color: isSel
-                      ? scheme.onSurface
-                      : AzTheme.mutedTextColor(context),
+                  color: isSel ? accent : AzTheme.secondaryTextColor(context),
                 ),
                 const SizedBox(width: 5),
               ],
@@ -376,11 +357,11 @@ class AzSegmentedControl<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 12.5,
+                    fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
                     color: isSel
                         ? scheme.onSurface
-                        : AzTheme.mutedTextColor(context),
+                        : AzTheme.secondaryTextColor(context),
                   ),
                 ),
               ),
@@ -392,7 +373,7 @@ class AzSegmentedControl<T> extends StatelessWidget {
   }
 }
 
-/// 定制键帽弹出选择器（彻底取代丑陋的原生 DropdownButton）
+/// 苹果式弹出选择器
 class AzPopupSelect<T> extends StatelessWidget {
   const AzPopupSelect({
     super.key,
@@ -446,10 +427,10 @@ class AzPopupSelect<T> extends StatelessWidget {
                     child: Text(
                       o.$2,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: o.$1 == value
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ),
@@ -459,10 +440,10 @@ class AzPopupSelect<T> extends StatelessWidget {
           )
           .toList(),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7.5),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
         decoration: BoxDecoration(
-          color: AzTheme.cardSurfaceColor(context),
-          borderRadius: BorderRadius.circular(9),
+          color: AzTheme.elevatedSurfaceColor(context),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AzTheme.subtleBorderColor(context)),
         ),
         child: Row(
@@ -471,10 +452,10 @@ class AzPopupSelect<T> extends StatelessWidget {
             if (leadingIcon != null) ...[
               Icon(
                 leadingIcon,
-                size: 14.5,
+                size: 15,
                 color: AzTheme.brandAccent(context),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
             ],
             if (expand)
               Expanded(
@@ -483,8 +464,8 @@ class AzPopupSelect<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                     color: scheme.onSurface,
                   ),
                 ),
@@ -495,15 +476,15 @@ class AzPopupSelect<T> extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
                   color: scheme.onSurface,
                 ),
               ),
             const SizedBox(width: 6),
             Icon(
               Icons.unfold_more_rounded,
-              size: 15,
+              size: 16,
               color: AzTheme.mutedTextColor(context),
             ),
           ],
@@ -513,7 +494,7 @@ class AzPopupSelect<T> extends StatelessWidget {
   }
 }
 
-/// 精致分组设置行（取代简陋的 Material ListTile）
+/// 苹果式分组列表行（细线分隔 + 右侧灰字状态 + ›）
 class AzSettingRow extends StatefulWidget {
   const AzSettingRow({
     super.key,
@@ -545,7 +526,7 @@ class _AzSettingRowState extends State<AzSettingRow> {
     final accent = AzTheme.brandAccent(context);
 
     final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
       child: Row(
         children: [
           Expanded(
@@ -555,7 +536,7 @@ class _AzSettingRowState extends State<AzSettingRow> {
                 Text(
                   widget.title,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: widget.onTap != null && _hovered
                         ? accent
@@ -568,7 +549,7 @@ class _AzSettingRowState extends State<AzSettingRow> {
                     widget.subtitle!,
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: AzTheme.mutedTextColor(context),
+                      color: AzTheme.secondaryTextColor(context),
                       height: 1.4,
                     ),
                   ),
@@ -582,9 +563,10 @@ class _AzSettingRowState extends State<AzSettingRow> {
           ] else if (widget.onTap != null) ...[
             const SizedBox(width: 8),
             Text(
-              '→',
+              '›',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 18,
+                height: 1,
                 color: _hovered ? accent : AzTheme.mutedTextColor(context),
               ),
             ),
@@ -599,12 +581,56 @@ class _AzSettingRowState extends State<AzSettingRow> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(onTap: widget.onTap, child: row),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: row,
+      ),
     );
   }
 }
 
-/// 极简分组标题（无装饰性英文眉标）
+/// 苹果式 6px 圆角进度条（苹果蓝填充，#E8E8ED 底）
+class AzProgressBar extends StatelessWidget {
+  const AzProgressBar({
+    super.key,
+    required this.progress,
+    this.height = 6,
+  });
+
+  final double progress;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = progress.clamp(0.0, 1.0);
+    final accent = AzTheme.brandAccent(context);
+    final track = AzTheme.progressTrackColor(context);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        height: height,
+        color: track,
+        alignment: Alignment.centerLeft,
+        child: clamped <= 0
+            ? const SizedBox.shrink()
+            : FractionallySizedBox(
+                widthFactor: clamped,
+                child: Container(
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// 分组标题（系统无衬线，无装饰性英文小标题）
 class AzEyebrow extends StatelessWidget {
   const AzEyebrow({
     super.key,
@@ -620,34 +646,16 @@ class AzEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = color ?? Theme.of(context).colorScheme.onSurface;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (accentDot) ...[
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: AzTheme.brandAccent(context),
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-        Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.1,
-              color: fg,
-            ),
-          ),
-        ),
-      ],
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        color: fg,
+      ),
     );
   }
 }

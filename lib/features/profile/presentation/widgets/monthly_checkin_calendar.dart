@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/az_theme.dart';
 import '../../../../data/db/user_db.dart';
 
-/// 当月学习打卡日历（墨蓝编辑风）：
-/// 只显示当月 1..月末日期，不按周拆分统计，无手动补卡按钮；打卡日墨蓝高亮（#1D4E89 / #6FA3DC）。
+/// 当月学习打卡日历（苹果式）：
+/// 只显示当月 1..月末日期，不按周拆分统计，无手动补卡按钮；打卡日苹果蓝高亮（#0071E3 / #0A84FF）。
 class MonthlyCheckInCalendar extends StatelessWidget {
   const MonthlyCheckInCalendar({super.key, required this.stats});
 
@@ -37,20 +37,17 @@ class MonthlyCheckInCalendar extends StatelessWidget {
     final totalCells = leadingBlanks + totalDays;
     final rowCount = (totalCells / 7).ceil();
 
-    final inkBlue = AzTheme.brandAccent(context);
-    final accentGold = AzTheme.accentGold(context);
+    final accent = AzTheme.brandAccent(context);
     final hairline = AzTheme.subtleBorderColor(context);
     final scheme = Theme.of(context).colorScheme;
     final secondaryText = AzTheme.secondaryTextColor(context);
     final weakText = AzTheme.mutedTextColor(context);
-    final isDark = AzTheme.isDark(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
-        color: AzTheme.canvasColor(context),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: hairline),
+        color: AzTheme.elevatedSurfaceColor(context),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,7 +72,7 @@ class MonthlyCheckInCalendar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: inkBlue,
+                  color: accent,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -123,16 +120,14 @@ class MonthlyCheckInCalendar extends StatelessWidget {
                 Border? border;
 
                 if (isChecked) {
-                  // 打卡日：墨蓝高亮
-                  bg = inkBlue;
-                  textColor = isDark ? AzTheme.darkFrame : Colors.white;
-                  border = isToday
-                      ? Border.all(color: accentGold, width: 1.6)
-                      : null;
+                  // 打卡日：苹果蓝实心圆白字
+                  bg = accent;
+                  textColor = Colors.white;
+                  border = null;
                 } else if (isToday) {
                   bg = Colors.transparent;
-                  textColor = inkBlue;
-                  border = Border.all(color: inkBlue, width: 1.4);
+                  textColor = accent;
+                  border = Border.all(color: accent, width: 1.5);
                 } else if (isFuture) {
                   bg = Colors.transparent;
                   textColor = weakText.withValues(alpha: 0.45);
@@ -185,11 +180,11 @@ class MonthlyCheckInCalendar extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _LegendDot(color: inkBlue, label: '已打卡'),
+                  _LegendDot(color: accent, label: '已打卡'),
                   const SizedBox(width: 14),
                   _LegendDot(
                     color: Colors.transparent,
-                    borderColor: hairline,
+                    borderColor: AzTheme.strongBorderColor(context),
                     label: '未打卡',
                   ),
                 ],

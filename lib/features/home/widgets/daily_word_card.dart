@@ -9,7 +9,7 @@ import '../../../core/tts/az_tts_service.dart';
 import '../../../data/db/content_db.dart';
 import '../../../data/db/database_providers.dart';
 
-/// 旗舰编辑风「今日精研词卡」：Georgia 词头 + 音标试听键帽 + 趣味记忆/词根双切 + 真实例句一键朗读 + 生词本联动
+/// 苹果式「今日精研词卡」：无衬线大词头 + 音标试听 + 趣味记忆/词根双切 + 真实例句朗读 + 生词本联动
 class DailyWordCard extends ConsumerStatefulWidget {
   const DailyWordCard({super.key});
 
@@ -126,7 +126,7 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
               // 1. 眉标 + 等级词性徽章 + 收藏/掌握 + 翻页器
               Row(
                 children: [
-                  const AzEyebrow(text: 'DAILY LEXICON', accentDot: true),
+                  const AzEyebrow(text: '今日词卡', accentDot: true),
                   const SizedBox(width: 8),
                   if (w.level.isNotEmpty)
                     AzBadge(label: w.level, tone: AzBadgeTone.accent),
@@ -145,12 +145,12 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
                         height: 28,
                         decoration: BoxDecoration(
                           color: isFav
-                              ? AzTheme.warmAmber.withValues(alpha: 0.14)
+                              ? AzTheme.brandSoft(context)
                               : AzTheme.elevatedSurfaceColor(context),
                           borderRadius: BorderRadius.circular(7),
                           border: Border.all(
                             color: isFav
-                                ? AzTheme.warmAmber.withValues(alpha: 0.4)
+                                ? accent.withValues(alpha: 0.4)
                                 : AzTheme.subtleBorderColor(context),
                           ),
                         ),
@@ -161,7 +161,7 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
                               : Icons.star_border_rounded,
                           size: 15.5,
                           color: isFav
-                              ? AzTheme.warmAmber
+                              ? accent
                               : AzTheme.mutedTextColor(context),
                         ),
                       ),
@@ -214,7 +214,7 @@ class _DailyWordCardState extends ConsumerState<DailyWordCard> {
                 children: [
                   Text(
                     w.word,
-                    style: AzTheme.editorialWordStyle(context, fontSize: 32),
+                    style: AzTheme.displayWordStyle(context, fontSize: 32),
                   ),
                   _PhoneticPillButton(
                     tag: 'US',

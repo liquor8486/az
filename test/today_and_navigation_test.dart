@@ -90,7 +90,7 @@ void main() {
   );
 
   testWidgets(
-    'Windows wide screen uses left pure-text sidebar and Ink-Blue Today page with Word of the Day',
+    'Windows wide screen uses left pure-text sidebar with streak card and Apple-style Today page',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final updateSvc = AppUpdateService(
@@ -142,30 +142,31 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // 1. Desktop left pure-text nav items (including 拍照合集) + AZ. mark
-      expect(find.text('AZ.'), findsOneWidget);
-      expect(find.text('今日'), findsOneWidget);
+      // 1. Desktop left pure-text nav items (including 拍照合集) + AZ mark + bottom streak card
+      expect(find.text('AZ'), findsOneWidget);
+      expect(find.text('今日'), findsNWidgets(2)); // sidebar nav + page title
       expect(find.text('学习'), findsOneWidget);
       expect(find.text('单词'), findsOneWidget);
       expect(find.text('真题'), findsOneWidget);
       expect(find.text('拍照合集'), findsOneWidget);
       expect(find.text('我的'), findsOneWidget);
+      expect(find.text('连续打卡'), findsOneWidget);
 
-      // Word of the Day Hero + Ink-Blue capsule button + text arrow action
-      expect(find.text('WORD OF THE DAY'), findsOneWidget);
-      expect(find.text('horizon.'), findsOneWidget);
+      // Apple-style Word of the Day white card + Apple-blue capsule CTA + note
+      expect(find.text('今日一词 · 核心 2000'), findsOneWidget);
+      expect(find.text('horizon'), findsOneWidget);
       expect(find.text('/həˈraɪzn/'), findsOneWidget);
-      expect(find.text('继续背词 0/20'), findsOneWidget);
-      expect(find.text('拍照识词 →'), findsOneWidget);
+      expect(find.text('开始今日学习'), findsOneWidget);
+      expect(find.textContaining('还差 20 个新词'), findsOneWidget);
 
-      // Four hairline-separated task rows
-      expect(find.text('新词'), findsOneWidget);
+      // Four hairline-separated task rows inside white card
       expect(find.text('复习'), findsOneWidget);
       expect(find.text('学习关卡'), findsOneWidget);
+      expect(find.text('拍照识词'), findsOneWidget);
       expect(find.text('精听'), findsOneWidget);
 
       // Camera word action without AI Key prompts user to configure in Settings
-      await tester.tap(find.text('拍照识词 →'));
+      await tester.tap(find.text('拍照识词'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('请先配置 AI Key'), findsOneWidget);
@@ -205,7 +206,7 @@ void main() {
   );
 
   testWidgets(
-    'Android narrow screen uses bottom pure-text navigation with zero icons and Ink-Blue Today layout',
+    'Android narrow screen uses bottom pure-text navigation with zero icons and Apple-style Today layout in dark mode',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final updateSvc = AppUpdateService(
@@ -259,12 +260,18 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // Top AZ. mark + streak pill + pure-text bottom nav (zero Icons on screen!)
-      expect(find.text('AZ.'), findsOneWidget);
-      expect(find.text('连续打卡 0 天'), findsOneWidget);
-      expect(find.text('WORD OF THE DAY'), findsOneWidget);
+      // Apple-style dark mode tokens & pure-text bottom nav (zero Icons on screen!)
+      expect(AzTheme.light().scaffoldBackgroundColor, const Color(0xFFF5F5F7));
+      expect(AzTheme.light().colorScheme.primary, const Color(0xFF0071E3));
+      expect(AzTheme.dark().scaffoldBackgroundColor, const Color(0xFF000000));
+      expect(AzTheme.dark().colorScheme.surface, const Color(0xFF2C2C2E));
+      expect(AzTheme.dark().colorScheme.primary, const Color(0xFF0A84FF));
+
+      expect(find.text('今日一词 · 核心 2000'), findsOneWidget);
+      expect(find.text('开始今日学习'), findsOneWidget);
+      expect(find.textContaining('连续打卡 0 天'), findsOneWidget);
       expect(find.byType(Icon), findsNothing);
-      expect(find.text('今日'), findsOneWidget);
+      expect(find.text('今日'), findsNWidgets(2)); // page title + bottom nav
       expect(find.text('学习'), findsOneWidget);
       expect(find.text('单词'), findsOneWidget);
       expect(find.text('真题'), findsOneWidget);

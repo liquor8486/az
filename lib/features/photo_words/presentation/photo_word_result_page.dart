@@ -251,11 +251,7 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
               final isWide = constraints.maxWidth >= 660;
               final photoCard = Container(
                 height: isWide ? 340 : 230,
-                decoration: BoxDecoration(
-                  color: AzTheme.cardSurfaceColor(context),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AzTheme.subtleBorderColor(context)),
-                ),
+                decoration: AzTheme.appleCardDecoration(context),
                 clipBehavior: Clip.antiAlias,
                 child: photoFile.existsSync()
                     ? Image.file(photoFile, fit: BoxFit.cover)
@@ -304,11 +300,7 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
   Widget _buildLoadingCard(BuildContext context, Color accent) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 54),
-      decoration: BoxDecoration(
-        color: AzTheme.cardSurfaceColor(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
-      ),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -349,11 +341,7 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
 
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AzTheme.cardSurfaceColor(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
-      ),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -424,11 +412,7 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
 
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AzTheme.cardSurfaceColor(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AzTheme.subtleBorderColor(context)),
-      ),
+      decoration: AzTheme.appleCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -477,7 +461,7 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      _speaking ? '朗读中…' : '发音 →',
+                      _speaking ? '朗读中…' : '发音',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -583,13 +567,11 @@ class _PhotoWordResultPageState extends ConsumerState<PhotoWordResultPage> {
                 onPressed: _saving ? null : _saveToCollection,
                 style: FilledButton.styleFrom(
                   backgroundColor: accent,
-                  foregroundColor: AzTheme.isDark(context)
-                      ? AzTheme.darkFrame
-                      : Colors.white,
+                  foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 26,
-                    vertical: 13,
+                    vertical: 12,
                   ),
                 ),
                 child: Text(

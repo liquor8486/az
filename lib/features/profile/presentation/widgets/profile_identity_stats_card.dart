@@ -168,7 +168,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
     final hasUpdate = ref.watch(appUpdateProvider).hasUpdate;
 
     return AzSurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       child: Row(
         children: [
           GestureDetector(
@@ -176,11 +176,11 @@ class ProfileIdentityBanner extends ConsumerWidget {
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: Container(
-                width: 46,
-                height: 46,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
+                  color: AzTheme.elevatedSurfaceColor(context),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AzTheme.subtleBorderColor(context)),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
@@ -204,7 +204,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
                     Text(
                       profile.nickname,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 19,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                         color: scheme.onSurface,
@@ -226,7 +226,7 @@ class ProfileIdentityBanner extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.8,
+                    fontSize: 13,
                     color: AzTheme.secondaryTextColor(context),
                   ),
                 ),
@@ -241,16 +241,14 @@ class ProfileIdentityBanner extends ConsumerWidget {
           const SizedBox(width: 12),
           AzKeycapButton(
             variant: AzButtonVariant.secondary,
-            icon: Icons.edit_outlined,
             label: '编辑资料',
             onPressed: () => _showEditDialog(context, ref),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           AzKeycapButton(
             variant: hasUpdate
-                ? AzButtonVariant.accent
+                ? AzButtonVariant.primary
                 : AzButtonVariant.secondary,
-            icon: Icons.tune_rounded,
             label: hasUpdate ? '设置 · 有新版' : '设置',
             onPressed: () => context.go('/settings'),
           ),
@@ -290,7 +288,7 @@ class ProfileAnalyticsCard extends StatelessWidget {
     ];
 
     return AzSurfaceCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -299,21 +297,27 @@ class ProfileAnalyticsCard extends StatelessWidget {
               Text(
                 '学习统计',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                 ),
               ),
               const Spacer(),
-              AzBadge(
-                label: stats.todayCheckedIn
+              Text(
+                stats.todayCheckedIn
                     ? '今日已自动打卡'
                     : '今日目标 $dailyGoalMinutes 分钟',
-                tone: AzBadgeTone.accent,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: stats.todayCheckedIn
+                      ? AzTheme.successColor(context)
+                      : AzTheme.secondaryTextColor(context),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           IntrinsicHeight(
             child: Row(
               children: [
@@ -352,11 +356,9 @@ class ProfileAnalyticsCard extends StatelessWidget {
                               Text(
                                 metrics[i].$2,
                                 style: TextStyle(
-                                  fontFamily: 'Georgia',
-                                  fontFamilyFallback:
-                                      AzTheme.editorialSerifFallback,
-                                  fontSize: 22,
+                                  fontSize: 24,
                                   fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.4,
                                   color: scheme.onSurface,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
@@ -381,7 +383,7 @@ class ProfileAnalyticsCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           // 当月学习日历（只显示当月、月度汇总，不按周拆）
           MonthlyCheckInCalendar(stats: stats),
         ],
@@ -439,11 +441,31 @@ class ProfileCollectionsCard extends ConsumerWidget {
           const AzEyebrow(text: '收藏与学习资产', accentDot: true),
           const SizedBox(height: 10),
           AzSettingRow(
-            icon: Icons.style_outlined,
             title: '我的生词本',
             subtitle:
                 '收藏 ${stats.favoriteWordCount} · 学习中 ${stats.learningWordCount} · 已掌握 ${stats.masteredWordCount}',
-            trailing: AzBadge(label: '${stats.favoriteWordCount}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${stats.favoriteWordCount}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AzTheme.secondaryTextColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '›',
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1,
+                    color: AzTheme.mutedTextColor(context),
+                  ),
+                ),
+              ],
+            ),
             onTap: () => _openSheet(
               context,
               title: '我的生词本',
@@ -470,10 +492,30 @@ class ProfileCollectionsCard extends ConsumerWidget {
           ),
           const Divider(height: 4),
           AzSettingRow(
-            icon: Icons.translate_rounded,
             title: '收藏的金句与精译',
             subtitle: '跨端句子本已收录 ${stats.favoriteSentenceCount} 句',
-            trailing: AzBadge(label: '${stats.favoriteSentenceCount}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${stats.favoriteSentenceCount}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AzTheme.secondaryTextColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '›',
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1,
+                    color: AzTheme.mutedTextColor(context),
+                  ),
+                ),
+              ],
+            ),
             onTap: () => _openSheet(
               context,
               title: '收藏的金句与精译',
@@ -499,10 +541,30 @@ class ProfileCollectionsCard extends ConsumerWidget {
           ),
           const Divider(height: 4),
           AzSettingRow(
-            icon: Icons.bookmark_border_rounded,
             title: '收藏的名篇、语法与专栏进度',
             subtitle: '已收藏 ${stats.bookmarkedContentCount} 项专题记录',
-            trailing: AzBadge(label: '${stats.bookmarkedContentCount}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${stats.bookmarkedContentCount}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AzTheme.secondaryTextColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '›',
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1,
+                    color: AzTheme.mutedTextColor(context),
+                  ),
+                ),
+              ],
+            ),
             onTap: () => _openSheet(
               context,
               title: '收藏的专题与断点进度',
@@ -530,10 +592,30 @@ class ProfileCollectionsCard extends ConsumerWidget {
           ),
           const Divider(height: 4),
           AzSettingRow(
-            icon: Icons.history_rounded,
             title: '最近学习流水',
             subtitle: '累计 ${stats.totalLogCount} 条有效学习与试听事件',
-            trailing: AzBadge(label: '${stats.totalLogCount}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${stats.totalLogCount}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AzTheme.secondaryTextColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '›',
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1,
+                    color: AzTheme.mutedTextColor(context),
+                  ),
+                ),
+              ],
+            ),
             onTap: () => _openSheet(
               context,
               title: '最近学习流水',

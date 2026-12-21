@@ -121,8 +121,7 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
     final isWideScreen =
         MediaQuery.sizeOf(context).width >= AzAdaptiveShell.wideBreakpoint;
     final scheme = Theme.of(context).colorScheme;
-    final inkBlue = AzTheme.brandAccent(context);
-    final accentGold = AzTheme.accentGold(context);
+    final accent = AzTheme.brandAccent(context);
     final hairline = AzTheme.subtleBorderColor(context);
     final secondaryText = AzTheme.secondaryTextColor(context);
     final weakText = AzTheme.mutedTextColor(context);
@@ -156,10 +155,8 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                 FilledButton(
                   onPressed: () => context.go('/photo-words'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: inkBlue,
-                    foregroundColor: AzTheme.isDark(context)
-                        ? AzTheme.darkFrame
-                        : Colors.white,
+                    backgroundColor: accent,
+                    foregroundColor: Colors.white,
                     shape: const StadiumBorder(),
                   ),
                   child: const Text('返回拍照单词合集'),
@@ -200,11 +197,7 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                   final isWide = constraints.maxWidth >= 660;
                   final photoWidget = Container(
                     height: isWide ? 360 : 250,
-                    decoration: BoxDecoration(
-                      color: AzTheme.canvasColor(context),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: hairline),
-                    ),
+                    decoration: AzTheme.appleCardDecoration(context),
                     clipBehavior: Clip.antiAlias,
                     child: photoFile != null && photoFile.existsSync()
                         ? Image.file(photoFile, fit: BoxFit.cover)
@@ -235,166 +228,137 @@ class _PhotoWordDetailPageState extends ConsumerState<PhotoWordDetailPage> {
                           ),
                   );
 
-                  final infoWidget = Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        TextSpan(
+                  final infoWidget = Container(
+                    padding: const EdgeInsets.all(26),
+                    decoration: AzTheme.appleCardDecoration(context),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          rec.word,
+                          style: AzTheme.displayWordStyle(context, fontSize: 42),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            TextSpan(
-                              text: rec.word,
-                              style: TextStyle(
-                                fontFamily: 'Georgia',
-                                fontFamilyFallback:
-                                    AzTheme.editorialSerifFallback,
-                                fontSize: 44,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.8,
-                                height: 1.08,
-                                color: scheme.onSurface,
+                            if (rec.phonetic.isNotEmpty)
+                              Text(
+                                rec.phonetic,
+                                style: AzTheme.ipaTextStyle(context, fontSize: 16),
                               ),
-                            ),
-                            TextSpan(
-                              text: '.',
-                              style: TextStyle(
-                                fontFamily: 'Georgia',
-                                fontFamilyFallback:
-                                    AzTheme.editorialSerifFallback,
-                                fontSize: 44,
-                                fontWeight: FontWeight.w700,
-                                height: 1.08,
-                                color: accentGold,
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _speak(rec.word),
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Text(
+                                    _speaking ? '朗读中…' : '发音',
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: accent,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 16,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (rec.phonetic.isNotEmpty)
-                            Text(
-                              rec.phonetic,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamilyFallback: AzTheme.ipaFontFallback,
-                                color: weakText,
-                              ),
-                            ),
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _speak(rec.word),
-                            child: MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                child: Text(
-                                  _speaking ? '朗读中…' : '发音 →',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: inkBlue,
-                                  ),
-                                ),
-                              ),
+
+                        if (statusLineParts.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            statusLineParts.join(' · '),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AzTheme.successColor(context),
                             ),
                           ),
                         ],
-                      ),
 
-                      if (statusLineParts.isNotEmpty) ...[
-                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          child: Divider(height: 1, color: hairline),
+                        ),
                         Text(
-                          statusLineParts.join(' · '),
+                          rec.meaningZh.isNotEmpty ? rec.meaningZh : '暂无释义',
+                          style: TextStyle(
+                            fontSize: 16.5,
+                            height: 1.6,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          '记录时间：${_formatDateTime(rec.capturedAt)}',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: inkBlue,
+                            color: weakText,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                      ],
+                        const SizedBox(height: 24),
 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        child: Divider(height: 1, color: hairline),
-                      ),
-                      Text(
-                        rec.meaningZh.isNotEmpty ? rec.meaningZh : '暂无释义',
-                        style: TextStyle(
-                          fontSize: 16.5,
-                          height: 1.6,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '记录时间：${_formatDateTime(rec.capturedAt)}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: weakText,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(height: 26),
-
-                      // 墨蓝胶囊主操作 + 纯文字删除次操作
-                      Wrap(
-                        spacing: 20,
-                        runSpacing: 12,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          FilledButton(
-                            onPressed: inNotebook || _addingToNotebook
-                                ? null
-                                : () => _addToNotebook(rec.word),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: inkBlue,
-                              foregroundColor: AzTheme.isDark(context)
-                                  ? AzTheme.darkFrame
-                                  : Colors.white,
-                              shape: const StadiumBorder(),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
-                                vertical: 13,
-                              ),
-                            ),
-                            child: Text(
-                              inNotebook ? '已在生词本' : '加入生词本',
-                              style: const TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _confirmAndDelete(rec),
-                            child: MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: Padding(
+                        // 苹果蓝胶囊主操作 + 纯文字删除次操作
+                        Wrap(
+                          spacing: 18,
+                          runSpacing: 12,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            FilledButton(
+                              onPressed: inNotebook || _addingToNotebook
+                                  ? null
+                                  : () => _addToNotebook(rec.word),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: accent,
+                                foregroundColor: Colors.white,
+                                shape: const StadiumBorder(),
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                  horizontal: 2,
+                                  horizontal: 22,
+                                  vertical: 12,
                                 ),
-                                child: Text(
-                                  '删除记录',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: AzTheme.dangerRed,
+                              ),
+                              child: Text(
+                                inNotebook ? '已在生词本' : '加入生词本',
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _confirmAndDelete(rec),
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                    horizontal: 2,
+                                  ),
+                                  child: Text(
+                                    '删除记录',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: AzTheme.dangerRed,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   );
 
                   if (isWide) {

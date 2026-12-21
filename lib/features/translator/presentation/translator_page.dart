@@ -211,10 +211,10 @@ class _TranslatorPageState extends ConsumerState<TranslatorPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AzTheme.warmAmber.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(9),
+                color: AzTheme.dangerRed.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AzTheme.warmAmber.withValues(alpha: 0.35),
+                  color: AzTheme.dangerRed.withValues(alpha: 0.25),
                 ),
               ),
               child: Text(
@@ -254,7 +254,7 @@ class _TranslatorPageState extends ConsumerState<TranslatorPage> {
               children: [
                 Row(
                   children: [
-                    const AzEyebrow(text: 'SOURCE INPUT · 待译文本', accentDot: true),
+                    const AzEyebrow(text: '待译文本', accentDot: true),
                     const Spacer(),
                     for (var i = 0; i < _curatedSamples.length; i++) ...[
                       if (i > 0) const SizedBox(width: 6),
@@ -311,7 +311,7 @@ class _TranslatorPageState extends ConsumerState<TranslatorPage> {
                   padding: EdgeInsets.symmetric(vertical: 14),
                   child: Divider(height: 1),
                 ),
-                const AzEyebrow(text: 'TRANSLATION & SYNTAX BREAKDOWN'),
+                const AzEyebrow(text: '译文与句型剖析'),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -374,7 +374,7 @@ class _TranslatorPageState extends ConsumerState<TranslatorPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AzEyebrow(text: 'SAVED NOTEBOOK · 句子历史与收藏'),
+              const AzEyebrow(text: '句子历史与收藏'),
               const SizedBox(height: 10),
               Expanded(
                 child: historyAsync.when(
